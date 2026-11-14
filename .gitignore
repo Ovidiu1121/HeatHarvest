@@ -1,0 +1,28 @@
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node.js
+node_modules/
+dist/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Satellite data and private data
+data/raw/
+data/processed/
+data/private/
+*.tif
+*.tiff
+*.jp2
+*.zip
+
+# OS
+.DS_Store
+Thumbs.db
