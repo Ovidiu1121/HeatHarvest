@@ -1,6 +1,8 @@
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from pathlib import Path
+from app.models.facility import Facility
 
 app = FastAPI(
     title="HeatHarvest API",
@@ -32,6 +34,39 @@ def health():
 
 @app.get("/facilities")
 def get_facilities():
+    file_path = (
+        Path(__file__).resolve().parents[2]
+        / "data"
+        / "sample"
+        / "facility_example.json"
+    )
+
+    facility = Facility.model_validate_json(
+        file_path.read_text(encoding="utf-8")
+    )
+
     return {
-        "facilities": []
+        "facilities": [facility.model_dump(mode="json")]
     }
+
+
+@app.get("/facilities/{facility_id}")
+def get_facility(facility_id: str):
+    facilities = get_facilities()["facilities"]
+
+    for facility in facilities:
+        if facility["facility_id"] == facility_id:
+            return facility
+
+    raise HTTPException(
+        status_code=404,
+        detail="Facility not found"
+    )
+
+
+@app.get("/facilities/{facility_id}/thermal")
+def get_facility_thermal(facility_id: str):
+    facility = get_facility(facility_id)
+
+    return facility["satellite_analysis"]
+
