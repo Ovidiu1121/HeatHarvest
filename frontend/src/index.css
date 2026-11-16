@@ -1,0 +1,30 @@
+:root {
+  font-family: Inter, system-ui, Arial, sans-serif;
+  color: #edf3f5;
+  background: #0d171d;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+button {
+  font: inherit;
+}
+
+button:focus-visible {
+  outline: 2px solid #ffa563;
+  outline-offset: 3px;
+}
+
+#root {
+  min-height: 100vh;
+}
