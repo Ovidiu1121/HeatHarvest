@@ -1,0 +1,38 @@
+{
+    "facility_id": "plo_002",
+    "name": "Petrom Brazi Combined Cycle Power Plant",
+    "industrial_sector": "Power generation (natural gas CCGT)",
+    "coordinates": {
+        "latitude": 44.880334,
+        "longitude": 25.99896
+    },
+    "satellite_analysis": {
+        "sensor": "Landsat 8/9",
+        "start_date": null,
+        "end_date": null,
+        "valid_observations": 0,
+        "mean_anomaly_c": null,
+        "anomaly_frequency": null,
+        "data_confidence": "unknown",
+        "quality_notes": []
+    },
+    "public_industrial_data": {
+        "reported_electricity_mwh_per_year": 5010000.0,
+        "reported_heat_mwh_per_year": null,
+        "report_year": 2022,
+        "source_url": "https://www.economica.net/?p=651175"
+    },
+    "nearby_consumers": [],
+    "energy_scenario": {
+        "assumed_thermal_power_mw": null,
+        "hours_per_year": null,
+        "delivered_fraction": null,
+        "estimated_delivered_mwh_year": null,
+        "assumptions_only": true
+    },
+    "ranking": {
+        "opportunity_score": null,
+        "confidence_score": null,
+        "reasons": []
+    }
+}
