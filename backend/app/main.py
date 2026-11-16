@@ -3,6 +3,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pathlib import Path
 from app.models.facility import Facility
+from pydantic import TypeAdapter
 
 app = FastAPI(
     title="HeatHarvest API",
@@ -32,21 +33,25 @@ def health():
     }
 
 
+
 @app.get("/facilities")
 def get_facilities():
     file_path = (
         Path(__file__).resolve().parents[2]
         / "data"
-        / "sample"
-        / "facility_example.json"
+        / "pilot"
+        / "facilities.json"
     )
 
-    facility = Facility.model_validate_json(
+    facilities = TypeAdapter(list[Facility]).validate_json(
         file_path.read_text(encoding="utf-8")
     )
 
     return {
-        "facilities": [facility.model_dump(mode="json")]
+        "facilities": [
+            facility.model_dump(mode="json")
+            for facility in facilities
+        ]
     }
 
 
