@@ -240,7 +240,13 @@ def main() -> None:
         time.sleep(2)  # politețe față de serverul public Overpass
 
     attribution = "© OpenStreetMap contributors, ODbL 1.0"
+    processed = {r["facility_id"] for r in rows}
     for path, feats in ((OUT_CANDIDATES, all_candidates), (OUT_SELECTED, selected)):
+        # Păstrăm fabricile care NU au fost procesate acum (ex. la rularea cu --only).
+        if path.exists():
+            old = json.loads(path.read_text(encoding="utf-8")).get("features", [])
+            kept = [f for f in old if f.get("properties", {}).get("facility_id") not in processed]
+            feats = kept + feats
         path.write_text(
             json.dumps({"type": "FeatureCollection", "attribution": attribution,
                         "features": feats}, indent=2, ensure_ascii=False) + "\n",
