@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import './App.css'
+import FacilityMap from './components/FacilityMap'
 
 type Page = 'Explore' | 'Opportunity Analysis' | 'Compare & Audit'
 
@@ -36,9 +37,14 @@ function App() {
       <main className="content">
         <h2>{activePage}</h2>
 
+
         {activePage === 'Explore' && (
-          <p>Explore industrial facilities and thermal observations.</p>
+          <>
+            <p>Explore industrial facilities and thermal observations.</p>
+            <FacilityMap />
+          </>
         )}
+
 
         {activePage === 'Opportunity Analysis' && (
           <p>Analyze thermal anomalies and energy recovery scenarios.</p>
