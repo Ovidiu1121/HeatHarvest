@@ -233,11 +233,14 @@ def build_summary(recs, aoi_info, ring_info, threshold) -> tuple[dict, dict]:
     return analysis, seasons
 
 
-def write_outputs(recs, analysis, meta, facility_id) -> list[str]:
+def write_outputs(recs, analysis, meta, facility_id, draft: bool = False) -> list[str]:
+    """draft=True: rezultatul final se salvează ca *_draft.json, pe care
+    build_facility_json NU îl preia (nu ajunge în facilities.json / API)."""
     LANDSAT_DIR.mkdir(parents=True, exist_ok=True)
     csv_path = LANDSAT_DIR / f"{facility_id}_anomalies.csv"
     json_path = LANDSAT_DIR / f"{facility_id}_anomalies.json"
-    an_path = LANDSAT_DIR / f"{facility_id}_satellite_analysis.json"
+    suffix = "_draft" if draft else ""
+    an_path = LANDSAT_DIR / f"{facility_id}_satellite_analysis{suffix}.json"
     with csv_path.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=CSV_COLUMNS)
         w.writeheader()
@@ -270,7 +273,8 @@ def main() -> None:
     ap.add_argument("--facility", default="plo_001")
     ap.add_argument("--threshold", type=float, default=ANOMALY_THRESHOLD_C)
     ap.add_argument("--no-update-facility", action="store_true",
-                    help="nu regenera data/pilot/facilities/*.json")
+                    help="nu regenera facilities.json; rezultatul se salvează ca *_draft.json "
+                         "și nu ajunge în API")
     args = ap.parse_args()
     if not args.project:
         print("EROARE: lipsește --project")
@@ -296,7 +300,7 @@ def main() -> None:
         "aoi": aoi_info,
         "season_summary": seasons,
     }
-    paths = write_outputs(recs, analysis, meta, args.facility)
+    paths = write_outputs(recs, analysis, meta, args.facility, draft=args.no_update_facility)
     print_report(recs, analysis, seasons, args.threshold)
     print("\nFișiere scrise:")
     for p in paths:

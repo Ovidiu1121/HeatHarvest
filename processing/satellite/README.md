@@ -47,6 +47,7 @@ processing/satellite/
   run_pipeline.py    toate scenele + export (RH-9.6–9.7)
   reference.py       zona de referință + teste pe zile (RH-10.1–10.4)
   anomaly.py         anomalia pe toate observațiile + satellite_analysis (RH-10)
+  before_after.py    validare: anomalia înainte/după oprirea unei fabrici, cu martor
 processing/pilot/
   build_facility_json.py   regenerează facilities.json, preluând rezultatul RH-10
   mark_verified.py         marchează coordonata/perimetrul ca verificate vizual
@@ -126,7 +127,7 @@ Status: implementat și rulat pentru **plo_001 — Petrobrazi** (17.11.2026). Re
 
 Ordinea: `run_pipeline` (RH-9) → `anomaly` (RH-10). Scriptul `anomaly` citește observațiile utilizabile din `data/pilot/landsat/<id>_observations.csv`.
 
-Opțiuni pentru `anomaly`: `--facility plo_00X`, `--threshold 1.0` (pragul în °C), `--no-update-facility` (nu modifică `facilities.json`).
+Opțiuni pentru `anomaly`: `--facility plo_00X`, `--threshold 1.0` (pragul în °C), `--no-update-facility`. Cu ultima opțiune, `facilities.json` nu se modifică, iar rezultatul se salvează ca `<id>_satellite_analysis_draft.json`; ciorna nu e preluată de `build_facility_json`, deci nu ajunge în API.
 
 ## 9. Metodă
 
@@ -173,5 +174,52 @@ Opțiuni pentru `anomaly`: `--facility plo_00X`, `--threshold 1.0` (pragul în �
 6. **Incertitudinea USGS (în medie 3,5 K pe pixel peste toate observațiile utilizabile; iarna ~5–6 K)** e mai mare decât anomaliile găsite. Concluzia se bazează pe repetarea semnalului în multe observații, nu pe valori individuale.
 7. **WorldCover este din 2021,** iar construcțiile noi din 2022–2026 nu apar în hartă.
 8. **Anomalia de temperatură ≠ căldură recuperabilă.** Din aceste valori nu se derivă MW sau MWh.
+9. **Parcuri fotovoltaice în rafinării.** OMV Petrom a anunțat un parc de ~7 MW pe ~11 ha în perimetrul Petrobrazi (Forbes România), iar Petrotel are un parc fotovoltaic pe platforma rafinăriei. Panourile se încing vara și pot contribui la p99 indiferent de activitatea industrială. Nu au fost excluse din zona de analiză; anomaliile de vară trebuie interpretate cu prudență.
+10. **Valorile absolute nu se compară între fabrici.** Referința depinde de vecinătate: sate la Petrobrazi, cartierele orașului Ploiești la Petrotel. De exemplu, la Petrotel anomalia de vară e −2,4 °C, din cauza insulei de căldură urbane din referință. Comparațiile corecte se fac pe aceeași fabrică, în timp (vezi secțiunea 12).
+
+## 12. Validare: Petrotel (plo_004) înainte și după oprire
+
+**Ideea:** rafinăria Petrotel-Lukoil a fost oprită pentru revizie pe 17.10.2025 și n-a mai repornit până în noiembrie 2026, din cauza sancțiunilor. Instalațiile și materialele au rămas aceleași, dar nu au mai produs căldură. Dacă metoda detectează activitatea industrială, anomalia trebuie să scadă după oprire. Martorul este Petrobrazi (plo_001), care a funcționat continuu: pe el se vede efectul vremii diferite de la un an la altul.
+
+**Perioade:**
+- funcționare: 2023-01-01 → 2025-09-30;
+- oprire: 2025-11-01 → 2026-10-31.
+
+Lunile de tranziție sunt excluse: octombrie 2025 (revizia) și noiembrie 2026, când CET-ul Petrotel a fost repornit.
+
+**Rulare:**
+```bash
+python -m processing.satellite.anomaly --project <ID> --facility plo_004 --no-update-facility
+python -m processing.satellite.before_after            # implicit: --test plo_004 --control plo_001
+```
+Pentru p se folosește un test de permutare bilateral (10 000 de permutări, seed 42). Rezultatul se salvează în `data/pilot/landsat/before_after_plo_004_vs_plo_001.json`.
+
+**Rezultate (17.11.2026)** — anomalia p99 medie, în °C:
+
+| | Petrotel pornit → oprit | Δ (p) | Petrobrazi, aceleași perioade | Δ (p) | Diferență netă |
+|---|---|---|---|---|---|
+| iarnă | +1,16 → −0,17 (n 16/3) | **−1,33** (0,036) | +1,18 → +1,78 (n 9/2) | +0,60 (0,10) | **−1,93** |
+| primăvară | −1,99 → −2,10 | −0,11 (0,80) | +0,08 → +0,93 | +0,85 (0,038) | −0,96 |
+| vară | −2,20 → −2,91 | −0,71 (0,031) | +0,35 → +0,83 | +0,48 (0,28) | −1,19 |
+| toamnă | −0,49 → −1,49 | **−1,00** (<0,001) | −0,25 → −0,65 | −0,40 (0,15) | −0,60 |
+| **tot anul** | −1,25 → −2,12 (n 104/42) | **−0,87** (0,002) | +0,22 → +0,50 (n 104/40) | +0,28 (0,26) | **−1,15** |
+
+hot% la Petrotel: iarna 10,0% → 0,3% (p = 0,064); pe tot anul 1,7% → 0,0% (p = 0,019). La Petrobrazi, hot% pe tot anul a rămas neschimbat: 5,0% → 5,0%.
+
+**Concluzie:**
+- După oprire, anomalia Petrotel scade în toate anotimpurile. Scăderea e semnificativă pe tot anul, iar „punctele fierbinți” (hot%) dispar.
+- La martor, anomalia nu scade.
+- Diferența netă e negativă în toate cele patru anotimpuri.
+
+Rezultatul susține ipoteza că anomalia p99 detectează **căldura asociată activității industriale**, nu doar proprietățile termice ale materialelor.
+
+**Limitări ale validării:**
+- Doar 3 observații de iarnă după oprire la Petrotel (2 la martor). Rezultatul de iarnă e fragil, iar cel mai solid e cel anual.
+- S-au făcut 20 de teste, deci ~1 poate fi „semnificativ” din întâmplare (probabil primăvara la martor). Concluzia se bazează pe tiparul consecvent, nu pe valori p izolate.
+- Perioada de oprire are o proporție mai mică de observații de iarnă (7% față de 15%). Estimat, asta explică ~0,2 °C din scăderea anuală de 0,87 °C.
+- Avem o singură fabrică și o singură oprire: e o validare încurajatoare, nu o dovadă definitivă.
+- **Test viitor:** Petrotel repornește în noiembrie 2026. Dacă anomalia revine în iarna 2026/27, va fi o a doua confirmare independentă.
+
+**Rezultatul Petrotel NU este publicat în API.** Fișierul `plo_004_satellite_analysis_draft.json` e o ciornă: amestecă perioade de funcționare cu perioade de oprire, iar echipa trebuie să decidă ce se afișează pentru o fabrică ce a stat oprită un an.
 
 Datele derivate folosesc © OpenStreetMap contributors (ODbL) și ESA WorldCover 2021 (CC BY 4.0). Atribuirea e inclusă în fișierele GeoJSON.

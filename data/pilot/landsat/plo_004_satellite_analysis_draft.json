@@ -1,0 +1,19 @@
+{
+    "sensor": "Landsat 8/9",
+    "start_date": "2023-02-13",
+    "end_date": "2026-11-13",
+    "valid_observations": 149,
+    "mean_anomaly_c": -1.49,
+    "anomaly_frequency": 0.074,
+    "data_confidence": "low",
+    "quality_notes": [
+        "RH-10 method: anomaly = p99 LST of facility AOI (190.5 ha) minus p99 LST of built-up reference (ring 500-2000 m, 100 m cells >= 50% ESA WorldCover built-up), same Landsat scene.",
+        "Anomalous observation: p99 anomaly >= 1.0 °C. Pilot facilities excluded from reference: [].",
+        "Seasonal mean p99 anomaly: winter +0.95 °C (n=19, freq 0.58); spring -2.02 °C (n=30, freq 0.00); summer -2.40 °C (n=61, freq 0.00); autumn -0.85 °C (n=39, freq 0.00).",
+        "data_confidence 'low': n=149, mean p99 anomaly >= 0.5 °C in only 1 season(s) (winter).",
+        "Signal is clearest in winter (low solar heating); in summer solar heating of industrial surfaces cannot be separated from process heat.",
+        "Thermal resolution ~100 m: small hot units are diluted; p99 covers ~3 thermal pixels.",
+        "Mean USGS ST uncertainty over usable observations: 3.20 K per pixel.",
+        "Surface temperature anomaly only; not recoverable heat (no MW/MWh derived)."
+    ]
+}
