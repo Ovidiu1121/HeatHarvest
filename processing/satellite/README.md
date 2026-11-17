@@ -170,7 +170,7 @@ Opțiuni pentru `anomaly`: `--facility plo_00X`, `--threshold 1.0` (pragul în �
 3. **Referința „built” e tot o aproximare.** Satele au case încălzite iarna, ceea ce micșorează anomalia de iarnă, și au grădini în aceleași pătrate de 100 m. Pe hartă au apărut și 2–3 fâșii mici, posibil feroviare sau industriale (gara/depozitul Brazi), care nu au fost scoase.
 4. **Firmele mai mici din inel**, care nu sunt pe lista-pilot, nu sunt excluse. Ele pot încălzi referința, deci anomalia poate ieși subestimată (eroare în direcția prudentă).
 5. **p99 = ~3 pixeli termici.** Măsura e sensibilă la pixeli izolați, cum ar fi o flacără de faclă, un acoperiș metalic sau o pată de nor nedetectată.
-6. **Incertitudinea USGS (~4–6 K pe pixel)** e mai mare decât anomaliile găsite. Concluzia se bazează pe repetarea semnalului în multe observații, nu pe valori individuale.
+6. **Incertitudinea USGS (în medie 3,5 K pe pixel peste toate observațiile utilizabile; iarna ~5–6 K)** e mai mare decât anomaliile găsite. Concluzia se bazează pe repetarea semnalului în multe observații, nu pe valori individuale.
 7. **WorldCover este din 2021,** iar construcțiile noi din 2022–2026 nu apar în hartă.
 8. **Anomalia de temperatură ≠ căldură recuperabilă.** Din aceste valori nu se derivă MW sau MWh.
 
