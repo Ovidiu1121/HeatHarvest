@@ -116,6 +116,14 @@ def read_industrial(path: Path) -> dict[str, IndustrialData]:
         }
 
 
+def read_satellite_analysis(facility_id: str) -> SatelliteAnalysis:
+    """Rezultatul final RH-10 din data/pilot/landsat/<id>_satellite_analysis.json, dacă există."""
+    path = PILOT_DIR / "landsat" / f"{facility_id}_satellite_analysis.json"
+    if path.exists():
+        return SatelliteAnalysis.model_validate_json(path.read_text(encoding="utf-8"))
+    return SatelliteAnalysis(sensor="Landsat 8/9")
+
+
 def build() -> list[Facility]:
     rows = read_facilities(FACILITIES_CSV)
     industrial = read_industrial(INDUSTRIAL_CSV)
@@ -135,8 +143,8 @@ def build() -> list[Facility]:
                     latitude=float(r["latitude"]),
                     longitude=float(r["longitude"]),
                 ),
-                # Gol intenționat: se completează doar în RH-9 / RH-10.
-                satellite_analysis=SatelliteAnalysis(sensor="Landsat 8/9"),
+                # Rezultatul RH-10, dacă există; altfel gol (null), nu inventăm valori.
+                satellite_analysis=read_satellite_analysis(r["facility_id"]),
                 public_industrial_data=industrial.get(
                     r["facility_id"], IndustrialData()
                 ),

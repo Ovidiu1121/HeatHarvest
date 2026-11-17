@@ -1,4 +1,4 @@
-# RH-9 — Landsat processing pipeline
+# RH-9 / RH-10 — Landsat processing pipeline și anomalii termice
 
 Extrage **temperatura suprafeței terestre (LST)** din Landsat 8/9 pentru amplasamentele-pilot HeatHarvest, prin Google Earth Engine.
 
@@ -45,7 +45,16 @@ processing/satellite/
   landsat.py         colecții, măști QA, conversie °C (RH-9.2–9.4)
   stats.py           zona de analiză + statistici pe scenă (RH-9.5)
   run_pipeline.py    toate scenele + export (RH-9.6–9.7)
+  reference.py       zona de referință + teste pe zile (RH-10.1–10.4)
+  anomaly.py         anomalia pe toate observațiile + satellite_analysis (RH-10)
+processing/pilot/
+  build_facility_json.py   regenerează facilities.json, preluând rezultatul RH-10
+  mark_verified.py         marchează coordonata/perimetrul ca verificate vizual
 data/pilot/
+  aoi/plo_001_reference_ring.geojson      inelul de referință (RH-10)
+  aoi/plo_001_reference_built.geojson     celulele „construite” folosite ca referință
+  landsat/plo_001_anomalies.csv/.json     anomalia pe fiecare observație (RH-10)
+  landsat/plo_001_satellite_analysis.json rezultatul final RH-10 (SatelliteAnalysis)
   perimeters.geojson                      contururi OSM (plo_001, plo_002, plo_003)
   aoi/plo_001_aoi.geojson                 zona de analiză efectiv folosită
   landsat/plo_001_observations.csv        un rând pe scenă
@@ -101,9 +110,68 @@ Toate fișierele sunt text și au câțiva KB. **Nu se descarcă și nu se salve
 8. **Contur nevalidat oficial:** conturul OSM (386 ha) diferă de suprafața de 520 ha din surse. Conturul a fost verificat doar vizual, de echipă.
 9. **Starea operațională nu e verificată pe date:** o observație dintr-o zi de revizie sau oprire arată la fel ca una normală.
 
-## 7. Sarcini predate către RH-10
+---
 
-- Alegerea zonei de referință pentru fiecare scenă. Zona trebuie să excludă plo_001, plo_002 și plo_003, plus banda de 100 m din jurul lor.
-- Calculul `anomaly = LST_fabrică − LST_referință` pe aceeași scenă, apoi `mean_anomaly_c` și `anomaly_frequency`.
-- Calculul `data_confidence`, pe baza numărului de observații, a valorii `valid_fraction`, a incertitudinii și a consistenței.
-- Completarea `satellite_analysis` în `data/pilot/facilities/plo_001.json`. RH-9 **nu** modifică acest fișier.
+# RH-10 — Anomalii termice
+
+Status: implementat și rulat pentru **plo_001 — Petrobrazi** (17.11.2026). Rezultatul ajunge în `data/pilot/facilities.json`, de unde e servit de `GET /facilities/plo_001/thermal`.
+
+## 8. Rulare
+
+| Pas | Comandă | Ce face |
+|---|---|---|
+| RH-10.1 | `python -m processing.satellite.reference --project <ID>` | construiește zona de referință, afișează ce teren conține și o salvează pentru verificare în geojson.io |
+| test | `python -m processing.satellite.reference --project <ID> --seasons --quiet` | compară fabrica cu referința pe cea mai senină zi din fiecare anotimp |
+| **RH-10** | `python -m processing.satellite.anomaly --project <ID>` | **calculează anomalia pe toate observațiile utilizabile și regenerează `facilities.json`** |
+
+Ordinea: `run_pipeline` (RH-9) → `anomaly` (RH-10). Scriptul `anomaly` citește observațiile utilizabile din `data/pilot/landsat/<id>_observations.csv`.
+
+Opțiuni pentru `anomaly`: `--facility plo_00X`, `--threshold 1.0` (pragul în °C), `--no-update-facility` (nu modifică `facilities.json`).
+
+## 9. Metodă
+
+1. **Zona fabricii:** zona de analiză din RH-9 (305 ha).
+2. **Zona de referință:** un inel situat între **500 m și 2 km** de conturul fabricii. Din inel se scot fabricile-pilot (plus 100 m în jurul lor) și apa. Inelul începe la 500 m ca să nu prindă căldura scursă din fabrică, având în vedere pixelul termic de 100 m.
+3. **Referința principală, „built”:** doar celulele de 100 m construite în proporție de cel puțin 50%, după harta ESA WorldCover 2021 (clasa 50). Pentru Petrobrazi, asta înseamnă 296 ha de sate: Negoiești, Popești, Brazii de Sus/Jos, Tătărani și Bărcănești. Am ales așa ca să comparăm fabrica cu suprafețe asemănătoare, care se încălzesc tot de la soare: acoperișuri și drumuri.
+4. **Referința secundară, „land”:** tot terenul din inel. O raportăm doar informativ. Nu o folosim pentru rezultate, pentru că variază puternic cu calendarul agricol: după recoltare, miriștea se încinge aproape ca asfaltul.
+5. **Anomalia unei observații:** `p99(fabrică) − p99(sate)`, calculată din aceeași scenă Landsat. Comparăm cel mai cald 1% din fiecare zonă, adică ~3 pixeli termici în fabrică.
+   - De ce nu mediana: mediana fabricii e dominată de rezervoare, triajul de cale ferată și o pădure. Instalațiile calde ocupă doar câteva hectare.
+   - Testele pe medie și pe p90 nu au arătat niciun semnal iarna (rezultatele se pot verifica în CSV).
+6. **`hot_fraction`:** fracția din fabrică mai caldă decât p99 al satelor. Fără surse proprii de căldură, valoarea așteptată este ~0,01.
+7. **Observație anomală:** `anomaly_p99_c ≥ +1,0 °C`. Pragul e ales din date: primăvara și toamna, când nu se vede nicio sursă, anomalia fluctuează între aproximativ −2 și 0 °C.
+8. **Observație utilizabilă:** cel puțin 50% pixeli curați atât în fabrică, cât și în referință.
+9. **`data_confidence`:**
+   - `high`: n ≥ 60, frecvența ≥ 0,5 și anomalia medie ≥ +1,0 °C în cel puțin 3 anotimpuri (fiecare cu ≥ 3 observații);
+   - `medium`: n ≥ 30 și anomalia medie ≥ +0,5 °C în cel puțin 2 anotimpuri;
+   - `low`: în celelalte cazuri, cu n ≥ 10;
+   - `unknown`: n < 10.
+
+## 10. Rezultate plo_001 (17.11.2026)
+
+152 de observații primite din RH-9, dintre care **147 utilizabile**. Celelalte 5 au avut referința acoperită de nori.
+
+| Anotimp | n | Anomalie medie p99 | Frecvență ≥ +1 °C | hot% mediu |
+|---|---|---|---|---|
+| iarnă | 11 | **+1,29 °C** | **0,73** | 4,9% |
+| primăvară | 31 | +0,38 °C | 0,29 | 4,3% |
+| vară | 65 | +0,47 °C | 0,29 | 7,7% |
+| toamnă | 40 | −0,34 °C | 0,00 | 1,0% |
+
+**`satellite_analysis`:** `valid_observations` = 147, `mean_anomaly_c` = +0,29, `anomaly_frequency` = 0,245, `data_confidence` = **low**. Perioada: 2023-03-18 → 2026-11-13.
+
+**Interpretare:** Petrobrazi are o anomalie termică **slabă, dar repetată**, clară mai ales **iarna** (8 din 11 observații). Iarna încălzirea solară e mică, deci sursele proprii ale instalațiilor ies în evidență. În celelalte anotimpuri semnalul e amestecat cu încălzirea de la soare a suprafețelor industriale sau nu se vede deloc.
+
+> ⚠️ Pentru frontend: media pe tot anul (+0,29 °C) ascunde efectul anotimpurilor. Defalcarea pe anotimpuri e în `quality_notes` și ar trebui afișată lângă cifră.
+
+## 11. Limitări RH-10
+
+1. **Puține observații de iarnă (11).** Concluzia principală se sprijină pe ele.
+2. **Pragul de +1 °C e aproape de fluctuația naturală** (−2 … 0 °C în anotimpurile fără semnal). O singură observație anomală nu dovedește nimic; doar frecvența e informativă.
+3. **Referința „built” e tot o aproximare.** Satele au case încălzite iarna, ceea ce micșorează anomalia de iarnă, și au grădini în aceleași pătrate de 100 m. Pe hartă au apărut și 2–3 fâșii mici, posibil feroviare sau industriale (gara/depozitul Brazi), care nu au fost scoase.
+4. **Firmele mai mici din inel**, care nu sunt pe lista-pilot, nu sunt excluse. Ele pot încălzi referința, deci anomalia poate ieși subestimată (eroare în direcția prudentă).
+5. **p99 = ~3 pixeli termici.** Măsura e sensibilă la pixeli izolați, cum ar fi o flacără de faclă, un acoperiș metalic sau o pată de nor nedetectată.
+6. **Incertitudinea USGS (~4–6 K pe pixel)** e mai mare decât anomaliile găsite. Concluzia se bazează pe repetarea semnalului în multe observații, nu pe valori individuale.
+7. **WorldCover este din 2021,** iar construcțiile noi din 2022–2026 nu apar în hartă.
+8. **Anomalia de temperatură ≠ căldură recuperabilă.** Din aceste valori nu se derivă MW sau MWh.
+
+Datele derivate folosesc © OpenStreetMap contributors (ODbL) și ESA WorldCover 2021 (CC BY 4.0). Atribuirea e inclusă în fișierele GeoJSON.
