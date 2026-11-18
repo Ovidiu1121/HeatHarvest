@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import './App.css'
 import FacilityMap from './components/FacilityMap'
+import ThermalDashboard from './components/ThermalDashboard'
 
 type Page = 'Explore' | 'Opportunity Analysis' | 'Compare & Audit'
 
@@ -47,7 +48,7 @@ function App() {
 
 
         {activePage === 'Opportunity Analysis' && (
-          <p>Analyze thermal anomalies and energy recovery scenarios.</p>
+          <ThermalDashboard />
         )}
 
         {activePage === 'Compare & Audit' && (

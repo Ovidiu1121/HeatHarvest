@@ -1,0 +1,216 @@
+
+import { useEffect, useState } from 'react'
+import './ThermalDashboard.css'
+import ThermalAnomalyChart from './ThermalAnomalyChart'
+
+type Facility = {
+    facility_id: string
+    name: string
+    satellite_analysis: {
+        valid_observations: number
+    }
+}
+
+type ThermalAnalysis = {
+    sensor: string | null
+    start_date: string | null
+    end_date: string | null
+    valid_observations: number
+    mean_anomaly_c: number | null
+    anomaly_frequency: number | null
+    data_confidence: string
+    quality_notes: string[]
+}
+
+const API_URL = 'http://127.0.0.1:8000'
+
+function ThermalDashboard() {
+    const [facilities, setFacilities] = useState<Facility[]>([])
+    const [selectedId, setSelectedId] = useState('')
+    const [analysis, setAnalysis] = useState<ThermalAnalysis | null>(null)
+    const [loading, setLoading] = useState(false)
+    const [error, setError] = useState<string | null>(null)
+
+    useEffect(() => {
+        const controller = new AbortController()
+
+        async function loadFacilities() {
+            try {
+                const response = await fetch(`${API_URL}/facilities`, {
+                    signal: controller.signal,
+                })
+
+                if (!response.ok) {
+                    throw new Error('Could not load facilities')
+                }
+
+                const data: { facilities: Facility[] } = await response.json()
+
+                if (controller.signal.aborted) return
+
+                setFacilities(data.facilities)
+
+                const firstAvailable = data.facilities.find(
+                    (facility) => facility.satellite_analysis.valid_observations > 0
+                )
+
+                setSelectedId(
+                    firstAvailable?.facility_id ??
+                    data.facilities[0]?.facility_id ??
+                    ''
+                )
+            } catch {
+                if (!controller.signal.aborted) {
+                    setError('Could not load facilities from the API.')
+                }
+            }
+        }
+
+        void loadFacilities()
+        return () => controller.abort()
+    }, [])
+
+    useEffect(() => {
+        if (!selectedId) return
+
+        const controller = new AbortController()
+
+        async function loadThermalAnalysis() {
+            setLoading(true)
+            setError(null)
+            setAnalysis(null)
+
+            try {
+                const response = await fetch(
+                    `${API_URL}/facilities/${selectedId}/thermal`,
+                    { signal: controller.signal }
+                )
+
+                if (!response.ok) {
+                    throw new Error('Could not load thermal analysis')
+                }
+
+                const data: ThermalAnalysis = await response.json()
+
+                if (!controller.signal.aborted) {
+                    setAnalysis(data)
+                }
+            } catch {
+                if (!controller.signal.aborted) {
+                    setError('Could not load thermal analysis.')
+                }
+            } finally {
+                if (!controller.signal.aborted) {
+                    setLoading(false)
+                }
+            }
+        }
+
+        void loadThermalAnalysis()
+        return () => controller.abort()
+    }, [selectedId])
+
+    const hasPublishedData =
+        analysis !== null &&
+        analysis.valid_observations > 0 &&
+        analysis.mean_anomaly_c !== null
+
+    return (
+        <section className="thermal-dashboard">
+            <p>
+                Explore satellite-derived surface temperature anomalies
+                for selected industrial facilities.
+            </p>
+
+            <div className="thermal-selector">
+                <label htmlFor="facility-select">Industrial facility</label>
+
+                <select
+                    id="facility-select"
+                    value={selectedId}
+                    onChange={(event) => setSelectedId(event.target.value)}
+                >
+                    {facilities.map((facility) => (
+                        <option
+                            key={facility.facility_id}
+                            value={facility.facility_id}
+                        >
+                            {facility.name}
+                        </option>
+                    ))}
+                </select>
+            </div>
+
+            {loading && <p role="status">Loading thermal analysis...</p>}
+
+            {error && <p role="alert">{error}</p>}
+
+            {!loading && !error && analysis && !hasPublishedData && (
+                <div className="thermal-empty">
+                    No published thermal analysis is available for this facility.
+                </div>
+            )}
+
+            {!loading && !error && analysis && hasPublishedData && (
+                <>
+                    <div className="thermal-cards">
+                        <article className="thermal-card">
+                            <span>Mean thermal anomaly</span>
+                            <strong>
+                                {analysis.mean_anomaly_c! > 0 ? '+' : ''}
+                                {analysis.mean_anomaly_c!.toFixed(2)}°C
+                            </strong>
+                            <small>Facility vs. reference surface</small>
+                        </article>
+
+                        <article className="thermal-card">
+                            <span>Valid observations</span>
+                            <strong>{analysis.valid_observations}</strong>
+                            <small>{analysis.sensor}</small>
+                        </article>
+
+                        <article className="thermal-card">
+                            <span>Anomaly frequency</span>
+                            <strong>
+                                {analysis.anomaly_frequency === null
+                                    ? 'N/A'
+                                    : `${(analysis.anomaly_frequency * 100).toFixed(1)}%`}
+                            </strong>
+                            <small>Based on the documented threshold</small>
+                        </article>
+
+                        <article className="thermal-card">
+                            <span>Data confidence</span>
+                            <strong>{analysis.data_confidence.toUpperCase()}</strong>
+                            <small>Scientific confidence assessment</small>
+                        </article>
+                    </div>
+
+                    <ThermalAnomalyChart facilityId={selectedId} />
+
+                    <div className="thermal-details">
+                        <h3>Analysis period</h3>
+                        <p>
+                            {analysis.start_date ?? 'Unknown'} —{' '}
+                            {analysis.end_date ?? 'Unknown'}
+                        </p>
+
+                        <h3>Quality notes and limitations</h3>
+                        <ul>
+                            {analysis.quality_notes.map((note, index) => (
+                                <li key={index}>{note}</li>
+                            ))}
+                        </ul>
+                    </div>
+                </>
+            )}
+
+            <p className="thermal-disclaimer">
+                Satellite surface temperature anomalies do not directly
+                measure recoverable industrial heat or energy output.
+            </p>
+        </section>
+    )
+}
+
+export default ThermalDashboard

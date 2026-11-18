@@ -1,0 +1,117 @@
+.thermal-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.thermal-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.thermal-selector label {
+    color: #c7d5dc;
+    font-weight: 600;
+}
+
+.thermal-selector select {
+    width: 100%;
+    max-width: 480px;
+    padding: 13px 16px;
+    border-radius: 9px;
+    background: #101b22;
+    border: 1px solid #41545d;
+    color: #f5f8f9;
+    font: inherit;
+}
+
+.thermal-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.thermal-card {
+    background: #101d24;
+    border: 1px solid #34464f;
+    border-radius: 12px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.thermal-card span {
+    color: #9fb0b9;
+    font-size: 14px;
+}
+
+.thermal-card strong {
+    font-size: 28px;
+    color: #ffa563;
+}
+
+.thermal-card small {
+    color: #8d9fa9;
+}
+
+.thermal-details,
+.thermal-empty {
+    background: #101d24;
+    border: 1px solid #34464f;
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.thermal-details h3 {
+    color: #edf3f5;
+    font-size: 17px;
+}
+
+.thermal-details li {
+    color: #afbec6;
+    line-height: 1.7;
+    margin-bottom: 10px;
+}
+
+.thermal-disclaimer {
+    color: #9fb0b9;
+    font-size: 13px;
+}
+
+@media (max-width: 700px) {
+    .thermal-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+.thermal-chart {
+    background: #101d24;
+    border: 1px solid #34464f;
+    border-radius: 12px;
+    padding: 22px;
+    min-width: 0;
+}
+
+.thermal-chart h3 {
+    margin-top: 0;
+    color: #f5f8f9;
+}
+
+.thermal-chart-area {
+    width: 100%;
+    height: 350px;
+    margin-top: 16px;
+}
+
+.thermal-tooltip {
+    background: #17242c;
+    border: 1px solid #41545d;
+    border-radius: 8px;
+    padding: 12px;
+    color: #edf3f5;
+    font-size: 13px;
+    line-height: 1.8;
+}
