@@ -3,6 +3,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pathlib import Path
 from app.models.facility import Facility
+from app.routes.scenarios import router as scenarios_router
 from pydantic import TypeAdapter
 import json
 
@@ -18,6 +19,8 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
+
+app.include_router(scenarios_router)
 
 
 @app.get("/")

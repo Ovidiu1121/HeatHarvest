@@ -100,3 +100,42 @@ data/sample/facility_example.json
 The example JSON contains fictional data for development and testing.
 
 The schema may be extended as additional functionality is implemented.
+
+## Energy scenario simulator
+
+`POST /scenarios` accepts a JSON object with three required user assumptions and an optional energy price.
+
+| Field | Unit | Accepted values |
+| --- | --- | --- |
+| `thermal_power_mw` | MW | At least 0 |
+| `hours_per_year` | hours/year | 0 to 8760, inclusive |
+| `delivered_fraction` | unitless | 0 to 1, inclusive |
+| `price_eur_per_mwh` | EUR/MWh | At least 0, or omitted or `null` |
+
+The API accepts finite JSON numbers and returns HTTP `422` for invalid inputs or results outside the supported numeric range.
+
+`estimated_delivered_mwh_year` is the product of `thermal_power_mw`, `hours_per_year` and `delivered_fraction`, expressed in MWh/year. If supplied, `price_eur_per_mwh` is multiplied by the estimated delivered energy to obtain `indicative_gross_energy_value_eur_year` in EUR/year. When the price is omitted or `null`, both price and gross value are `null`. An explicit price of `0` yields a gross value of `0`.
+
+Every result has `assumptions_only: true`. Landsat observes surface temperature. The simulator uses the thermal power supplied in the request as its sole power input. The gross value measures the energy at the supplied price, before costs. Profit, net savings, CAPEX, pipeline costs and economic feasibility are outside the calculation.
+
+With the backend running locally, this PowerShell request uses fictional assumptions.
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/scenarios `
+  -ContentType 'application/json' `
+  -Body '{"thermal_power_mw":2.5,"hours_per_year":4000,"delivered_fraction":0.8,"price_eur_per_mwh":50}'
+```
+
+Example HTTP `200` response body.
+
+```json
+{
+  "thermal_power_mw": 2.5,
+  "hours_per_year": 4000.0,
+  "delivered_fraction": 0.8,
+  "price_eur_per_mwh": 50.0,
+  "estimated_delivered_mwh_year": 8000.0,
+  "indicative_gross_energy_value_eur_year": 400000.0,
+  "assumptions_only": true
+}
+```
