@@ -7,7 +7,9 @@ def find_nearby_consumers(
     facility_lat: float,
     facility_lon: float,
     consumers: list[dict],
-    radius_km: float = 10.0
+    radius_km: float = 10.0,
+    *,
+    round_distance: bool = True,
 ) -> list[dict]:
 
     if not isfinite(radius_km) or not 0 < radius_km <= 10:
@@ -34,7 +36,7 @@ def find_nearby_consumers(
         if distance <= radius_km:
             nearby_consumers.append({
                 **consumer,
-                "distance_km": round(distance, 3)
+                "distance_km": round(distance, 3) if round_distance else distance,
             })
 
     nearby_consumers.sort(

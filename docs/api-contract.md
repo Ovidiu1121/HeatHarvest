@@ -59,9 +59,22 @@ Coordinate system: WGS84 (EPSG:4326).
 - assumptions_only
 
 ### OpportunityRanking
-- opportunity_score
-- confidence_score
-- reasons
+
+`GET /facilities` and `GET /facilities/{facility_id}` return the same `ranking` object for a facility.
+
+- `opportunity_score` is a preliminary geographic investigation priority from 0 to 100. The formula is `100 × max(0, 1 − distance_km / 10)` using the nearest identified potential consumer within 10 km. The Haversine distance is a straight-line geographic approximation. Recoverable heat and economic feasibility require separate evidence. Landsat evidence remains in `satellite_analysis`.
+- `confidence_score` describes inventory coverage for the geographic result. It is `100 × coverage_fraction` when RH-11 supplies a documented coverage fraction for the search area and the data support its use. Otherwise it is `null`. A coverage claim must reference a traceable source. An explicit complete inventory may support an opportunity score without a quantified confidence score.
+- `reasons` explains the result, including coverage gaps and any reported inventory coverage source. A consumer exactly 10 km away scores `0` with a reason identifying the match. A complete search with no match also scores `0` and reports that no consumer was found.
+
+| RH-11 inventory | Result |
+| --- | --- |
+| Absent | Both scores are `null`. |
+| Incomplete, with a match | The opportunity score is provisional and uses the closest identified consumer. |
+| Incomplete, without a match | Both scores are `null`. |
+| Complete, with a match | The opportunity score uses the closest consumer. |
+| Complete, without a match | The opportunity score is `0`. |
+
+Missing or invalid facility coordinates leave both scores `null`. Consumer records that cannot be validated are excluded and make the search incomplete. An empty `nearby_consumers` array alone does not establish inventory coverage. The pilot API currently treats RH-11 as unavailable.
 
 ## Shared Rules
 

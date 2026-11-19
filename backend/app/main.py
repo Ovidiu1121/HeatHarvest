@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pathlib import Path
 from app.models.facility import Facility
 from app.routes.scenarios import router as scenarios_router
+from app.services.ranking import ConsumerInventory, rank_opportunity
 from pydantic import TypeAdapter
 import json
 
@@ -38,6 +39,11 @@ def health():
 
 
 
+def get_consumer_inventory(facility: Facility) -> ConsumerInventory | None:
+    """Return RH-11 inventory and coverage evidence for this facility when integrated."""
+    return None
+
+
 @app.get("/facilities")
 def get_facilities():
     file_path = (
@@ -50,6 +56,8 @@ def get_facilities():
     facilities = TypeAdapter(list[Facility]).validate_json(
         file_path.read_text(encoding="utf-8")
     )
+    for facility in facilities:
+        facility.ranking = rank_opportunity(facility.coordinates, get_consumer_inventory(facility))
 
     return {
         "facilities": [
