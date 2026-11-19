@@ -13,7 +13,10 @@ import 'leaflet/dist/leaflet.css'
 import { adaptFacilitiesResponse, formatConsumerDistance, SEARCH_RADIUS_KM } from '../consumerMatching'
 import type { Facility } from '../consumerMatching'
 import ConsumerMatchPanel from './ConsumerMatchPanel'
+import ReportDownload from './ReportDownload'
 import './FacilityMap.css'
+
+const API_URL = 'http://127.0.0.1:8000'
 
 function SearchRadius({ center }: { center: Facility['position'] }) {
     const map = useMap()
@@ -51,7 +54,7 @@ function FacilityMap() {
         async function loadFacilities() {
             try {
                 const response = await fetch(
-                    'http://127.0.0.1:8000/facilities',
+                    `${API_URL}/facilities`,
                     { signal: controller.signal }
                 )
 
@@ -167,7 +170,12 @@ function FacilityMap() {
                         )
                     })}
                 </MapContainer>
-                {selected && <ConsumerMatchPanel facility={selected} />}
+                {selected && (
+                    <div>
+                        <ConsumerMatchPanel facility={selected} />
+                        <ReportDownload key={selected.id} facilityId={selected.id} apiUrl={API_URL} />
+                    </div>
+                )}
             </div>
         </div>
     )

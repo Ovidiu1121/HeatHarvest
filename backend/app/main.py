@@ -1,15 +1,21 @@
 
 import json
 import logging
+import re
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import APIRouter, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import TypeAdapter, ValidationError
+from fastapi.responses import Response
+from pydantic import BaseModel, ConfigDict, TypeAdapter, ValidationError
 
 from app.models.facility import Coordinates, Facility, FacilityResponse
+from app.models.scenario import ScenarioRequest
+from app.routes.scenarios import ScenarioRoute
 from app.routes.scenarios import router as scenarios_router
+from app.services.opportunity_report import build_opportunity_report
 from app.services.ranking import ConsumerInventory, match_consumers
+from app.services.scenario import simulate_energy_scenario
 
 
 logger = logging.getLogger(__name__)
@@ -26,6 +32,7 @@ app.add_middleware(
     allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
+    expose_headers=["Content-Disposition"],
 )
 
 app.include_router(scenarios_router)
@@ -121,7 +128,12 @@ def get_facility_thermal(facility_id: str):
 
 @app.get("/facilities/{facility_id}/thermal/observations")
 def get_facility_thermal_observations(facility_id: str):
-    analysis = _find_facility(facility_id).satellite_analysis
+    return _published_thermal_observations(_find_facility(facility_id))
+
+
+def _published_thermal_observations(facility: Facility) -> dict:
+    analysis = facility.satellite_analysis
+    facility_id = facility.facility_id
     if analysis.valid_observations == 0:
         raise HTTPException(
             status_code=404,
@@ -144,7 +156,7 @@ def get_facility_thermal_observations(facility_id: str):
 
     try:
         data = json.loads(file_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, UnicodeError, json.JSONDecodeError):
         raise HTTPException(
             status_code=500,
             detail="Could not read thermal observations"
@@ -180,5 +192,47 @@ def get_facility_thermal_observations(facility_id: str):
         "count": len(observations),
         "observations": observations
     }
+
+
+class OpportunityReportRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    scenario: ScenarioRequest | None = None
+
+
+report_router = APIRouter(route_class=ScenarioRoute)
+
+
+@report_router.post(
+    "/facilities/{facility_id}/opportunity-report",
+    response_class=Response,
+    responses={200: {"content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}},
+)
+def download_opportunity_report(facility_id: str, request: OpportunityReportRequest) -> Response:
+    facility = _find_facility(facility_id)
+    try:
+        scenario = simulate_energy_scenario(request.scenario) if request.scenario is not None else None
+    except OverflowError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    published = None
+    if facility.satellite_analysis.valid_observations:
+        try:
+            published = _published_thermal_observations(facility)
+        except HTTPException as exc:
+            logger.warning("Published observations unavailable for report (%s)", exc.status_code)
+
+    report = build_opportunity_report(_with_consumer_matching(facility), published, scenario)
+    safe_id = re.sub(r"[^A-Za-z0-9_-]+", "-", facility.facility_id)[:80].strip("-") or "facility"
+    return Response(
+        content=report, media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="heatharvest-{safe_id}-opportunity-report.pdf"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+app.include_router(report_router)
 
 

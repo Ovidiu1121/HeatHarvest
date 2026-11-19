@@ -1,1 +1,2 @@
 fastapi[standard]
+reportlab>=5.1,<6

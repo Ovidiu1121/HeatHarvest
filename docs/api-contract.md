@@ -155,3 +155,24 @@ Example HTTP `200` response body.
   "assumptions_only": true
 }
 ```
+
+## Opportunity report download
+
+`POST /facilities/{facility_id}/opportunity-report` returns `application/pdf` with `Content-Disposition: attachment`. The report uses the current facility record, published Landsat evidence, and the same geographic matches and scores as the facility API. The main assessment summarizes the evidence and the appendix lists the available published observations.
+
+Send `{}` to export without a scenario. To include one, send the RH-16 inputs under `scenario`.
+
+```json
+{
+  "scenario": {
+    "thermal_power_mw": 2.5,
+    "hours_per_year": 4000,
+    "delivered_fraction": 0.8,
+    "price_eur_per_mwh": 50
+  }
+}
+```
+
+The figures above are fictional assumptions. The energy price is optional. If provided, the report includes indicative gross energy value. An unknown facility returns `404`. Invalid scenario inputs and numerical overflow return `422`.
+
+ReportLab is a backend runtime dependency and uses the bundled Noto Sans fonts under the SIL Open Font License. Install `python -m pip install -r backend/requirements-dev.txt` from the repository root for the test suite, which uses `pypdf` to validate generated documents. [Noto Sans upstream source](https://github.com/notofonts/noto-fonts/tree/main/hinted/ttf/NotoSans)
