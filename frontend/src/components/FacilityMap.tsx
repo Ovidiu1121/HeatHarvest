@@ -1,31 +1,49 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { Circle as LeafletCircle } from 'leaflet'
 import {
     MapContainer,
     TileLayer,
+    Circle,
     CircleMarker,
     Popup,
+    useMap,
 } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
+import { adaptFacilitiesResponse, formatConsumerDistance, SEARCH_RADIUS_KM } from '../consumerMatching'
+import type { Facility } from '../consumerMatching'
+import ConsumerMatchPanel from './ConsumerMatchPanel'
+import './FacilityMap.css'
 
-type Facility = {
-    facility_id: string
-    name: string
-    industrial_sector: string | null
-    coordinates: {
-        latitude: number | null
-        longitude: number | null
-    }
-}
+function SearchRadius({ center }: { center: Facility['position'] }) {
+    const map = useMap()
+    const circle = useRef<LeafletCircle>(null)
 
-type FacilitiesResponse = {
-    facilities: Facility[]
+    useEffect(() => {
+        map.invalidateSize({ pan: false })
+        if (circle.current) {
+            map.fitBounds(circle.current.getBounds(), { padding: [24, 24], animate: false })
+        }
+    }, [center, map])
+
+    return center && (
+        <Circle
+            ref={circle}
+            center={center}
+            radius={SEARCH_RADIUS_KM * 1000}
+            interactive={false}
+            pathOptions={{ color: '#337f78', fillOpacity: 0.12, dashArray: '6 5', className: 'search-radius' }}
+        />
+    )
 }
 
 function FacilityMap() {
     const [facilities, setFacilities] = useState<Facility[]>([])
+    const [selectedId, setSelectedId] = useState('')
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
+    const selected = facilities.find((facility) => facility.id === selectedId)
+    const hasConsumerMarkers = selected?.matching.consumers.some((consumer) => consumer.position)
 
     useEffect(() => {
         const controller = new AbortController()
@@ -41,8 +59,8 @@ function FacilityMap() {
                     throw new Error(`HTTP error: ${response.status}`)
                 }
 
-                const data: FacilitiesResponse = await response.json()
-                setFacilities(data.facilities)
+                const facilities = adaptFacilitiesResponse(await response.json())
+                if (!controller.signal.aborted) setFacilities(facilities)
             } catch {
                 if (!controller.signal.aborted) {
                     setError('Could not load facilities from the API.')
@@ -61,7 +79,7 @@ function FacilityMap() {
 
     return (
         <div>
-            {loading && <p>Loading industrial facilities...</p>}
+            {loading && <p role="status">Loading industrial facilities...</p>}
 
             {error && <p role="alert">{error}</p>}
 
@@ -69,55 +87,88 @@ function FacilityMap() {
                 <p>{facilities.length} industrial facilities loaded</p>
             )}
 
-            <MapContainer
-                center={[44.92, 26.03]}
-                zoom={11}
-                scrollWheelZoom={true}
-                style={{
-                    height: '470px',
-                    width: '100%',
-                    borderRadius: '12px',
-                }}
-            >
-                <TileLayer
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                />
+            {facilities.length > 0 && (
+                <div className="matching-selector">
+                    <label htmlFor="matching-facility-select">Industrial facility</label>
+                    <select
+                        id="matching-facility-select"
+                        value={selectedId}
+                        onChange={(event) => setSelectedId(event.target.value)}
+                    >
+                        <option value="">Select a facility</option>
+                        {facilities.map((facility) => (
+                            <option key={facility.id} value={facility.id}>{facility.name}</option>
+                        ))}
+                    </select>
+                </div>
+            )}
+            {(selected?.position || hasConsumerMarkers) && (
+                <p>
+                    {selected?.position && `${SEARCH_RADIUS_KM} km geographic search radius`}
+                    {hasConsumerMarkers && (
+                        <>{selected?.position && ' · '}Green markers show potential consumers</>
+                    )}
+                </p>
+            )}
+            {selected && !selected.position && <p>Facility coordinates unavailable. The search radius cannot be shown.</p>}
 
-                {facilities.map((facility) => {
-                    const latitude = facility.coordinates?.latitude
-                    const longitude = facility.coordinates?.longitude
+            <div className={selected ? 'matching-layout-selected' : undefined}>
+                <MapContainer
+                    center={[44.92, 26.03]}
+                    zoom={11}
+                    scrollWheelZoom={true}
+                    className="facility-map"
+                >
+                    <TileLayer
+                        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                    />
+                    <SearchRadius key={selectedId} center={selected?.position ?? null} />
 
-                    if (
-                        typeof latitude !== 'number' ||
-                        typeof longitude !== 'number'
-                    ) {
-                        return null
-                    }
-
-                    return (
+                    {selected?.matching.consumers.map((consumer) => consumer.position && (
                         <CircleMarker
-                            key={facility.facility_id}
-                            center={[latitude, longitude]}
-                            radius={9}
-                            pathOptions={{
-                                color: '#ffffff',
-                                fillColor: '#ff9b50',
-                                fillOpacity: 0.9,
-                                weight: 2,
-                            }}
+                            key={`${selected.id}/${consumer.id}`}
+                            center={consumer.position}
+                            radius={7}
+                            pathOptions={{ color: '#094d43', fillColor: '#52d0a6', fillOpacity: 1, weight: 2, className: 'consumer-map-marker' }}
                         >
                             <Popup>
-                                <strong>{facility.name}</strong>
-                                <p>
-                                    Sector: {facility.industrial_sector ?? 'Unknown'}
-                                </p>
-                                <p>ID: {facility.facility_id}</p>
+                                <strong>{consumer.name}</strong>
+                                <p>{consumer.category ?? 'Category unavailable'}</p>
+                                <p>{formatConsumerDistance(consumer.distanceKm)}</p>
                             </Popup>
                         </CircleMarker>
-                    )
-                })}
-            </MapContainer>
+                    ))}
+
+                    {facilities.map((facility) => {
+                        if (!facility.position) return null
+                        const isSelected = facility.id === selectedId
+
+                        return (
+                            <CircleMarker
+                                key={facility.id}
+                                center={facility.position}
+                                radius={isSelected ? 11 : 9}
+                                eventHandlers={{ click: () => setSelectedId(facility.id) }}
+                                pathOptions={{
+                                    color: isSelected ? '#472d1b' : '#ffffff',
+                                    fillColor: '#ff9b50',
+                                    fillOpacity: 0.9,
+                                    weight: isSelected ? 3 : 2,
+                                    className: 'facility-map-marker',
+                                }}
+                            >
+                                <Popup>
+                                    <strong>{facility.name}</strong>
+                                    <p>Sector: {facility.sector ?? 'Unknown'}</p>
+                                    <p>ID: {facility.id}</p>
+                                </Popup>
+                            </CircleMarker>
+                        )
+                    })}
+                </MapContainer>
+                {selected && <ConsumerMatchPanel facility={selected} />}
+            </div>
         </div>
     )
 }
