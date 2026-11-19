@@ -1,5 +1,7 @@
 
 from datetime import date
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -34,6 +36,8 @@ class HeatConsumer(BaseModel):
     category: str
     coordinates: Coordinates
     distance_km: float | None = Field(default=None, ge=0)
+    source_name: str | None = None
+    source_url: str | None = None
 
 
 class EnergyScenario(BaseModel):
@@ -72,3 +76,10 @@ class Facility(BaseModel):
     ranking: OpportunityRanking = Field(
         default_factory=OpportunityRanking
     )
+
+
+ConsumerInventoryStatus = Literal["unavailable", "incomplete", "complete"]
+
+
+class FacilityResponse(Facility):
+    consumer_inventory_status: ConsumerInventoryStatus

@@ -20,6 +20,7 @@ Fields:
 - satellite_analysis: Thermal satellite information
 - public_industrial_data: Public industrial information
 - nearby_consumers: Potential heat consumers
+- consumer_inventory_status: Effective coverage for the facility's 10 km search area in API responses
 - energy_scenario: Energy simulation
 - ranking: Opportunity and confidence scores
 
@@ -50,6 +51,8 @@ Coordinate system: WGS84 (EPSG:4326).
 - category
 - coordinates
 - distance_km
+- source_name: Optional name of the consumer record's source
+- source_url: Optional link to the consumer record's source
 
 ### EnergyScenario
 - assumed_thermal_power_mw
@@ -60,21 +63,21 @@ Coordinate system: WGS84 (EPSG:4326).
 
 ### OpportunityRanking
 
-`GET /facilities` and `GET /facilities/{facility_id}` return the same `ranking` object for a facility.
+`GET /facilities` and `GET /facilities/{facility_id}` return the same `ranking`, `consumer_inventory_status` and `nearby_consumers` for a facility. The API returns matches closest first and uses the same unrounded geographic distances for filtering and ranking. Consumers exactly 10 km away are included. Missing source fields are `null`.
 
 - `opportunity_score` is a preliminary geographic investigation priority from 0 to 100. The formula is `100 × max(0, 1 − distance_km / 10)` using the nearest identified potential consumer within 10 km. The Haversine distance is a straight-line geographic approximation. Recoverable heat and economic feasibility require separate evidence. Landsat evidence remains in `satellite_analysis`.
 - `confidence_score` describes inventory coverage for the geographic result. It is `100 × coverage_fraction` when RH-11 supplies a documented coverage fraction for the search area and the data support its use. Otherwise it is `null`. A coverage claim must reference a traceable source. An explicit complete inventory may support an opportunity score without a quantified confidence score.
 - `reasons` explains the result, including coverage gaps and any reported inventory coverage source. A consumer exactly 10 km away scores `0` with a reason identifying the match. A complete search with no match also scores `0` and reports that no consumer was found.
 
-| RH-11 inventory | Result |
+| `consumer_inventory_status` | Result |
 | --- | --- |
-| Absent | Both scores are `null`. |
-| Incomplete, with a match | The opportunity score is provisional and uses the closest identified consumer. |
-| Incomplete, without a match | Both scores are `null`. |
-| Complete, with a match | The opportunity score uses the closest consumer. |
-| Complete, without a match | The opportunity score is `0`. |
+| `unavailable` | The inventory is absent or cannot be loaded. `nearby_consumers` is empty and both scores are `null`. |
+| `incomplete` | Coverage is partial, unverified or the search could not be completed. Valid matches are provisional. Without valid matches, both scores are `null`. |
+| `complete` | A search with documented coverage returned its full result. An empty list confirms no matches in the radius and gives an opportunity score of `0`. |
 
-Missing or invalid facility coordinates leave both scores `null`. Consumer records that cannot be validated are excluded and make the search incomplete. An empty `nearby_consumers` array alone does not establish inventory coverage. The pilot API currently treats RH-11 as unavailable.
+Missing or invalid facility coordinates leave both scores `null`. Consumer records that cannot be validated are excluded and make the search incomplete. An empty `nearby_consumers` array alone does not establish inventory coverage. Thermal endpoints read the facility and observations independently of the inventory.
+
+The RH-11 provider hook `get_consumer_inventory(facility)` returns a `ConsumerInventory` for that facility's 10 km area, or `None` when no inventory is available. The provider supplies the consumer records and their coverage status. A `complete` claim needs a traceable `coverage_source` for the search area. An optional `coverage_fraction` must be a documented fraction between 0 and 1. The pilot provider currently returns `None`.
 
 ## Shared Rules
 

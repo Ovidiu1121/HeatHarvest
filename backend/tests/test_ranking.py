@@ -9,6 +9,7 @@ from pydantic import ValidationError
 from app.main import app
 from app.models.facility import Coordinates
 from app.services.ranking import ConsumerInventory, rank_opportunity
+from processing.gis.radius_search import find_nearby_consumers
 
 
 ORIGIN = Coordinates(latitude=0, longitude=0)
@@ -157,7 +158,7 @@ class RankingAPITests(unittest.TestCase):
             self.assertEqual(results[0]["ranking"]["opportunity_score"], 60)
             self.assertEqual(results[0]["satellite_analysis"]["valid_observations"], 0)
             self.assertEqual(results[1]["satellite_analysis"]["anomaly_frequency"], 0.9)
-            self.assertEqual(results[1]["nearby_consumers"], [])
+            self.assertEqual(results[1]["nearby_consumers"][0]["distance_km"], 4)
 
             for item in results:
                 url = f"/facilities/{item['facility_id']}"
@@ -171,7 +172,143 @@ class RankingAPITests(unittest.TestCase):
         facilities = response.json()["facilities"]
         self.assertTrue(facilities)
         for facility in facilities:
+            self.assertEqual(facility["consumer_inventory_status"], "unavailable")
+            self.assertEqual(facility["nearby_consumers"], [])
             ranking = facility["ranking"]
             self.assertIsNone(ranking["opportunity_score"])
             self.assertIsNone(ranking["confidence_score"])
             self.assertIn("inventory is unavailable", " ".join(ranking["reasons"]))
+
+    def test_api_keeps_one_sorted_search_for_distances_ranking_and_sources(self):
+        fixture = {
+            "facility_id": "fixture-facility", "name": "Fictional facility",
+            "coordinates": ORIGIN.model_dump(),
+        }
+        inventory = ConsumerInventory(
+            status="complete", coverage_source=AUDIT, coverage_fraction=1,
+            consumers=[
+                sample_consumer("outside", 10.0001),
+                sample_consumer("boundary", 10),
+                {**sample_consumer("inside", 9.9999), "distance_km": 50,
+                 "source_name": "Fictional source", "source_url": "https://example.invalid/source"},
+            ],
+        )
+        with (
+            patch("app.main.Path.read_text", return_value=json.dumps([fixture])),
+            patch("app.main.get_consumer_inventory", return_value=inventory),
+            patch("app.services.ranking.find_nearby_consumers", wraps=find_nearby_consumers) as search,
+            TestClient(app) as client,
+        ):
+            response = client.get("/facilities")
+            self.assertEqual(response.status_code, 200)
+            search.assert_called_once()
+            facility = response.json()["facilities"][0]
+            self.assertEqual(client.get("/facilities/fixture-facility").json(), facility)
+            self.assertEqual(search.call_count, 2)
+
+        self.assertEqual(facility["consumer_inventory_status"], "complete")
+        self.assertAlmostEqual(facility["ranking"]["opportunity_score"], 0.001)
+        self.assertEqual(facility["ranking"]["confidence_score"], 100)
+        inside, boundary = facility["nearby_consumers"]
+        self.assertEqual(inside["consumer_id"], "inside")
+        self.assertAlmostEqual(inside["distance_km"], 9.9999)
+        self.assertEqual(inside["source_name"], "Fictional source")
+        self.assertEqual(inside["source_url"], "https://example.invalid/source")
+        self.assertEqual(boundary["consumer_id"], "boundary")
+        self.assertEqual(boundary["distance_km"], 10)
+        self.assertIsNone(boundary["source_name"])
+        self.assertIsNone(boundary["source_url"])
+
+    def test_api_distinguishes_boundary_match_and_confirmed_empty(self):
+        for distance, expected_matches, reason in (
+            (10, 1, "edge (10 km)"), (10.0001, 0, "No potential consumers were found"),
+        ):
+            with self.subTest(distance=distance):
+                facility = self._get_fictional_facility(ConsumerInventory(
+                    status="complete", consumers=[sample_consumer("edge", distance)],
+                    coverage_source=AUDIT,
+                ))
+                self.assertEqual(facility["consumer_inventory_status"], "complete")
+                self.assertEqual(len(facility["nearby_consumers"]), expected_matches)
+                self.assertEqual(facility["ranking"]["opportunity_score"], 0)
+                self.assertIn(reason, " ".join(facility["ranking"]["reasons"]))
+
+    def test_api_retains_valid_matches_when_coverage_is_incomplete(self):
+        invalid = {**sample_consumer("invalid", 1), "coordinates": {"latitude": 91, "longitude": 0}}
+        for inventory, expected_matches, expected_score in (
+            (ConsumerInventory(status="incomplete", consumers=[]), 0, None),
+            (ConsumerInventory(status="complete", consumers=[], coverage_source=None), 0, None),
+            (ConsumerInventory(status="complete", coverage_source=AUDIT, coverage_fraction=1,
+                               consumers=[invalid, sample_consumer("valid", 4)]), 1, 60),
+        ):
+            with self.subTest(inventory=inventory):
+                facility = self._get_fictional_facility(inventory)
+                self.assertEqual(facility["consumer_inventory_status"], "incomplete")
+                self.assertEqual(len(facility["nearby_consumers"]), expected_matches)
+                self.assertEqual(facility["ranking"]["opportunity_score"], expected_score)
+                self.assertIsNone(facility["ranking"]["confidence_score"])
+
+    def test_api_preserves_facility_with_missing_or_invalid_coordinates(self):
+        inventory = ConsumerInventory(status="complete", consumers=[], coverage_source=AUDIT)
+        for coordinates in (None, {}, {"latitude": 91, "longitude": 0}):
+            with self.subTest(coordinates=coordinates):
+                facility = self._get_fictional_facility(inventory, coordinates=coordinates)
+                self.assertEqual(facility["coordinates"], Coordinates().model_dump())
+                self.assertEqual(facility["consumer_inventory_status"], "incomplete")
+                self.assertEqual(facility["nearby_consumers"], [])
+                self.assertIsNone(facility["ranking"]["opportunity_score"])
+                self.assertIsNone(facility["ranking"]["confidence_score"])
+                self.assertIn("Facility coordinates", " ".join(facility["ranking"]["reasons"]))
+
+    def test_unreadable_inventory_leaves_thermal_endpoints_independent(self):
+        with (
+            patch("app.main.get_consumer_inventory", side_effect=OSError("Test inventory read failed")) as load,
+            TestClient(app) as client,
+            self.assertLogs("app.main", level="WARNING"),
+        ):
+            facilities = client.get("/facilities")
+            self.assertEqual(facilities.status_code, 200)
+            facility = next(
+                item for item in facilities.json()["facilities"]
+                if item["satellite_analysis"]["valid_observations"] > 0
+            )
+            self.assertEqual(facility["consumer_inventory_status"], "unavailable")
+            self.assertEqual(facility["nearby_consumers"], [])
+            self.assertIsNone(facility["ranking"]["opportunity_score"])
+            self.assertIsNone(facility["ranking"]["confidence_score"])
+            url = f"/facilities/{facility['facility_id']}"
+            self.assertEqual(client.get(url).json(), facility)
+
+            load.reset_mock()
+            self.assertEqual(client.get(f"{url}/thermal").json(), facility["satellite_analysis"])
+            observations = client.get(f"{url}/thermal/observations")
+            self.assertEqual(observations.status_code, 200)
+            self.assertEqual(observations.json()["count"], facility["satellite_analysis"]["valid_observations"])
+            self.assertEqual(client.get("/facilities/fixture-missing").status_code, 404)
+            load.assert_not_called()
+
+    def test_invalid_facility_data_returns_http_error(self):
+        with (
+            patch("app.main.Path.read_text", return_value='{"unexpected": "shape"}'),
+            TestClient(app) as client,
+            self.assertLogs("app.main", level="WARNING"),
+        ):
+            for url in ("/facilities", "/facilities/fixture-facility"):
+                with self.subTest(url=url):
+                    response = client.get(url)
+                    self.assertEqual(response.status_code, 500)
+                    self.assertEqual(response.json()["detail"], "Could not load facility data")
+
+    def _get_fictional_facility(self, inventory, **overrides):
+        fixture = {
+            "facility_id": "fixture-facility", "name": "Fictional facility",
+            "coordinates": ORIGIN.model_dump(), **overrides,
+        }
+        with (
+            patch("app.main.Path.read_text", return_value=json.dumps([fixture])),
+            patch("app.main.get_consumer_inventory", return_value=inventory),
+            TestClient(app) as client,
+        ):
+            response = client.get("/facilities/fixture-facility")
+        self.assertEqual(response.status_code, 200)
+        return response.json()

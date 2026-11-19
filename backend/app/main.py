@@ -1,12 +1,19 @@
 
+import json
+import logging
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pathlib import Path
-from app.models.facility import Facility
+from pydantic import TypeAdapter, ValidationError
+
+from app.models.facility import Coordinates, Facility, FacilityResponse
 from app.routes.scenarios import router as scenarios_router
-from app.services.ranking import ConsumerInventory, rank_opportunity
-from pydantic import TypeAdapter
-import json
+from app.services.ranking import ConsumerInventory, match_consumers
+
+
+logger = logging.getLogger(__name__)
+
 
 app = FastAPI(
     title="HeatHarvest API",
@@ -40,12 +47,15 @@ def health():
 
 
 def get_consumer_inventory(facility: Facility) -> ConsumerInventory | None:
-    """Return RH-11 inventory and coverage evidence for this facility when integrated."""
+    """RH-11 provider for the facility's 10 km search area.
+
+    Return None when no inventory is published. Mark coverage complete only with
+    a traceable source for that area. The caller handles load and validation errors.
+    """
     return None
 
 
-@app.get("/facilities")
-def get_facilities():
+def _load_facilities() -> list[Facility]:
     file_path = (
         Path(__file__).resolve().parents[2]
         / "data"
@@ -53,48 +63,66 @@ def get_facilities():
         / "facilities.json"
     )
 
-    facilities = TypeAdapter(list[Facility]).validate_json(
-        file_path.read_text(encoding="utf-8")
-    )
-    for facility in facilities:
-        facility.ranking = rank_opportunity(facility.coordinates, get_consumer_inventory(facility))
+    try:
+        records = json.loads(file_path.read_text(encoding="utf-8"))
+        if isinstance(records, list):
+            for record in records:
+                if isinstance(record, dict):
+                    try:
+                        record["coordinates"] = Coordinates.model_validate(
+                            record.get("coordinates"), strict=True
+                        )
+                    except ValidationError:
+                        record["coordinates"] = Coordinates()
+        return TypeAdapter(list[Facility]).validate_python(records)
+    except (OSError, UnicodeError, json.JSONDecodeError, ValidationError) as exc:
+        logger.warning("Could not load facility data (%s)", type(exc).__name__)
+        raise HTTPException(status_code=500, detail="Could not load facility data") from exc
 
-    return {
-        "facilities": [
-            facility.model_dump(mode="json")
-            for facility in facilities
-        ]
-    }
+
+def _find_facility(facility_id: str) -> Facility:
+    for facility in _load_facilities():
+        if facility.facility_id == facility_id:
+            return facility
+
+    raise HTTPException(status_code=404, detail="Facility not found")
+
+
+def _with_consumer_matching(facility: Facility) -> FacilityResponse:
+    try:
+        inventory = get_consumer_inventory(facility)
+    except (OSError, UnicodeError, json.JSONDecodeError, ValidationError) as exc:
+        logger.warning("Could not load consumer inventory (%s)", type(exc).__name__)
+        inventory = None
+
+    result = match_consumers(facility.coordinates, inventory)
+    return FacilityResponse(
+        **facility.model_dump(exclude={"nearby_consumers", "ranking"}),
+        consumer_inventory_status=result.inventory_status,
+        nearby_consumers=result.nearby_consumers,
+        ranking=result.ranking,
+    )
+
+
+@app.get("/facilities")
+def get_facilities() -> dict[str, list[FacilityResponse]]:
+    return {"facilities": [_with_consumer_matching(facility) for facility in _load_facilities()]}
 
 
 @app.get("/facilities/{facility_id}")
-def get_facility(facility_id: str):
-    facilities = get_facilities()["facilities"]
-
-    for facility in facilities:
-        if facility["facility_id"] == facility_id:
-            return facility
-
-    raise HTTPException(
-        status_code=404,
-        detail="Facility not found"
-    )
+def get_facility(facility_id: str) -> FacilityResponse:
+    return _with_consumer_matching(_find_facility(facility_id))
 
 
 @app.get("/facilities/{facility_id}/thermal")
 def get_facility_thermal(facility_id: str):
-    facility = get_facility(facility_id)
-
-    return facility["satellite_analysis"]
-
+    return _find_facility(facility_id).satellite_analysis
 
 
 @app.get("/facilities/{facility_id}/thermal/observations")
 def get_facility_thermal_observations(facility_id: str):
-    facility = get_facility(facility_id)
-    analysis = facility["satellite_analysis"]
-
-    if analysis["valid_observations"] == 0:
+    analysis = _find_facility(facility_id).satellite_analysis
+    if analysis.valid_observations == 0:
         raise HTTPException(
             status_code=404,
             detail="No published thermal observations for this facility"
@@ -140,7 +168,7 @@ def get_facility_thermal_observations(facility_id: str):
         and observation.get("usable") is True
     ]
 
-    if len(observations) != analysis["valid_observations"]:
+    if len(observations) != analysis.valid_observations:
         raise HTTPException(
             status_code=500,
             detail="Thermal observations do not match the published summary"
