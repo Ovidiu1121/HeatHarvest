@@ -1,6 +1,7 @@
 import json
 import unittest
 from math import degrees
+from pathlib import Path
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
@@ -165,19 +166,50 @@ class RankingAPITests(unittest.TestCase):
                 self.assertEqual(client.get(url).json(), item)
                 self.assertEqual(client.get(f"{url}/thermal").json(), item["satellite_analysis"])
 
-    def test_pilot_inventory_defaults_to_unavailable(self):
+    def test_published_inventory_matches_each_pilot_and_preserves_site_evidence(self):
+        inventory_file = Path(__file__).resolve().parents[2] / "data" / "pilot" / "consumers.json"
+        records = json.loads(inventory_file.read_text(encoding="utf-8"))
         with TestClient(app) as client:
             response = client.get("/facilities")
-        self.assertEqual(response.status_code, 200)
-        facilities = response.json()["facilities"]
-        self.assertTrue(facilities)
-        for facility in facilities:
-            self.assertEqual(facility["consumer_inventory_status"], "unavailable")
-            self.assertEqual(facility["nearby_consumers"], [])
-            ranking = facility["ranking"]
-            self.assertIsNone(ranking["opportunity_score"])
-            self.assertIsNone(ranking["confidence_score"])
-            self.assertIn("inventory is unavailable", " ".join(ranking["reasons"]))
+            self.assertEqual(response.status_code, 200)
+            for facility in response.json()["facilities"]:
+                facility_id = facility["facility_id"]
+                with self.subTest(facility_id=facility_id):
+                    self.assertEqual(client.get(f"/facilities/{facility_id}").json(), facility)
+                    self.assertEqual(facility["consumer_inventory_status"], "incomplete")
+                    coordinates = facility["coordinates"]
+                    expected = find_nearby_consumers(
+                        coordinates["latitude"], coordinates["longitude"], records, round_distance=False,
+                    )
+                    self.assertEqual(facility["nearby_consumers"], [
+                        {"source_name": None, **record} for record in expected
+                    ])
+                    expected_score = 100 * (1 - expected[0]["distance_km"] / 10) if expected else None
+                    self.assertEqual(facility["ranking"]["opportunity_score"], expected_score)
+                    self.assertIsNone(facility["ranking"]["confidence_score"])
+
+    def test_published_empty_inventory_is_incomplete_and_missing_file_is_unavailable(self):
+        with patch("app.main.PILOT_CONSUMERS") as source, TestClient(app) as client:
+            source.read_text.return_value = "[]"
+            empty = client.get("/facilities/plo_001").json()
+            self.assertEqual(empty["consumer_inventory_status"], "incomplete")
+            self.assertEqual(empty["nearby_consumers"], [])
+            self.assertIsNone(empty["ranking"]["opportunity_score"])
+
+            source.read_text.side_effect = FileNotFoundError
+            missing = client.get("/facilities/plo_001").json()
+            self.assertEqual(missing["consumer_inventory_status"], "unavailable")
+            self.assertEqual(missing["nearby_consumers"], [])
+            self.assertIsNone(missing["ranking"]["opportunity_score"])
+
+    def test_published_inventory_must_be_a_readable_json_array(self):
+        with patch("app.main.PILOT_CONSUMERS") as source, TestClient(app) as client:
+            for invalid in ('{"consumers": []}', "["):
+                with self.subTest(invalid=invalid), self.assertLogs("app.main", level="WARNING"):
+                    source.read_text.return_value = invalid
+                    response = client.get("/facilities/plo_001")
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(response.json()["consumer_inventory_status"], "unavailable")
 
     def test_api_keeps_one_sorted_search_for_distances_ranking_and_sources(self):
         fixture = {
@@ -262,10 +294,12 @@ class RankingAPITests(unittest.TestCase):
 
     def test_unreadable_inventory_leaves_thermal_endpoints_independent(self):
         with (
-            patch("app.main.get_consumer_inventory", side_effect=OSError("Test inventory read failed")) as load,
+            patch("app.main.PILOT_CONSUMERS") as source,
             TestClient(app) as client,
             self.assertLogs("app.main", level="WARNING"),
         ):
+            load = source.read_text
+            load.side_effect = OSError("Test inventory read failed")
             facilities = client.get("/facilities")
             self.assertEqual(facilities.status_code, 200)
             facility = next(

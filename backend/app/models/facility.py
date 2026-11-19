@@ -38,6 +38,10 @@ class HeatConsumer(BaseModel):
     distance_km: float | None = Field(default=None, ge=0)
     source_name: str | None = None
     source_url: str | None = None
+    certainty: Literal["confirmed", "osm_tagged"] | None = None
+    notes: str | None = None
+    area_m2: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    area_source: Literal["polygon", "bbox", "none"] | None = None
 
 
 class EnergyScenario(BaseModel):

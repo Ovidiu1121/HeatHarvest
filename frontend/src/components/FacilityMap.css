@@ -72,6 +72,8 @@
 .consumer-match-list {
     margin: 0;
     padding-left: 1.5rem;
+    max-height: 28rem;
+    overflow-y: auto;
 }
 
 .consumer-match-list li {
@@ -85,6 +87,10 @@
 
 .consumer-match-list a {
     color: #8fe0c1;
+}
+
+.consumer-match-list details {
+    margin: 4px 0 0;
 }
 
 @media (max-width: 900px) {

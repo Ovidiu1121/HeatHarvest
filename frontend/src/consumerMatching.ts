@@ -2,6 +2,7 @@ export const SEARCH_RADIUS_KM = 10
 
 type Coordinates = [latitude: number, longitude: number]
 type InventoryStatus = 'unavailable' | 'incomplete' | 'complete' | 'unknown'
+type ConsumerCertainty = 'confirmed' | 'osm_tagged'
 
 export type Consumer = {
     id: string
@@ -11,6 +12,8 @@ export type Consumer = {
     distanceKm: number | null
     sourceUrl: string | null
     sourceName: string | null
+    certainty: ConsumerCertainty | null
+    notes: string | null
 }
 
 export type Facility = {
@@ -79,6 +82,8 @@ function consumerFrom(value: unknown): Consumer | null {
         distanceKm,
         sourceUrl: sourceUrlFrom(consumer.source_url),
         sourceName: nonemptyText(consumer.source_name),
+        certainty: consumer.certainty === 'confirmed' || consumer.certainty === 'osm_tagged' ? consumer.certainty : null,
+        notes: nonemptyText(consumer.notes),
     }
 }
 
@@ -139,4 +144,15 @@ export function adaptFacilitiesResponse(payload: unknown): Facility[] {
 
 export function formatConsumerDistance(distance: number | null): string {
     return distance === null ? 'Distance unavailable' : `${distance.toLocaleString('en', { maximumFractionDigits: 3 })} km`
+}
+
+export function formatConsumerCertainty(certainty: Consumer['certainty']): string {
+    if (certainty === 'confirmed') return 'Site verified by public source'
+    if (certainty === 'osm_tagged') return 'OpenStreetMap-tagged candidate'
+    return 'Site verification unavailable'
+}
+
+export function formatConsumerCategory(category: Consumer['category']): string {
+    if (category === 'drying') return 'Possible drying'
+    return category?.replaceAll('_', ' ') ?? 'Category unavailable'
 }

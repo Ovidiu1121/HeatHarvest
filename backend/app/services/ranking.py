@@ -19,7 +19,7 @@ RADIUS_KM = 10.0
 
 
 class ConsumerInventory(BaseModel):
-    """RH-11 records and coverage evidence scoped to a facility's 10 km search area."""
+    """RH-11 records and evidence for the area in which the inventory will be used."""
 
     status: Literal["incomplete", "complete"]
     consumers: list[object]

@@ -54,15 +54,17 @@ class OpportunityReportTests(unittest.TestCase):
         self.assertNotIn("data_confidence", text)
         self.assertIn("Landsat measures surface temperature", text)
         self.assertIn("No scenario assumptions supplied", text)
-        self.assertIn("RH-11 consumer inventory is unavailable", text)
+        self.assertIn("RH-11 consumer inventory is incomplete", text)
         appendix = next(i for i, page in enumerate(document.pages)
                         if "Published Landsat observations" in page.extract_text())
         self.assertGreaterEqual(appendix, 2)
         self.assertLessEqual(appendix, 5)
-        for page in document.pages[appendix:]:
+        consumer_appendix = next(i for i, page in enumerate(document.pages)
+                                 if "Appendix · Potential heat consumers" in page.extract_text())
+        for page in document.pages[appendix:consumer_appendix]:
             self.assertIn("P99 anomaly", page.extract_text())
         published = self.client.get("/facilities/plo_001/thermal/observations").json()
-        appendix_text = "\n".join(page.extract_text() for page in document.pages[appendix:])
+        appendix_text = "\n".join(page.extract_text() for page in document.pages[appendix:consumer_appendix])
         self.assertEqual(re.findall(r"\b\d{4}-\d{2}-\d{2}\b", appendix_text),
                          [row["date"] for row in published["observations"]])
         annotations = [ref.get_object() for page in document.pages for ref in page.get("/Annots", [])]
@@ -74,15 +76,23 @@ class OpportunityReportTests(unittest.TestCase):
         self.assertIn("The pilot team visually checked the coordinate point on 2026-11-17.", text)
         self.assertLess(public_urls.index(published["metadata"]["aoi"]["perimeter_source"]),
                         public_urls.index("https://en.wikipedia.org/wiki/Petrobrazi_Refinery"))
+        matches = self.client.get("/facilities/plo_001").json()["nearby_consumers"]
+        self.assertIn(f"{len(matches)} potential consumers were identified within 10 km.", text)
+        consumer_text = " ".join("\n".join(page.extract_text() for page in document.pages[consumer_appendix:]).split())
+        self.assertIn("Public-source verified site", consumer_text)
+        self.assertIn("OSM-tagged candidate", consumer_text)
+        for match in matches:
+            self.assertIn(match["name"], consumer_text)
+            self.assertIn(match["source_url"], public_urls)
 
     def test_unpublished_observations_are_labeled_unavailable(self):
         _, text = self._read_report("plo_002", {})
         self.assertIn("Published Landsat observations are unavailable", text)
-        self.assertIn("Preliminary opportunity score Unavailable", text)
+        self.assertIn("Consumer inventory coverage Incomplete", text)
         self.assertIn("Inventory confidence score Unavailable", text)
         self.assertIn("Reported electricity 5,010,000 MWh/year", text)
         self.assertIn("Industrial reporting year 2022", text)
-        self.assertNotIn("Appendix", text)
+        self.assertNotIn("Appendix · Published Landsat observations", text)
 
     def test_missing_observation_artifact_preserves_summary_with_warning(self):
         with (
@@ -92,7 +102,7 @@ class OpportunityReportTests(unittest.TestCase):
             _, text = self._read_report("plo_001", {})
         self.assertIn("Individual published observations are unavailable for export", text)
         self.assertIn("Usable observations published 147", text)
-        self.assertNotIn("Appendix", text)
+        self.assertNotIn("Appendix · Published Landsat observations", text)
 
     def test_unicode_matches_sources_and_explicit_zero_ranking(self):
         facility = Facility(facility_id="fixture-report", name="Stație fictivă Șură Țăndărei",

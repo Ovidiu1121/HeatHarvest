@@ -196,6 +196,16 @@ def _render(facility, sources, verified_perimeter_url, published, scenario):
         ]))
         story.extend((layout, Spacer(1, 8)))
 
+    def consumer_table(consumers):
+        evidence_labels = {"confirmed": "Public-source verified site", "osm_tagged": "OSM-tagged candidate"}
+        table(("Potential consumer", "Category", "Distance", "Site evidence", "Source"), [
+            (match.name, "Possible drying" if match.category == "drying" else match.category.replace("_", " "),
+             _value(round(match.distance_km, 3) if match.distance_km is not None else None, "km"),
+             evidence_labels.get(match.certainty, UNAVAILABLE),
+             Paragraph(_source_markup(match.source_url, match.source_name or ("View source" if match.source_url else None)), cell))
+            for match in consumers
+        ], (0.33, 0.19, 0.12, 0.21, 0.15))
+
     text(TITLE, label)
     text(facility.name, title)
     text(f"Facility {facility.facility_id}  |  Generated {datetime.now(UTC):%Y-%m-%d} (UTC)")
@@ -243,12 +253,15 @@ def _render(facility, sources, verified_perimeter_url, published, scenario):
         ("Preliminary opportunity score", _value(ranking.opportunity_score, "/ 100")),
         ("Inventory confidence score", _value(ranking.confidence_score, "/ 100")),
     ), (0.52, 0.48))
-    if facility.nearby_consumers:
-        table(("Potential consumer", "Category", "Distance", "Source"), [
-            (match.name, match.category, _value(match.distance_km, "km"),
-             Paragraph(_source_markup(match.source_url, match.source_name), cell))
-            for match in facility.nearby_consumers
-        ], (0.26, 0.22, 0.14, 0.38))
+    consumers = facility.nearby_consumers
+    consumer_appendix = len(consumers) > 5
+    if consumers:
+        text(f"{len(consumers)} potential consumers were identified within 10 km. Heat demand and potential connections require separate verification.")
+        if consumer_appendix:
+            nearest = consumers[0]
+            text(f"The closest identified site is {nearest.name}. The consumer appendix lists every match.")
+        else:
+            consumer_table(consumers)
     elif not ranking.reasons:
         text({
             "complete": "The completed search found no potential consumers within 10 km.",
@@ -313,6 +326,12 @@ def _render(facility, sources, verified_perimeter_url, published, scenario):
              "Yes" if row.get("anomalous") is True else "No" if row.get("anomalous") is False else UNAVAILABLE)
             for row in published["observations"]
         ], (0.20, 0.18, 0.22, 0.24, 0.16), padding=3)
+
+    if consumer_appendix:
+        story.append(PageBreak())
+        text("Appendix · Potential heat consumers", heading)
+        text("Sites are ordered by distance. OSM means OpenStreetMap. Heat demand and potential connections require separate verification.")
+        consumer_table(consumers)
 
     def page_frame(canvas, doc):
         width, height = A4

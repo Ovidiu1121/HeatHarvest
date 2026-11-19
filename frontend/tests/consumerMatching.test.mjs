@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { adaptFacilitiesResponse, formatConsumerDistance, SEARCH_RADIUS_KM } from '../src/consumerMatching.ts'
+import { adaptFacilitiesResponse, formatConsumerCategory, formatConsumerCertainty, formatConsumerDistance, SEARCH_RADIUS_KM } from '../src/consumerMatching.ts'
 
 const coordinates = { latitude: 44, longitude: 26 }
 
@@ -102,4 +102,23 @@ test('rejects a malformed facility payload and accepts an empty facility list', 
     assert.throws(() => adaptFacilitiesResponse({ facilities: null }), /Invalid facilities response/)
     assert.throws(() => adaptFacilitiesResponse({ facilities: [{}] }), /Invalid facility record/)
     assert.deepEqual(adaptFacilitiesResponse({ facilities: [] }), [])
+})
+
+test('preserves RH-11 site verification and notes independently of coverage', () => {
+    const [facility] = adaptFacilitiesResponse({ facilities: [fictionalFacility({
+        consumer_inventory_status: 'incomplete',
+        nearby_consumers: [
+            fictionalConsumer('tagged', 2, { certainty: 'osm_tagged', notes: 'Location checked visually.' }),
+            fictionalConsumer('verified', 4, { certainty: 'confirmed' }),
+            fictionalConsumer('unknown', 6, { certainty: 'unsupported' }),
+        ],
+    })] })
+    const [tagged, verified, unknown] = facility.matching.consumers
+
+    assert.equal(facility.matching.inventoryStatus, 'incomplete')
+    assert.equal(tagged.notes, 'Location checked visually.')
+    assert.equal(formatConsumerCertainty(tagged.certainty), 'OpenStreetMap-tagged candidate')
+    assert.equal(formatConsumerCertainty(verified.certainty), 'Site verified by public source')
+    assert.equal(formatConsumerCertainty(unknown.certainty), 'Site verification unavailable')
+    assert.equal(formatConsumerCategory('drying'), 'Possible drying')
 })

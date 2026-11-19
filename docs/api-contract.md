@@ -53,6 +53,10 @@ Coordinate system: WGS84 (EPSG:4326).
 - distance_km
 - source_name: Optional name of the consumer record's source
 - source_url: Optional link to the consumer record's source
+- certainty: `confirmed` for sites whose existence, identity and activity are supported by a cited public source, or `osm_tagged` for candidates identified through OpenStreetMap. A missing tier is `null`. Heat demand and willingness to connect require separate verification.
+- notes: Optional RH-11 source and verification notes
+- area_m2: Optional site area in square metres
+- area_source: `polygon` for area calculated from the mapped geometry, `bbox` for an approximate bounding box, `none` for point records, or `null` when absent
 
 ### EnergyScenario
 - assumed_thermal_power_mw
@@ -77,7 +81,7 @@ Coordinate system: WGS84 (EPSG:4326).
 
 Missing or invalid facility coordinates leave both scores `null`. Consumer records that cannot be validated are excluded and make the search incomplete. An empty `nearby_consumers` array alone does not establish inventory coverage. Thermal endpoints read the facility and observations independently of the inventory.
 
-The RH-11 provider hook `get_consumer_inventory(facility)` returns a `ConsumerInventory` for that facility's 10 km area, or `None` when no inventory is available. The provider supplies the consumer records and their coverage status. A `complete` claim needs a traceable `coverage_source` for the search area. An optional `coverage_fraction` must be a documented fraction between 0 and 1. The pilot provider currently returns `None`.
+The RH-11 provider `get_consumer_inventory()` loads the published `data/pilot/consumers.json` once per request. RH-12 filters it independently for each facility. This publication reports `incomplete` coverage and leaves `confidence_score` as `null` because coverage is neither exhaustive nor quantified. The closest available candidate can still produce a provisional opportunity score. A missing or unreadable publication returns `unavailable`. A `complete` claim needs a traceable coverage source for the search area and any supplied coverage fraction must be between 0 and 1.
 
 ## Shared Rules
 

@@ -10,7 +10,7 @@ import {
     useMap,
 } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
-import { adaptFacilitiesResponse, formatConsumerDistance, SEARCH_RADIUS_KM } from '../consumerMatching'
+import { adaptFacilitiesResponse, formatConsumerCategory, formatConsumerCertainty, formatConsumerDistance, SEARCH_RADIUS_KM } from '../consumerMatching'
 import type { Facility } from '../consumerMatching'
 import ConsumerMatchPanel from './ConsumerMatchPanel'
 import ReportDownload from './ReportDownload'
@@ -137,8 +137,9 @@ function FacilityMap() {
                         >
                             <Popup>
                                 <strong>{consumer.name}</strong>
-                                <p>{consumer.category ?? 'Category unavailable'}</p>
+                                <p>{formatConsumerCategory(consumer.category)}</p>
                                 <p>{formatConsumerDistance(consumer.distanceKm)}</p>
+                                <p>{formatConsumerCertainty(consumer.certainty)}</p>
                             </Popup>
                         </CircleMarker>
                     ))}

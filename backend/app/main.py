@@ -19,6 +19,7 @@ from app.services.scenario import simulate_energy_scenario
 
 
 logger = logging.getLogger(__name__)
+PILOT_CONSUMERS = Path(__file__).resolve().parents[2] / "data" / "pilot" / "consumers.json"
 
 
 app = FastAPI(
@@ -53,13 +54,21 @@ def health():
 
 
 
-def get_consumer_inventory(facility: Facility) -> ConsumerInventory | None:
-    """RH-11 provider for the facility's 10 km search area.
+def get_consumer_inventory() -> ConsumerInventory | None:
+    """Read the published pilot inventory without asserting complete coverage."""
+    try:
+        records = TypeAdapter(list[object]).validate_json(PILOT_CONSUMERS.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+    except (OSError, UnicodeError, ValidationError) as exc:
+        logger.warning("Could not load consumer inventory (%s)", type(exc).__name__)
+        return None
 
-    Return None when no inventory is published. Mark coverage complete only with
-    a traceable source for that area. The caller handles load and validation errors.
-    """
-    return None
+    return ConsumerInventory(
+        status="incomplete",
+        consumers=records,
+        coverage_source="RH-11 published pilot inventory (data/pilot/consumers.json)",
+    )
 
 
 def _load_facilities() -> list[Facility]:
@@ -95,13 +104,7 @@ def _find_facility(facility_id: str) -> Facility:
     raise HTTPException(status_code=404, detail="Facility not found")
 
 
-def _with_consumer_matching(facility: Facility) -> FacilityResponse:
-    try:
-        inventory = get_consumer_inventory(facility)
-    except (OSError, UnicodeError, json.JSONDecodeError, ValidationError) as exc:
-        logger.warning("Could not load consumer inventory (%s)", type(exc).__name__)
-        inventory = None
-
+def _with_consumer_matching(facility: Facility, inventory: ConsumerInventory | None) -> FacilityResponse:
     result = match_consumers(facility.coordinates, inventory)
     return FacilityResponse(
         **facility.model_dump(exclude={"nearby_consumers", "ranking"}),
@@ -113,12 +116,14 @@ def _with_consumer_matching(facility: Facility) -> FacilityResponse:
 
 @app.get("/facilities")
 def get_facilities() -> dict[str, list[FacilityResponse]]:
-    return {"facilities": [_with_consumer_matching(facility) for facility in _load_facilities()]}
+    facilities = _load_facilities()
+    inventory = get_consumer_inventory()
+    return {"facilities": [_with_consumer_matching(facility, inventory) for facility in facilities]}
 
 
 @app.get("/facilities/{facility_id}")
 def get_facility(facility_id: str) -> FacilityResponse:
-    return _with_consumer_matching(_find_facility(facility_id))
+    return _with_consumer_matching(_find_facility(facility_id), get_consumer_inventory())
 
 
 @app.get("/facilities/{facility_id}/thermal")
@@ -222,7 +227,9 @@ def download_opportunity_report(facility_id: str, request: OpportunityReportRequ
         except HTTPException as exc:
             logger.warning("Published observations unavailable for report (%s)", exc.status_code)
 
-    report = build_opportunity_report(_with_consumer_matching(facility), published, scenario)
+    report = build_opportunity_report(
+        _with_consumer_matching(facility, get_consumer_inventory()), published, scenario,
+    )
     safe_id = re.sub(r"[^A-Za-z0-9_-]+", "-", facility.facility_id)[:80].strip("-") or "facility"
     return Response(
         content=report, media_type="application/pdf",

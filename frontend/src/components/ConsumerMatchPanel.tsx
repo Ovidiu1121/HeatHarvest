@@ -1,4 +1,4 @@
-import { formatConsumerDistance, SEARCH_RADIUS_KM } from '../consumerMatching'
+import { formatConsumerCategory, formatConsumerCertainty, formatConsumerDistance, SEARCH_RADIUS_KM } from '../consumerMatching'
 import type { Facility } from '../consumerMatching'
 
 function formatScore(score: number | null): string {
@@ -28,7 +28,7 @@ function ConsumerMatchPanel({ facility }: { facility: Facility }) {
                 </details>
             )}
 
-            <h4>Potential heat consumers</h4>
+            <h4>Potential heat consumers{consumers.length > 0 && ` (${consumers.length})`}</h4>
             {inventoryStatus === 'incomplete' && (
                 <p>Consumer inventory is incomplete. {consumers.length > 0
                     ? 'Results are provisional.'
@@ -41,19 +41,29 @@ function ConsumerMatchPanel({ facility }: { facility: Facility }) {
                 <p>Usable consumer results are unavailable.</p>
             )}
             {consumers.length > 0 && (
-                <ol className="consumer-match-list" aria-label="Consumers ordered by distance">
-                    {consumers.map((consumer) => (
-                        <li key={consumer.id}>
-                            <strong>{consumer.name}</strong>
-                            <span>{consumer.category ?? 'Category unavailable'} · {formatConsumerDistance(consumer.distanceKm)}</span>
-                            {consumer.sourceUrl ? (
-                                <a href={consumer.sourceUrl}>{consumer.sourceName ?? 'Consumer source'}</a>
-                            ) : (
-                                <span>{consumer.sourceName ?? 'Source unavailable'}</span>
-                            )}
-                        </li>
-                    ))}
-                </ol>
+                <>
+                    <p>Heat demand and potential connections require separate verification.</p>
+                    <ol className="consumer-match-list" aria-label="Consumers ordered by distance" tabIndex={0}>
+                        {consumers.map((consumer) => (
+                            <li key={consumer.id}>
+                                <strong>{consumer.name}</strong>
+                                <span>{formatConsumerCategory(consumer.category)} · {formatConsumerDistance(consumer.distanceKm)}</span>
+                                <span>{formatConsumerCertainty(consumer.certainty)}</span>
+                                {consumer.sourceUrl ? (
+                                    <a href={consumer.sourceUrl}>{consumer.sourceName ?? 'Consumer source'}</a>
+                                ) : (
+                                    <span>{consumer.sourceName ?? 'Source unavailable'}</span>
+                                )}
+                                {consumer.notes && (
+                                    <details>
+                                        <summary>Site notes</summary>
+                                        <span>{consumer.notes}</span>
+                                    </details>
+                                )}
+                            </li>
+                        ))}
+                    </ol>
+                </>
             )}
         </section>
     )
