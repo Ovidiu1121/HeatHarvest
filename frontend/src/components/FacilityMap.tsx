@@ -1,7 +1,9 @@
 
 import { useEffect, useRef, useState } from 'react'
+import { Control } from 'leaflet'
 import type { Circle as LeafletCircle } from 'leaflet'
 import {
+    AttributionControl,
     MapContainer,
     TileLayer,
     Circle,
@@ -17,6 +19,10 @@ import ReportDownload from './ReportDownload'
 import './FacilityMap.css'
 
 const API_URL = 'http://127.0.0.1:8000'
+const leafletPrefix = Control.Attribution.prototype.options.prefix
+const externalLeafletPrefix = typeof leafletPrefix === 'string'
+    ? leafletPrefix.replace('<a href=', '<a target="_blank" rel="noopener noreferrer" href=')
+    : leafletPrefix
 
 function SearchRadius({ center }: { center: Facility['position'] }) {
     const map = useMap()
@@ -117,13 +123,15 @@ function FacilityMap() {
 
             <div className={selected ? 'matching-layout-selected' : undefined}>
                 <MapContainer
+                    attributionControl={false}
                     center={[44.92, 26.03]}
                     zoom={11}
                     scrollWheelZoom={true}
                     className="facility-map"
                 >
+                    <AttributionControl prefix={externalLeafletPrefix} />
                     <TileLayer
-                        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                        attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
                         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                     />
                     <SearchRadius key={selectedId} center={selected?.position ?? null} />

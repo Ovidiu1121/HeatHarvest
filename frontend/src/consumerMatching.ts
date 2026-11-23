@@ -56,10 +56,10 @@ function positionFrom(value: unknown): Coordinates | null {
 
 function sourceUrlFrom(value: unknown): string | null {
     const source = nonemptyText(value)
-    if (source === null) return null
+    if (source === null || !/^https?:\/\/[^/\\\s]/i.test(source)) return null
     try {
         const url = new URL(source)
-        return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null
+        return url.username || url.password ? null : url.href
     } catch {
         return null
     }

@@ -50,7 +50,9 @@ function ConsumerMatchPanel({ facility }: { facility: Facility }) {
                                 <span>{formatConsumerCategory(consumer.category)} · {formatConsumerDistance(consumer.distanceKm)}</span>
                                 <span>{formatConsumerCertainty(consumer.certainty)}</span>
                                 {consumer.sourceUrl ? (
-                                    <a href={consumer.sourceUrl}>{consumer.sourceName ?? 'Consumer source'}</a>
+                                    <a href={consumer.sourceUrl} target="_blank" rel="noopener noreferrer">
+                                        {consumer.sourceName ?? 'Consumer source'}
+                                    </a>
                                 ) : (
                                     <span>{consumer.sourceName ?? 'Source unavailable'}</span>
                                 )}

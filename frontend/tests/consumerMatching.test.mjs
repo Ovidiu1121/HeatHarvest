@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { createServer } from 'vite'
 import { adaptFacilitiesResponse, formatConsumerCategory, formatConsumerCertainty, formatConsumerDistance, SEARCH_RADIUS_KM } from '../src/consumerMatching.ts'
 
 const coordinates = { latitude: 44, longitude: 26 }
@@ -121,4 +125,35 @@ test('preserves RH-11 site verification and notes independently of coverage', ()
     assert.equal(formatConsumerCertainty(verified.certainty), 'Site verified by public source')
     assert.equal(formatConsumerCertainty(unknown.certainty), 'Site verification unavailable')
     assert.equal(formatConsumerCategory('drying'), 'Possible drying')
+})
+
+test('renders valid consumer sources in new tabs and unavailable sources as text', async (t) => {
+    const server = await createServer({
+        root: fileURLToPath(new URL('..', import.meta.url)),
+        configFile: false,
+        optimizeDeps: { noDiscovery: true },
+        server: { middlewareMode: true, hmr: false, watch: null },
+    })
+    t.after(() => server.close())
+    const { default: ConsumerMatchPanel } = await server.ssrLoadModule('/src/components/ConsumerMatchPanel.tsx')
+    const [facility] = adaptFacilitiesResponse({ facilities: [fictionalFacility({
+        nearby_consumers: [
+            fictionalConsumer('default', 1, { source_url: 'https://example.invalid/source' }),
+            fictionalConsumer('named', 2, { source_url: 'http://example.invalid/reference', source_name: 'Named source' }),
+            fictionalConsumer('missing', 3, { source_url: null }),
+            fictionalConsumer('unsafe', 4, { source_url: 'javascript:alert(1)', source_name: 'Unsafe source' }),
+            fictionalConsumer('malformed', 5, { source_url: 'https:///example.invalid', source_name: 'Malformed source' }),
+            fictionalConsumer('relative', 6, { source_url: '/reports/1', source_name: 'Relative source' }),
+            fictionalConsumer('credentials', 7, { source_url: 'https://example.com@example.invalid', source_name: 'Credentialed source' }),
+        ],
+    })] })
+
+    const html = renderToStaticMarkup(createElement(ConsumerMatchPanel, { facility }))
+    assert.deepEqual(html.match(/<a [^>]*>[^<]*<\/a>/g), [
+        '<a href="https://example.invalid/source" target="_blank" rel="noopener noreferrer">Consumer source</a>',
+        '<a href="http://example.invalid/reference" target="_blank" rel="noopener noreferrer">Named source</a>',
+    ])
+    for (const label of ['Source unavailable', 'Unsafe source', 'Malformed source', 'Relative source', 'Credentialed source']) {
+        assert.ok(html.includes(`<span>${label}</span>`))
+    }
 })
