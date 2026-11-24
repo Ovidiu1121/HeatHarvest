@@ -1,0 +1,197 @@
+import { readFile } from 'node:fs/promises'
+import { expect, test } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
+
+// Expected values come from the running backend, which reads data/pilot, so data updates don't break tests.
+const API_URL = 'http://127.0.0.1:8000'
+const PILOT_IDS = ['plo_001', 'plo_002', 'plo_003', 'plo_004', 'plo_005']
+// Fictional assumptions typed into the report form.
+const SCENARIO = { thermal_power_mw: 2.5, hours_per_year: 4000, delivered_fraction: 0.8, price_eur_per_mwh: 50 }
+// Served instead of OpenStreetMap tiles, so tests neither need the network nor load the tile servers.
+const EMPTY_TILE = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=', 'base64',
+)
+
+type Facility = {
+    facility_id: string
+    name: string
+    consumer_inventory_status: string
+    nearby_consumers: { name: string, distance_km: number }[]
+    ranking: { opportunity_score: number | null, confidence_score: number | null, reasons: string[] }
+    satellite_analysis: {
+        sensor: string | null
+        start_date: string | null
+        end_date: string | null
+        valid_observations: number
+        mean_anomaly_c: number | null
+        anomaly_frequency: number | null
+        data_confidence: string
+        quality_notes: string[]
+    }
+}
+
+type Observations = { observations: { anomaly_p99_c: number | null }[] }
+
+let browserErrors: string[] = []
+
+test.beforeEach(async ({ page }) => {
+    browserErrors = []
+    page.on('pageerror', (error) => browserErrors.push(error.message))
+    page.on('console', (message) => {
+        if (message.type() === 'error') browserErrors.push(message.text())
+    })
+    await page.route('https://*.tile.openstreetmap.org/**', (route) => route.fulfill({
+        contentType: 'image/png', body: EMPTY_TILE,
+    }))
+})
+
+test.afterEach(() => {
+    expect(browserErrors, 'errors in the browser console').toEqual([])
+})
+
+async function getJson<T>(request: APIRequestContext, path: string): Promise<T> {
+    const response = await request.get(`${API_URL}${path}`)
+    expect(response.ok(), `GET ${path}`).toBe(true)
+    return await response.json() as T
+}
+
+async function openExplore(page: Page, facilities: Facility[]) {
+    await page.goto('/')
+    await expect(page.getByText(`${facilities.length} industrial facilities loaded`)).toBeVisible()
+    await expect(page.getByLabel('Industrial facility').locator('option'))
+        .toHaveText(['Select a facility', ...facilities.map((facility) => facility.name)])
+}
+
+// Same formatting as the frontend (ConsumerMatchPanel and consumerMatching.ts).
+function formatScore(score: number | null) {
+    return score === null ? 'Unavailable' : `${score.toLocaleString('en', { maximumSignificantDigits: 5 })} / 100`
+}
+
+function formatDistance(distance: number) {
+    return `${distance.toLocaleString('en', { maximumFractionDigits: 3 })} km`
+}
+
+async function downloadReport(page: Page) {
+    const [request, download] = await Promise.all([
+        page.waitForRequest((request) => request.method() === 'POST' && request.url().endsWith('/opportunity-report')),
+        page.waitForEvent('download'),
+        page.getByRole('button', { name: 'Download report (PDF)' }).click(),
+    ])
+    const pdf = await readFile(await download.path())
+    return { body: request.postDataJSON(), filename: download.suggestedFilename(), pdf }
+}
+
+test('the backend serves the five pilot facilities', async ({ request }) => {
+    const { facilities } = await getJson<{ facilities: Facility[] }>(request, '/facilities')
+    expect(facilities.map((facility) => facility.facility_id)).toEqual(PILOT_IDS)
+})
+
+for (const facilityId of PILOT_IDS) {
+    test.describe(facilityId, () => {
+        let facilities: Facility[]
+        let facility: Facility
+
+        test.beforeEach(async ({ request }) => {
+            facilities = (await getJson<{ facilities: Facility[] }>(request, '/facilities')).facilities
+            facility = await getJson<Facility>(request, `/facilities/${facilityId}`)
+        })
+
+        test('explore: shows the consumer matches on the panel and the map', async ({ page }) => {
+            await openExplore(page, facilities)
+            await page.getByLabel('Industrial facility').selectOption(facilityId)
+
+            const panel = page.getByRole('region', { name: `Consumer matches for ${facility.name}` })
+            await expect(panel.getByRole('heading', { name: facility.name })).toBeVisible()
+            const scores = panel.locator('dl > div')
+            await expect(scores.filter({ hasText: 'Preliminary geographic priority' }).locator('dd'))
+                .toHaveText(formatScore(facility.ranking.opportunity_score))
+            await expect(scores.filter({ hasText: 'Inventory confidence' }).locator('dd'))
+                .toHaveText(formatScore(facility.ranking.confidence_score))
+
+            await panel.getByText('Ranking details').click()
+            await expect(panel.locator('details').first().getByRole('listitem')).toHaveText(facility.ranking.reasons)
+
+            const consumers = facility.nearby_consumers
+            await expect(panel.getByRole('heading', { name: `Potential heat consumers (${consumers.length})` })).toBeVisible()
+            if (facility.consumer_inventory_status === 'incomplete') {
+                await expect(panel.getByText('Consumer inventory is incomplete. Results are provisional.')).toBeVisible()
+            }
+            const items = panel.getByRole('list', { name: 'Consumers ordered by distance' }).getByRole('listitem')
+            await expect(items.locator('strong')).toHaveText(consumers.map((consumer) => consumer.name))
+            await expect(items.first()).toContainText(formatDistance(consumers[0].distance_km))
+
+            await expect(page.getByText('10 km geographic search radius · Green markers show potential consumers')).toBeVisible()
+            await expect(page.locator('path.search-radius')).toHaveCount(1)
+            await expect(page.locator('path.facility-map-marker')).toHaveCount(facilities.length)
+            await expect(page.locator('path.consumer-map-marker')).toHaveCount(consumers.length)
+        })
+
+        test('explore: selects the facility from its map marker', async ({ page }) => {
+            await openExplore(page, facilities)
+            const index = facilities.findIndex((item) => item.facility_id === facilityId)
+            await page.locator('path.facility-map-marker').nth(index).click()
+
+            await expect(page.locator('.leaflet-popup')).toContainText(`ID: ${facilityId}`)
+            await expect(page.getByLabel('Industrial facility')).toHaveValue(facilityId)
+            await expect(page.getByRole('region', { name: `Consumer matches for ${facility.name}` })).toBeVisible()
+        })
+
+        test('explore: downloads the opportunity report with and without a scenario', async ({ page }) => {
+            await openExplore(page, facilities)
+            await page.getByLabel('Industrial facility').selectOption(facilityId)
+            const filename = `heatharvest-${facilityId}-opportunity-report.pdf`
+
+            const plain = await downloadReport(page)
+            expect(plain.body).toEqual({})
+            expect(plain.filename).toBe(filename)
+            expect(plain.pdf.subarray(0, 5).toString('latin1')).toBe('%PDF-')
+            expect(plain.pdf.subarray(-1024).toString('latin1')).toContain('%%EOF')
+
+            await page.getByLabel('Include a scenario with my assumptions').check()
+            await page.getByLabel('Assumed thermal power').fill(String(SCENARIO.thermal_power_mw))
+            await page.getByLabel('Operating hours per year').fill(String(SCENARIO.hours_per_year))
+            await page.getByLabel('Delivered fraction').fill(String(SCENARIO.delivered_fraction))
+            await page.getByLabel('Energy price').fill(String(SCENARIO.price_eur_per_mwh))
+
+            const withScenario = await downloadReport(page)
+            expect(withScenario.body).toEqual({ scenario: SCENARIO })
+            expect(withScenario.filename).toBe(filename)
+            expect(withScenario.pdf.subarray(0, 5).toString('latin1')).toBe('%PDF-')
+            expect(withScenario.pdf.subarray(-1024).toString('latin1')).toContain('%%EOF')
+            await expect(page.getByRole('alert')).toHaveCount(0)
+        })
+
+        test('opportunity analysis: shows the published thermal evidence', async ({ page, request }) => {
+            await page.goto('/')
+            await page.getByRole('button', { name: 'Opportunity Analysis' }).click()
+            await expect(page.getByRole('heading', { level: 2, name: 'Opportunity Analysis' })).toBeVisible()
+            const select = page.getByLabel('Industrial facility')
+            await expect(select.locator('option')).toHaveText(facilities.map((item) => item.name))
+            await select.selectOption(facilityId)
+
+            const analysis = facility.satellite_analysis
+            if (analysis.valid_observations === 0) {
+                await expect(page.getByText('No published thermal analysis is available for this facility.')).toBeVisible()
+                await expect(page.getByRole('heading', { name: 'Thermal Anomaly Timeline' })).toHaveCount(0)
+                return
+            }
+
+            const card = (title: string) => page.getByRole('article').filter({ hasText: title }).locator('strong')
+            const mean = analysis.mean_anomaly_c as number
+            await expect(card('Mean thermal anomaly')).toHaveText(`${mean > 0 ? '+' : ''}${mean.toFixed(2)}°C`)
+            await expect(card('Valid observations')).toHaveText(String(analysis.valid_observations))
+            await expect(card('Anomaly frequency')).toHaveText(analysis.anomaly_frequency === null
+                ? 'N/A' : `${(analysis.anomaly_frequency * 100).toFixed(1)}%`)
+            await expect(card('Data confidence')).toHaveText(analysis.data_confidence.toUpperCase())
+
+            const { observations } = await getJson<Observations>(request, `/facilities/${facilityId}/thermal/observations`)
+            const plotted = observations.filter((row) => Number.isFinite(row.anomaly_p99_c)).length
+            await expect(page.getByRole('heading', { name: 'Thermal Anomaly Timeline' })).toBeVisible()
+            await expect(page.getByText(`${plotted} valid satellite observations`)).toBeVisible()
+            await expect(page.locator('.thermal-chart-area .recharts-scatter-symbol')).toHaveCount(plotted)
+
+            await expect(page.getByText(`${analysis.start_date} — ${analysis.end_date}`)).toBeVisible()
+            await expect(page.locator('.thermal-details li')).toHaveText(analysis.quality_notes)
+        })
+    })
+}
