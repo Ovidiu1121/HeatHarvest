@@ -1,20 +1,40 @@
 import json
+import sys
 import unittest
 from math import degrees
 from pathlib import Path
 from unittest.mock import patch
 
-from fastapi.testclient import TestClient
-from pydantic import ValidationError
+# Shared GIS code lives at the repository root. Add it here so this import does not
+# depend on app.services.ranking having been imported first.
+REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.append(str(REPO_ROOT))
 
-from app.main import app
-from app.models.facility import Coordinates
-from app.services.ranking import ConsumerInventory, rank_opportunity
-from processing.gis.radius_search import find_nearby_consumers
+from fastapi.testclient import TestClient  # noqa: E402
+from pydantic import ValidationError  # noqa: E402
+
+from app.main import app  # noqa: E402
+from app.models.facility import Coordinates  # noqa: E402
+from app.services.ranking import ConsumerInventory, rank_opportunity  # noqa: E402
+from processing.gis.radius_search import find_nearby_consumers  # noqa: E402
 
 
 ORIGIN = Coordinates(latitude=0, longitude=0)
 AUDIT = "Fictional inventory coverage audit"
+FACILITIES_FILE = REPO_ROOT / "data" / "pilot" / "facilities.json"
+
+
+def patch_facilities_file(text: str):
+    """Replace only the pilot facilities file; every other file read is unchanged."""
+    original_read_text = Path.read_text
+
+    def read_text(path, *args, **kwargs):
+        if path.resolve() == FACILITIES_FILE:
+            return text
+        return original_read_text(path, *args, **kwargs)
+
+    return patch.object(Path, "read_text", read_text)
 
 
 def sample_consumer(consumer_id: str, distance_km: float) -> dict:
@@ -145,7 +165,7 @@ class RankingAPITests(unittest.TestCase):
             consumers=[sample_consumer("near", 4)],
         )
         with (
-            patch("app.main.Path.read_text", return_value=json.dumps(facilities)),
+            patch_facilities_file(json.dumps(facilities)),
             patch("app.main.get_consumer_inventory", return_value=inventory),
             TestClient(app) as client,
         ):
@@ -226,7 +246,7 @@ class RankingAPITests(unittest.TestCase):
             ],
         )
         with (
-            patch("app.main.Path.read_text", return_value=json.dumps([fixture])),
+            patch_facilities_file(json.dumps([fixture])),
             patch("app.main.get_consumer_inventory", return_value=inventory),
             patch("app.services.ranking.find_nearby_consumers", wraps=find_nearby_consumers) as search,
             TestClient(app) as client,
@@ -323,7 +343,7 @@ class RankingAPITests(unittest.TestCase):
 
     def test_invalid_facility_data_returns_http_error(self):
         with (
-            patch("app.main.Path.read_text", return_value='{"unexpected": "shape"}'),
+            patch_facilities_file('{"unexpected": "shape"}'),
             TestClient(app) as client,
             self.assertLogs("app.main", level="WARNING"),
         ):
@@ -339,7 +359,7 @@ class RankingAPITests(unittest.TestCase):
             "coordinates": ORIGIN.model_dump(), **overrides,
         }
         with (
-            patch("app.main.Path.read_text", return_value=json.dumps([fixture])),
+            patch_facilities_file(json.dumps([fixture])),
             patch("app.main.get_consumer_inventory", return_value=inventory),
             TestClient(app) as client,
         ):
