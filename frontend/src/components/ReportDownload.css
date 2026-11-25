@@ -53,3 +53,58 @@
     opacity: 0.65;
     cursor: wait;
 }
+
+.report-field-error {
+    color: #f2a59b;
+    font-size: 0.85em;
+}
+
+.report-assumption input[aria-invalid='true'] {
+    border-color: #d9776b;
+}
+
+.scenario-estimate {
+    display: grid;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px dashed #569381;
+    border-radius: 8px;
+    background: #0d171d;
+}
+
+.scenario-estimate h4 {
+    margin: 0;
+}
+
+.scenario-results {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+}
+
+.scenario-results div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.scenario-results dd {
+    margin: 0;
+    font-weight: 650;
+}
+
+.scenario-estimate[aria-busy='true'] .scenario-results {
+    opacity: 0.6;
+}
+
+.scenario-hint,
+.scenario-disclaimer {
+    margin: 0;
+    font-size: 0.85em;
+    color: #a9bcc2;
+}
+
+.scenario-assumptions ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+}

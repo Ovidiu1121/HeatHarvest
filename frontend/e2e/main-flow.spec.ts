@@ -136,7 +136,7 @@ for (const facilityId of PILOT_IDS) {
             await expect(page.getByRole('region', { name: `Consumer matches for ${facility.name}` })).toBeVisible()
         })
 
-        test('explore: downloads the opportunity report with and without a scenario', async ({ page }) => {
+        test('explore: downloads the opportunity report with and without a scenario', async ({ page, request }) => {
             await openExplore(page, facilities)
             await page.getByLabel('Industrial facility').selectOption(facilityId)
             const filename = `heatharvest-${facilityId}-opportunity-report.pdf`
@@ -152,6 +152,17 @@ for (const facilityId of PILOT_IDS) {
             await page.getByLabel('Operating hours per year').fill(String(SCENARIO.hours_per_year))
             await page.getByLabel('Delivered fraction').fill(String(SCENARIO.delivered_fraction))
             await page.getByLabel('Energy price').fill(String(SCENARIO.price_eur_per_mwh))
+
+            // RH-44: the live estimate comes from the backend's /scenarios endpoint, not a frontend formula.
+            const expected = await (await request.post(`${API_URL}/scenarios`, { data: SCENARIO })).json()
+            const estimate = page.getByRole('region', { name: 'Live scenario estimate' })
+            await expect(estimate.getByText(
+                `${expected.estimated_delivered_mwh_year.toLocaleString('en', { maximumSignificantDigits: 8 })} MWh/year`,
+            )).toBeVisible()
+            await expect(estimate.getByText(
+                `${expected.indicative_gross_energy_value_eur_year.toLocaleString('en', { maximumSignificantDigits: 8 })} EUR/year`,
+            )).toBeVisible()
+            await expect(estimate).toContainText('Hypothetical estimate')
 
             const withScenario = await downloadReport(page)
             expect(withScenario.body).toEqual({ scenario: SCENARIO })

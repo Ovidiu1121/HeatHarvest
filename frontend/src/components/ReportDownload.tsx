@@ -1,30 +1,71 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import './ReportDownload.css'
+import ScenarioEstimate from './ScenarioEstimate'
+import type { ScenarioEstimateState } from './ScenarioEstimate'
+import {
+    EMPTY_INPUTS, SCENARIO_DEBOUNCE_MS, SCENARIO_FIELDS, ScenarioApiError, fetchScenario, parseScenario, scenarioKey,
+} from '../scenario'
+import type { ScenarioField, ScenarioInputs, ScenarioResult } from '../scenario'
 
-const assumptions = [
-    { name: 'thermal_power_mw', label: 'Assumed thermal power (MW)', required: true },
-    { name: 'hours_per_year', label: 'Operating hours per year', max: 8760, required: true },
-    { name: 'delivered_fraction', label: 'Delivered fraction (0–1)', max: 1, required: true },
-    { name: 'price_eur_per_mwh', label: 'Energy price (EUR/MWh, optional)', required: false },
-]
+type Fetched = { key: string, result: ScenarioResult | null, error: string | null }
 
 function ReportDownload({ facilityId, apiUrl }: { facilityId: string, apiUrl: string }) {
     const [includeScenario, setIncludeScenario] = useState(false)
+    const [inputs, setInputs] = useState<ScenarioInputs>(EMPTY_INPUTS)
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
+    const [fetched, setFetched] = useState<Fetched | null>(null)
+    const [lastResult, setLastResult] = useState<ScenarioResult | null>(null)
     const activeRequest = useRef<AbortController | null>(null)
 
+    const parsed = useMemo(() => parseScenario(inputs), [inputs])
+    const validKey = parsed.status === 'valid' ? scenarioKey(parsed.request) : null
+
     useEffect(() => () => activeRequest.current?.abort(), [])
+
+    // RH-44: ask the backend for the estimate shortly after the user stops typing.
+    useEffect(() => {
+        if (!includeScenario || parsed.status !== 'valid' || validKey === null) return
+        if (fetched?.key === validKey) return
+        const request = parsed.request
+        const controller = new AbortController()
+        const timer = window.setTimeout(async () => {
+            try {
+                const result = await fetchScenario(apiUrl, request, controller.signal)
+                if (controller.signal.aborted) return
+                setFetched({ key: validKey, result, error: null })
+                setLastResult(result)
+            } catch (cause) {
+                if (controller.signal.aborted) return
+                const message = cause instanceof ScenarioApiError ? cause.message : 'Could not calculate the scenario estimate.'
+                setFetched({ key: validKey, result: null, error: message })
+            }
+        }, SCENARIO_DEBOUNCE_MS)
+        return () => {
+            window.clearTimeout(timer)
+            controller.abort()
+        }
+    }, [apiUrl, includeScenario, parsed, validKey, fetched?.key])
+
+    let estimate: ScenarioEstimateState
+    if (parsed.status === 'incomplete') estimate = { kind: 'incomplete' }
+    else if (parsed.status === 'invalid') estimate = { kind: 'invalid' }
+    else if (fetched?.key === validKey && fetched.result) estimate = { kind: 'result', result: fetched.result }
+    else if (fetched?.key === validKey && fetched.error) estimate = { kind: 'error', message: fetched.error }
+    else estimate = { kind: 'loading', previous: lastResult }
+
+    function update(name: ScenarioField, value: string) {
+        setInputs((current) => ({ ...current, [name]: value }))
+    }
 
     async function download(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
         if (activeRequest.current) return
 
-        const values = new FormData(event.currentTarget)
-        const scenario = Object.fromEntries(assumptions.flatMap(({ name }) => {
-            const value = values.get(name)
-            return typeof value === 'string' && value !== '' ? [[name, Number(value)]] : []
+        const scenario = Object.fromEntries(SCENARIO_FIELDS.flatMap(({ name }) => {
+            const value = inputs[name].trim()
+            return value !== '' ? [[name, Number(value)]] : []
         }))
         const controller = new AbortController()
         activeRequest.current = controller
@@ -67,6 +108,8 @@ function ReportDownload({ facilityId, apiUrl }: { facilityId: string, apiUrl: st
         }
     }
 
+    const fieldErrors = parsed.status === 'invalid' ? parsed.errors : {}
+
     return (
         <form className="report-download" onSubmit={download}>
             <fieldset disabled={loading}>
@@ -75,12 +118,24 @@ function ReportDownload({ facilityId, apiUrl }: { facilityId: string, apiUrl: st
                     <input type="checkbox" checked={includeScenario} onChange={(event) => setIncludeScenario(event.target.checked)} />
                     Include a scenario with my assumptions
                 </label>
-                {includeScenario && assumptions.map(({ name, label, max, required }) => (
+                {includeScenario && SCENARIO_FIELDS.map(({ name, label, max, required }) => (
                     <label className="report-assumption" key={name}>
                         {label}
-                        <input name={name} type="number" min={0} max={max} step="any" required={required} />
+                        <input
+                            name={name}
+                            type="number"
+                            min={0}
+                            max={max}
+                            step="any"
+                            required={required}
+                            value={inputs[name]}
+                            onChange={(event) => update(name, event.target.value)}
+                            aria-invalid={fieldErrors[name] ? true : undefined}
+                        />
+                        {fieldErrors[name] && <span className="report-field-error">{fieldErrors[name]}</span>}
                     </label>
                 ))}
+                {includeScenario && <ScenarioEstimate state={estimate} />}
                 <button type="submit">Download report (PDF)</button>
             </fieldset>
             {loading && <p role="status">Generating report…</p>}
