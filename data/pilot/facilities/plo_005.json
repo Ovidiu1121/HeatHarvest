@@ -2,6 +2,8 @@
     "facility_id": "plo_005",
     "name": "Vega Refinery",
     "industrial_sector": "Oil refining (bitumen and solvents)",
+    "operator": "Rompetrol Rafinare (KMG International)",
+    "facility_source_url": "https://rompetrol-rafinare.kmginternational.com/en/rompetrol-rafinare/vega-refinery",
     "coordinates": {
         "latitude": 44.963306,
         "longitude": 26.024083

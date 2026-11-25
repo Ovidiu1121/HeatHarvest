@@ -16,6 +16,8 @@ Fields:
 - facility_id: Unique facility identifier
 - name: Facility name
 - industrial_sector: Type of industrial activity
+- operator: Optional operator name from the pilot facility list (`data/pilot/facilities.csv`), or `null`
+- facility_source_url: Optional link to the public source that identifies the facility, or `null`
 - coordinates: Geographic coordinates
 - satellite_analysis: Thermal satellite information
 - public_industrial_data: Public industrial information

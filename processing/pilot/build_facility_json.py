@@ -139,6 +139,8 @@ def build() -> list[Facility]:
                 facility_id=r["facility_id"],
                 name=r["name"],
                 industrial_sector=r["industrial_sector"] or None,
+                operator=(r.get("operator") or "").strip() or None,
+                facility_source_url=r["source_url"],
                 coordinates=Coordinates(
                     latitude=float(r["latitude"]),
                     longitude=float(r["longitude"]),
@@ -192,4 +194,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    main()

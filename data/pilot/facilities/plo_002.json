@@ -2,6 +2,8 @@
     "facility_id": "plo_002",
     "name": "Petrom Brazi Combined Cycle Power Plant",
     "industrial_sector": "Power generation (natural gas CCGT)",
+    "operator": "OMV Petrom",
+    "facility_source_url": "https://www.omvpetrom.com/en/our-business/gas-and-power",
     "coordinates": {
         "latitude": 44.880334,
         "longitude": 25.99896

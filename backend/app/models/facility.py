@@ -64,6 +64,8 @@ class Facility(BaseModel):
     facility_id: str
     name: str
     industrial_sector: str | None = None
+    operator: str | None = None
+    facility_source_url: str | None = None
     coordinates: Coordinates
     satellite_analysis: SatelliteAnalysis = Field(
         default_factory=SatelliteAnalysis

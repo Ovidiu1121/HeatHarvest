@@ -3,6 +3,8 @@
         "facility_id": "plo_001",
         "name": "Petrobrazi Refinery",
         "industrial_sector": "Oil refining",
+        "operator": "OMV Petrom",
+        "facility_source_url": "https://www.omvpetrom.com/en/our-business/refining-and-marketing/petrobrazi-refinery",
         "coordinates": {
             "latitude": 44.87167,
             "longitude": 26.0075
@@ -50,6 +52,8 @@
         "facility_id": "plo_002",
         "name": "Petrom Brazi Combined Cycle Power Plant",
         "industrial_sector": "Power generation (natural gas CCGT)",
+        "operator": "OMV Petrom",
+        "facility_source_url": "https://www.omvpetrom.com/en/our-business/gas-and-power",
         "coordinates": {
             "latitude": 44.880334,
             "longitude": 25.99896
@@ -98,6 +102,8 @@
         "facility_id": "plo_003",
         "name": "CET Brazi (Termo Ploiesti)",
         "industrial_sector": "Combined heat and power / district heating (natural gas)",
+        "operator": "Termo Ploiesti",
+        "facility_source_url": "https://gem.wiki/Brazi_power_station",
         "coordinates": {
             "latitude": 44.88306,
             "longitude": 26.00915
@@ -146,6 +152,8 @@
         "facility_id": "plo_004",
         "name": "Petrotel-Lukoil Refinery",
         "industrial_sector": "Oil refining",
+        "operator": "Petrotel-Lukoil (insolvency since Aug 2026)",
+        "facility_source_url": "https://petrotel.lukoil.com/en/About/GeneralInformation",
         "coordinates": {
             "latitude": 44.94639,
             "longitude": 26.08139
@@ -196,6 +204,8 @@
         "facility_id": "plo_005",
         "name": "Vega Refinery",
         "industrial_sector": "Oil refining (bitumen and solvents)",
+        "operator": "Rompetrol Rafinare (KMG International)",
+        "facility_source_url": "https://rompetrol-rafinare.kmginternational.com/en/rompetrol-rafinare/vega-refinery",
         "coordinates": {
             "latitude": 44.963306,
             "longitude": 26.024083

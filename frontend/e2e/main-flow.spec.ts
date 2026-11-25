@@ -15,6 +15,8 @@ const EMPTY_TILE = Buffer.from(
 type Facility = {
     facility_id: string
     name: string
+    operator: string | null
+    facility_source_url: string | null
     consumer_inventory_status: string
     nearby_consumers: { name: string, distance_km: number }[]
     ranking: { opportunity_score: number | null, confidence_score: number | null, reasons: string[] }
@@ -149,6 +151,11 @@ for (const facilityId of PILOT_IDS) {
             const profile = page.getByRole('region', { name: `Facility profile for ${facility.name}` })
             const field = (name: string) => profile.locator('dl > div').filter({ has: page.getByText(name, { exact: true }) }).locator('dd')
             await expect(profile.getByRole('heading', { name: facility.name })).toBeVisible()
+            await expect(field('Operator')).toHaveText(facility.operator ?? 'Unavailable')
+            if (facility.facility_source_url) {
+                await expect(profile.getByRole('link', { name: /^Facility identification/ }))
+                    .toHaveAttribute('href', facility.facility_source_url)
+            }
 
             // RH-47: reported figures come with units, a year and a source, or are shown as unavailable.
             const industrial = facility.public_industrial_data

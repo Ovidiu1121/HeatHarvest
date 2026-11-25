@@ -2,6 +2,8 @@
     "facility_id": "plo_001",
     "name": "Petrobrazi Refinery",
     "industrial_sector": "Oil refining",
+    "operator": "OMV Petrom",
+    "facility_source_url": "https://www.omvpetrom.com/en/our-business/refining-and-marketing/petrobrazi-refinery",
     "coordinates": {
         "latitude": 44.87167,
         "longitude": 26.0075

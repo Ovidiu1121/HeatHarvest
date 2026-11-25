@@ -2,6 +2,8 @@
     "facility_id": "plo_004",
     "name": "Petrotel-Lukoil Refinery",
     "industrial_sector": "Oil refining",
+    "operator": "Petrotel-Lukoil (insolvency since Aug 2026)",
+    "facility_source_url": "https://petrotel.lukoil.com/en/About/GeneralInformation",
     "coordinates": {
         "latitude": 44.94639,
         "longitude": 26.08139

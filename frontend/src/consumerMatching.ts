@@ -19,6 +19,7 @@ export type Consumer = {
 // RH-47: facility profile. Only values present in the API are shown; missing values stay null.
 export type FacilityProfile = {
     operator: string | null
+    facilitySourceUrl: string | null
     reported: {
         electricityMwhYear: number | null
         heatMwhYear: number | null
@@ -125,8 +126,9 @@ function profileFrom(facility: Record<string, unknown>): FacilityProfile {
     const confidence = nonemptyText(satellite?.data_confidence)
 
     return {
-        // Not served by the API yet (the pilot CSV has it); shown when the backend adds it.
+        // From the pilot facility list (data/pilot/facilities.csv), served by the API.
         operator: nonemptyText(facility.operator),
+        facilitySourceUrl: sourceUrlFrom(facility.facility_source_url),
         reported: {
             electricityMwhYear: numberInRange(industrial?.reported_electricity_mwh_per_year, 0, Infinity),
             heatMwhYear: numberInRange(industrial?.reported_heat_mwh_per_year, 0, Infinity),

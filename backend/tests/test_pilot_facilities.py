@@ -86,6 +86,20 @@ class PilotFacilityEndpointTests(unittest.TestCase):
                 self.assertEqual(facility["name"], record["name"])
                 self.assertEqual(facility["coordinates"], record["coordinates"])
 
+    def test_operator_and_facility_source_come_from_the_pilot_list(self):
+        listed = {item["facility_id"]: item for item in self.client.get("/facilities").json()["facilities"]}
+        for facility_id in PILOT_IDS:
+            with self.subTest(facility_id=facility_id):
+                sources = load_facility_sources(facility_id)
+                self.assertEqual(listed[facility_id]["operator"], sources["operator"].strip() or None)
+                self.assertEqual(listed[facility_id]["facility_source_url"], sources["source_url"])
+                self.assertTrue(listed[facility_id]["facility_source_url"].startswith("https://"))
+
+    def test_operator_and_facility_source_are_optional(self):
+        record = Facility.model_validate({"facility_id": "fixture", "name": "Fixture", "coordinates": {}})
+        self.assertIsNone(record.operator)
+        self.assertIsNone(record.facility_source_url)
+
     def test_matching_returns_sorted_consumers_within_the_radius(self):
         consumer_ids = {
             record["consumer_id"]

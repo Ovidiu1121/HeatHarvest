@@ -14,7 +14,7 @@ type Props = {
 
 // RH-47: profile of the selected pilot facility in the Explore side panel.
 function FacilityProfile({ facility, onOpenThermalEvidence }: Props) {
-    const { operator, reported, satellite } = facility.profile
+    const { operator, facilitySourceUrl, reported, satellite } = facility.profile
     const hasReportedFigures = reported.electricityMwhYear !== null || reported.heatMwhYear !== null
     const published = satellite.validObservations > 0
     const mapUrl = openStreetMapUrl(facility.position)
@@ -26,7 +26,7 @@ function FacilityProfile({ facility, onOpenThermalEvidence }: Props) {
             <dl className="facility-profile-fields">
                 <div>
                     <dt>Operator</dt>
-                    <dd>{operator ?? 'Not available in the current API data'}</dd>
+                    <dd>{operator ?? 'Unavailable'}</dd>
                 </div>
                 <div>
                     <dt>Location</dt>
@@ -103,7 +103,7 @@ function FacilityProfile({ facility, onOpenThermalEvidence }: Props) {
                 <li>Satellite data shows land surface temperature anomalies, not recoverable heat or energy output.</li>
                 <li>Missing values are shown as unavailable. They are not estimated.</li>
                 {satellite.dataConfidence === 'low' && <li>Satellite data confidence for this facility is low.</li>}
-                {!operator && <li>Operator details still need enrichment from validated public industrial datasets.</li>}
+                {!operator && <li>The operator is not available in the current data.</li>}
             </ul>
             {satellite.qualityNotes.length > 0 && (
                 <details>
@@ -114,6 +114,9 @@ function FacilityProfile({ facility, onOpenThermalEvidence }: Props) {
 
             <h4>Public sources</h4>
             <ul className="facility-profile-sources">
+                {facilitySourceUrl && (
+                    <li><ExternalLink href={facilitySourceUrl}>{`Facility identification (${sourceLabel(facilitySourceUrl)})`}</ExternalLink></li>
+                )}
                 {mapUrl && <li><ExternalLink href={mapUrl}>Location on OpenStreetMap</ExternalLink></li>}
                 {reported.sourceUrl && (
                     <li><ExternalLink href={reported.sourceUrl}>{`Reported figures (${sourceLabel(reported.sourceUrl)})`}</ExternalLink></li>

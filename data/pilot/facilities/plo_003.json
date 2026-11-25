@@ -2,6 +2,8 @@
     "facility_id": "plo_003",
     "name": "CET Brazi (Termo Ploiesti)",
     "industrial_sector": "Combined heat and power / district heating (natural gas)",
+    "operator": "Termo Ploiesti",
+    "facility_source_url": "https://gem.wiki/Brazi_power_station",
     "coordinates": {
         "latitude": 44.88306,
         "longitude": 26.00915
