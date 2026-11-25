@@ -86,7 +86,8 @@ def build_aoi(facility_id: str,
 
     info = {
         "facility_id": facility_id,
-        "perimeter_source": own[0]["properties"].get("osm_url"),
+        "perimeter_source": (own[0]["properties"].get("osm_url")
+                             or own[0]["properties"].get("perimeter_status")),
         "perimeter_area_ha": round(perimeter.area(1).getInfo() / 1e4, 1),
         "aoi_area_ha": round(aoi.area(1).getInfo() / 1e4, 1),
         "excluded_neighbours": excluded,
@@ -176,7 +177,7 @@ def main() -> None:
     saved = save_aoi_geojson(aoi, info)
 
     print(f"\n=== {pf.facility.facility_id} — {pf.facility.name} ===")
-    print(f"Contur OSM:          {info['perimeter_area_ha']} ha  ({info['perimeter_source']})")
+    print(f"Contur:              {info['perimeter_area_ha']} ha  ({info['perimeter_source']})")
     print(f"Vecini scăzuți:      {info['excluded_neighbours'] or 'niciunul'} "
           f"(+{info['neighbour_buffer_m']} m în jur)")
     print(f"Margine scoasă:      {info['edge_buffer_m']} m spre interior")

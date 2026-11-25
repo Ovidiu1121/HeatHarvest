@@ -233,3 +233,28 @@ Rezultatul susține ipoteza că anomalia p99 detectează **căldura asociată ac
 **Rezultatul Petrotel NU este publicat în API.** Fișierul `plo_004_satellite_analysis_draft.json` e o ciornă: amestecă perioade de funcționare cu perioade de oprire, iar echipa trebuie să decidă ce se afișează pentru o fabrică ce a stat oprită un an.
 
 Datele derivate folosesc © OpenStreetMap contributors (ODbL) și ESA WorldCover 2021 (CC BY 4.0). Atribuirea e inclusă în fișierele GeoJSON.
+
+## 13. Rezultate plo_005 Vega (25.11.2026, draft)
+
+Perimetrul Vega a fost digitizat în RH-33 (nu există în OSM); batalele cu gudroane acide din
+incintă sunt excluse din AOI (`data/pilot/aoi/exclusions.geojson`). AOI rămas: **16,7 ha**
+(~17 pixeli termici independenți). 295 de scene, 159 utilizabile în RH-9, 150 folosite în RH-10.
+
+| anotimp | n | anomalie p99 medie | frecvență ≥ +1 °C | hot% |
+|---|---|---|---|---|
+| iarnă | 20 | −1,18 °C | 0,00 | 0,0% |
+| primăvară | 31 | −2,83 °C | 0,00 | 0,1% |
+| vară | 59 | −2,75 °C | 0,00 | 0,0% |
+| toamnă | 40 | −1,14 °C | 0,00 | 0,4% |
+
+**Concluzie: metoda nu detectează o anomalie termică la Vega**, nici iarna (Petrobrazi: +1,29 °C
+iarna). Explicații probabile: Vega nu mai prelucrează țiței din 2004, ci doar semifabricate
+(bitum, solvenți), deci are puține instalații calde; AOI-ul e mic și dominat de rezervoare și
+iarbă; referința e un cartier urban dens, cu acoperișuri calde. Rezultatul e o limitare reală a
+Landsat (100 m) pentru instalații mici, nu o dovadă că Vega nu produce căldură reziduală.
+
+Fără excluderea batalelor, Vega ar fi apărut anomală în 29% din observații (vara 42%, toamna
+38%) — o anomalie falsă dată de suprafețele negre încălzite de soare (vezi `processing/sentinel2/README.md`).
+
+Rezultatul e salvat ca **draft** (`plo_005_satellite_analysis_draft.json`) și **nu e publicat în
+API** până nu decide echipa cum se afișează „nicio anomalie detectabilă”.

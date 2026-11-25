@@ -122,7 +122,7 @@ def build_summary(records: list[dict], aoi_info: dict, start: str, end: str) -> 
     notes = [
         f"RH-9 output: {len(records)} Landsat 8/9 C2 L2 T1 scenes between {start} and {end}; "
         f"{len(usable)} usable (>= {MIN_VALID_FRACTION:.0%} clear pixels in AOI).",
-        f"AOI: OSM perimeter {aoi_info['perimeter_source']} minus pilot neighbours "
+        f"AOI: perimeter {aoi_info['perimeter_source']} minus pilot neighbours "
         f"{aoi_info['excluded_neighbours']} (+{aoi_info['neighbour_buffer_m']} m), "
         f"inner edge buffer {aoi_info['edge_buffer_m']} m, {aoi_info['aoi_area_ha']} ha. "
         "Perimeter not officially validated.",

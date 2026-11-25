@@ -62,6 +62,7 @@ Landsat de 100 m.
 | `data/pilot/aoi/plo_004_aoi.geojson` | AOI-ul Petrotel recalculat fără parcul solar (190,5 → 140,7 ha) |
 | `data/pilot/landsat/plo_004_anomalies.*`, `plo_004_satellite_analysis_draft.json`, `before_after_plo_004_vs_plo_001.json` | rezultatele RH-10 refăcute cu excluderea |
 | `data/pilot/landsat/plo_004_anomalies_with_pv.csv`, `before_after_plo_004_with_pv_vs_plo_001.json` | rezultatele vechi (cu panourile în AOI), păstrate pentru comparație |
+| `data/pilot/aoi/plo_005_aoi.geojson`, `data/pilot/landsat/plo_005_*` | prima analiză Landsat Vega (RH-9/RH-10), cu batalele excluse; `plo_005_anomalies_with_lagoons.csv` = test de sensibilitate |
 
 Excluderea e aplicată automat de `processing/satellite/stats.py → build_aoi()`: zona din
 `exclusions.geojson` + 50 m (aceeași bandă ca marginea fabricii) e scăzută din AOI. Informația
@@ -81,8 +82,21 @@ Panourile încălzite de soare „mascau” vara o parte din efectul opririi (an
 perioada de oprire: −2,91 → −3,84 °C fără ele). Iarna efectul lipsește, cum e de așteptat fizic.
 Detalii: `processing/satellite/README.md`, secțiunea 12.
 
+**Vega (plo_005)** — prima analiză Landsat (RH-9/RH-10, 25.11.2026), AOI 16,7 ha, 150 de
+observații utilizabile. Am rulat-o cu și fără batale în AOI:
+
+| Anomalie p99 medie (frecvență ≥ +1 °C) | iarnă | primăvară | vară | toamnă |
+|---|---|---|---|---|
+| cu batale în AOI | −1,12 (0,00) | −1,37 (0,07) | −0,28 (**0,42**) | +0,58 (**0,38**) |
+| **fără batale (RH-33)** | **−1,18 (0,00)** | **−2,83 (0,00)** | **−2,75 (0,00)** | **−1,14 (0,00)** |
+
+Cu batalele incluse, Vega ar fi apărut „anomală” în 29% din observații, aproape numai în
+sezonul cald. Excluzându-le, semnalul dispare complet, iar iarna (soare slab) rezultatul e
+practic identic. Deci „căldura” venea de la batalele negre încălzite de soare, nu din proces:
+**fără RH-33 am fi raportat o anomalie falsă.** Varianta cu batale e păstrată în
+`plo_005_anomalies_with_lagoons.csv`.
+
 **Petrobrazi (plo_001) nu se schimbă** — nu are zone excluse, rezultatul publicat rămâne valabil.
-**Vega (plo_005)** nu are încă analiză Landsat; când va fi rulată, batalele vor fi excluse automat.
 
 ## 6. Limitări
 
