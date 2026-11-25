@@ -1,0 +1,17 @@
+{
+    "sensor": "Landsat 8/9",
+    "start_date": "2023-02-13",
+    "end_date": "2026-11-13",
+    "valid_observations": 147,
+    "mean_anomaly_c": null,
+    "anomaly_frequency": null,
+    "data_confidence": "unknown",
+    "quality_notes": [
+        "RH-9 output: 295 Landsat 8/9 C2 L2 T1 scenes between 2023-01-01 and 2026-11-25; 147 usable (>= 50% clear pixels in AOI).",
+        "AOI: perimeter https://www.openstreetmap.org/way/557999988 minus pilot neighbours ['plo_003'] (+100 m), inner edge buffer 50 m, 4.4 ha. Perimeter not officially validated.",
+        "Thermal band native resolution ~100 m (resampled to 30 m): about 4 independent thermal pixels in AOI.",
+        "Masked QA_PIXEL flags: fill, dilated_cloud, cirrus, cloud, cloud_shadow, snow. Steam plumes or bright roofs may be flagged as cloud/snow, removing some hot pixels.",
+        "Land surface temperature only; not recoverable heat. Anomaly fields pending RH-10.",
+        "Mean USGS ST uncertainty over usable scenes: 3.34 K."
+    ]
+}

@@ -58,12 +58,18 @@ def build_aoi(facility_id: str,
     perimeter = ee.Geometry(own[0]["geometry"])
 
     aoi = perimeter
-    excluded = []
+    excluded, inside_of = [], []
     for f in feats:
         other_id = f["properties"].get("facility_id")
         if other_id == facility_id:
             continue
-        neighbour = ee.Geometry(f["geometry"]).buffer(neighbour_buffer_m, 1)
+        other = ee.Geometry(f["geometry"])
+        # RH-41: o fabrică poate fi ÎN INTERIORUL alteia (CCPP Brazi, plo_002, e în incinta
+        # Petrobrazi). Nu scădem „părintele” — altfel AOI-ul ar fi gol; notăm contaminarea.
+        if perimeter.containedIn(other, 1).getInfo():
+            inside_of.append(other_id)
+            continue
+        neighbour = other.buffer(neighbour_buffer_m, 1)
         if perimeter.intersects(neighbour, 1).getInfo():
             aoi = aoi.difference(neighbour, 1)
             excluded.append(other_id)
@@ -91,6 +97,7 @@ def build_aoi(facility_id: str,
         "perimeter_area_ha": round(perimeter.area(1).getInfo() / 1e4, 1),
         "aoi_area_ha": round(aoi.area(1).getInfo() / 1e4, 1),
         "excluded_neighbours": excluded,
+        "inside_perimeter_of": inside_of,
         "edge_buffer_m": edge_buffer_m,
         "neighbour_buffer_m": neighbour_buffer_m,
         "excluded_areas": excluded_areas,

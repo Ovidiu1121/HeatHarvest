@@ -258,3 +258,43 @@ Fără excluderea batalelor, Vega ar fi apărut anomală în 29% din observații
 
 Rezultatul e salvat ca **draft** (`plo_005_satellite_analysis_draft.json`) și **nu e publicat în
 API** până nu decide echipa cum se afișează „nicio anomalie detectabilă”.
+
+## 14. Rezultate plo_002 CCPP Brazi și plo_003 CET Brazi (25.11.2026, draft)
+
+| | plo_002 CCPP Brazi | plo_003 CET Brazi |
+|---|---|---|
+| AOI | **4,4 ha** (~4 pixeli termici); perimetrul e **în interiorul** Petrobrazi, deci Petrobrazi nu e scăzut (`inside_perimeter_of`) | 23,2 ha; Petrobrazi și CCPP (+100 m) scăzute |
+| Scene / utilizabile RH-9 / folosite RH-10 | 295 / 147 / 142 | 295 / 137 / 137 |
+| iarnă | **+2,24 °C**, frecvență **0,89**, hot 47% (n = 9) | −0,76 °C, frecvență 0,00 (n = 9) |
+| primăvară | −2,66 °C, 0,00 (n = 32) | −1,31 °C, 0,07 (n = 30) |
+| vară | −3,18 °C, 0,00 (n = 65) | −2,31 °C, 0,02 (n = 66) |
+| toamnă | −2,45 °C, 0,03 (n = 36) | −2,85 °C, 0,00 (n = 32) |
+| data_confidence | low | low |
+
+**plo_002:** semnal de iarnă puternic (8 din 9 observații de iarnă anomale), absent în rest —
+același tipar ca la Petrobrazi. **Dar** AOI-ul are doar ~4 pixeli termici de 100 m și e înconjurat
+de rafinărie: căldura instalațiilor Petrobrazi de la mai puțin de 100 m intră în acești pixeli.
+Rezultatul arată „zona CCPP + vecinătatea din rafinărie”, **nu poate fi atribuit doar centralei**.
+
+**plo_003:** nicio anomalie detectabilă, dar doar 9 observații de iarnă (sezonul principal al unei
+termocentrale de termoficare) → **neconcludent**, nu „fără căldură”.
+
+Corecturi de cod făcute pentru aceste rulări (nu schimbă rezultatele plo_001/plo_004/plo_005):
+- `stats.build_aoi`: o fabrică aflată în interiorul altui perimetru-pilot nu mai are „părintele”
+  scăzut (altfel AOI-ul plo_002 era 0 ha);
+- `anomaly.fetch_raw`: dacă referința construită e complet sub nori pe o scenă, `hot_fraction`
+  rămâne lipsă în loc să oprească calculul (scena e oricum marcată neutilizabilă).
+
+## 15. Stadiul RH-41 (25.11.2026)
+
+| Fabrică | Rezultat | Stare |
+|---|---|---|
+| plo_001 Petrobrazi | anomalie de iarnă +1,29 °C, frecvență 0,73 | **publicat** (neschimbat) |
+| plo_002 CCPP Brazi | semnal de iarnă puternic, contaminat de rafinărie, AOI 4,4 ha | draft |
+| plo_003 CET Brazi | neconcludent (9 observații de iarnă) | draft |
+| plo_004 Petrotel | semnal de iarnă până la oprire; scădere validată după oprire | draft (perioade amestecate) |
+| plo_005 Vega | nicio anomalie detectabilă | draft |
+
+Toate rezultatele noi sunt `*_satellite_analysis_draft.json` și **nu** sunt în `facilities.json` / API.
+Publicarea (inclusiv a cazurilor „neconcludent” / „nicio anomalie”) se decide cu echipa: necesită
+actualizarea testelor backend (RH-21) și verificarea dashboard-ului (RH-15) și a PDF-ului (RH-20).

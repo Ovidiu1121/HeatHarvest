@@ -99,14 +99,16 @@ def fetch_raw(facility_id: str, scene_ids: list[str],
         ref_l = (lst.updateMask(land).rename("L")
                  .reduceRegion(ee.Reducer.percentile([50, 99]), ring, SCALE_M, maxPixels=1e9))
 
-        hot = ee.Algorithms.If(
+        # RH-41: dacă referința e complet acoperită de nori (ex. plo_002, inel mic), hot rămâne
+        # lipsă în loc să blocheze calculul (Dictionary.set nu acceptă null).
+        hot = ee.Dictionary(ee.Algorithms.If(
             ee.Number(ref_cnt.get("bv")).gt(0),
             lst.gt(ee.Number(ref_b.get("B_p99"))).rename("hot")
-               .reduceRegion(ee.Reducer.mean(), aoi, SCALE_M, maxPixels=1e9).get("hot"),
-            None,
-        )
+               .reduceRegion(ee.Reducer.mean(), aoi, SCALE_M, maxPixels=1e9),
+            ee.Dictionary({}),
+        ))
         props = (img.toDictionary(META_PROPS).combine(fac).combine(fac_cnt).combine(unc)
-                 .combine(ref_b).combine(ref_cnt).combine(ref_l).set("hot", hot))
+                 .combine(ref_b).combine(ref_cnt).combine(ref_l).combine(hot))
         return ee.Feature(None, props)
 
     coll = landsat_collection(aoi, "2013-01-01", "2100-01-01").filter(
