@@ -194,17 +194,26 @@ python -m processing.satellite.before_after            # implicit: --test plo_00
 ```
 Pentru p se folosește un test de permutare bilateral (10 000 de permutări, seed 42). Rezultatul se salvează în `data/pilot/landsat/before_after_plo_004_vs_plo_001.json`.
 
-**Rezultate (17.11.2026)** — anomalia p99 medie, în °C:
+**Rezultate (actualizate 25.11.2026, după RH-33)** — anomalia p99 medie, în °C. AOI-ul Petrotel **exclude parcul fotovoltaic** din incintă (vezi mai jos și `processing/sentinel2/README.md`):
 
 | | Petrotel pornit → oprit | Δ (p) | Petrobrazi, aceleași perioade | Δ (p) | Diferență netă |
 |---|---|---|---|---|---|
-| iarnă | +1,16 → −0,17 (n 16/3) | **−1,33** (0,036) | +1,18 → +1,78 (n 9/2) | +0,60 (0,10) | **−1,93** |
-| primăvară | −1,99 → −2,10 | −0,11 (0,80) | +0,08 → +0,93 | +0,85 (0,038) | −0,96 |
-| vară | −2,20 → −2,91 | −0,71 (0,031) | +0,35 → +0,83 | +0,48 (0,28) | −1,19 |
-| toamnă | −0,49 → −1,49 | **−1,00** (<0,001) | −0,25 → −0,65 | −0,40 (0,15) | −0,60 |
-| **tot anul** | −1,25 → −2,12 (n 104/42) | **−0,87** (0,002) | +0,22 → +0,50 (n 104/40) | +0,28 (0,26) | **−1,15** |
+| iarnă | +1,12 → −0,31 (n 15/3) | **−1,43** (0,043) | +1,18 → +1,78 (n 9/2) | +0,60 (0,11) | **−2,03** |
+| primăvară | −2,40 → −2,37 | +0,02 (0,97) | +0,08 → +0,93 | +0,85 (0,032) | −0,83 |
+| vară | −2,53 → −3,84 | **−1,31** (<0,001) | +0,35 → +0,83 | +0,48 (0,29) | **−1,79** |
+| toamnă | −0,67 → −1,90 | **−1,23** (<0,001) | −0,25 → −0,65 | −0,40 (0,15) | −0,83 |
+| **tot anul** | −1,53 → −2,63 (n 102/40) | **−1,10** (<0,001) | +0,22 → +0,50 (n 104/40) | +0,28 (0,25) | **−1,38** |
 
-hot% la Petrotel: iarna 10,0% → 0,3% (p = 0,064); pe tot anul 1,7% → 0,0% (p = 0,019). La Petrobrazi, hot% pe tot anul a rămas neschimbat: 5,0% → 5,0%.
+hot% la Petrotel: iarna 9,4% → 0,4% (p = 0,067); pe tot anul 1,5% → 0,0% (p = 0,026). La Petrobrazi, hot% pe tot anul a rămas neschimbat: 5,0% → 5,0%.
+
+**Efectul excluderii parcului fotovoltaic (RH-33).** Verificarea pe Sentinel-2 și Google a arătat un parc fotovoltaic de ~28 ha în interiorul AOI-ului Petrotel. Panourile ajung la 50–65 °C la soare și se încălzesc și când rafinăria e oprită. Am scos zona (+50 m margine) din AOI: 190,5 ha → 140,7 ha. Rezultatele vechi (17.11.2026, cu panourile în AOI) sunt păstrate în `plo_004_anomalies_with_pv.csv` și `before_after_plo_004_with_pv_vs_plo_001.json`:
+
+| Diferență netă (°C) | iarnă | primăvară | vară | toamnă | tot anul |
+|---|---|---|---|---|---|
+| cu panouri (17.11) | −1,93 | −0,96 | −1,19 | −0,60 | −1,15 |
+| **fără panouri (25.11)** | **−2,03** | **−0,83** | **−1,79** | **−0,83** | **−1,38** |
+
+Efectul apare **vara** (anomalia din perioada de oprire scade de la −2,91 la −3,84 °C) și practic lipsește **iarna**, cum era de așteptat fizic: panourile încălzite de soare „mascau” o parte din oprire vara. Fără ele, scăderea de vară devine foarte clară (p < 0,001).
 
 **Concluzie:**
 - După oprire, anomalia Petrotel scade în toate anotimpurile. Scăderea e semnificativă pe tot anul, iar „punctele fierbinți” (hot%) dispar.
@@ -216,7 +225,8 @@ Rezultatul susține ipoteza că anomalia p99 detectează **căldura asociată ac
 **Limitări ale validării:**
 - Doar 3 observații de iarnă după oprire la Petrotel (2 la martor). Rezultatul de iarnă e fragil, iar cel mai solid e cel anual.
 - S-au făcut 20 de teste, deci ~1 poate fi „semnificativ” din întâmplare (probabil primăvara la martor). Concluzia se bazează pe tiparul consecvent, nu pe valori p izolate.
-- Perioada de oprire are o proporție mai mică de observații de iarnă (7% față de 15%). Estimat, asta explică ~0,2 °C din scăderea anuală de 0,87 °C.
+- Perioada de oprire are o proporție mai mică de observații de iarnă (7% față de 15%). Estimat, asta explică ~0,2 °C din scăderea anuală (−1,10 °C).
+- Scenele utilizabile au fost selectate în RH-9 cu AOI-ul vechi (190,5 ha). Cu AOI-ul nou, numărul de observații folosite s-a schimbat puțin (n 104/42 → 102/40), pentru că pe scenele parțial înnorate rămân alți pixeli valizi.
 - Avem o singură fabrică și o singură oprire: e o validare încurajatoare, nu o dovadă definitivă.
 - **Test viitor:** Petrotel repornește în noiembrie 2026. Dacă anomalia revine în iarna 2026/27, va fi o a doua confirmare independentă.
 

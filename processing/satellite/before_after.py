@@ -39,8 +39,8 @@ N_PERM = 10_000
 SEED = 42
 
 
-def load(facility_id: str) -> list[dict]:
-    path = LANDSAT_DIR / f"{facility_id}_anomalies.csv"
+def load(facility_id: str, tag: str = "") -> list[dict]:
+    path = LANDSAT_DIR / f"{facility_id}_anomalies{tag}.csv"
     if not path.exists():
         raise FileNotFoundError(f"Lipsește {path} — rulează întâi anomaly (RH-10) pentru {facility_id}.")
     out = []
@@ -124,6 +124,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Test înainte/după oprire, cu martor")
     ap.add_argument("--test", default="plo_004", help="fabrica oprită")
     ap.add_argument("--control", default="plo_001", help="fabrica martor, activă continuu")
+    ap.add_argument("--test-tag", default="",
+                    help="citește <test>_anomalies<TAG>.csv, ex. --test-tag _with_pv (varianta fără excluderi RH-33)")
     args = ap.parse_args()
 
     rng = random.Random(SEED)
@@ -131,7 +133,7 @@ def main() -> None:
     print("Δ = oprit − pornit.  p = probabilitatea ca o diferență cel puțin atât de mare "
           "să apară din întâmplare (p < 0.05 = semnificativ).")
 
-    test = compare(load(args.test), rng)
+    test = compare(load(args.test, args.test_tag), rng)
     ctrl = compare(load(args.control), rng)
     print_table(args.test, "FABRICA OPRITĂ (test)", test)
     print_table(args.control, "MARTOR, activ tot timpul (aceleași perioade)", ctrl)
@@ -144,12 +146,13 @@ def main() -> None:
 
     out = {
         "test_facility": args.test, "control_facility": args.control,
+        "test_input": f"data/pilot/landsat/{args.test}_anomalies{args.test_tag}.csv",
         "period_on": ON, "period_off": OFF,
         "method": f"mean anomaly_p99_c and hot_fraction per period; two-sided permutation test "
                   f"({N_PERM} permutations, seed {SEED})",
         "test": test, "control": ctrl,
     }
-    path = LANDSAT_DIR / f"before_after_{args.test}_vs_{args.control}.json"
+    path = LANDSAT_DIR / f"before_after_{args.test}{args.test_tag}_vs_{args.control}.json"
     path.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"\nSalvat: {path.relative_to(REPO_ROOT)}")
 

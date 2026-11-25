@@ -34,6 +34,8 @@ NEIGHBOUR_BUFFER_M = 100    # bandă de siguranță în jurul fabricilor vecine
 SCALE_M = 30                # grila produsului Landsat C2 L2
 MIN_VALID_FRACTION = 0.5    # sub acest procent de pixeli curați, observația e „slabă"
 AOI_DIR = PILOT_DIR / "aoi"
+EXCLUSIONS_GEOJSON = AOI_DIR / "exclusions.geojson"   # RH-33: suprafețe calde ne-industriale
+EXCLUSION_BUFFER_M = 50     # aceeași bandă ca marginea: pixelul termic nativ are 100 m
 
 
 # ---------------------------------------------------------------- zona de analiză
@@ -46,7 +48,8 @@ def _features() -> list[dict]:
 
 def build_aoi(facility_id: str,
               edge_buffer_m: float = EDGE_BUFFER_M,
-              neighbour_buffer_m: float = NEIGHBOUR_BUFFER_M) -> tuple[ee.Geometry, dict]:
+              neighbour_buffer_m: float = NEIGHBOUR_BUFFER_M,
+              use_exclusions: bool = True) -> tuple[ee.Geometry, dict]:
     """Întoarce (geometria AOI în Earth Engine, informații despre construcție)."""
     feats = _features()
     own = [f for f in feats if f["properties"].get("facility_id") == facility_id]
@@ -65,6 +68,19 @@ def build_aoi(facility_id: str,
             aoi = aoi.difference(neighbour, 1)
             excluded.append(other_id)
 
+    # RH-33: scoatem suprafețele care se încălzesc la soare din alte motive decât procesul
+    # (panouri fotovoltaice, batale) — vezi data/pilot/aoi/exclusions.geojson
+    excluded_areas = []
+    if use_exclusions and EXCLUSIONS_GEOJSON.exists():
+        ex = json.loads(EXCLUSIONS_GEOJSON.read_text(encoding="utf-8")).get("features", [])
+        for f in ex:
+            p = f.get("properties", {})
+            if p.get("facility_id") != facility_id:
+                continue
+            aoi = aoi.difference(ee.Geometry(f["geometry"]).buffer(EXCLUSION_BUFFER_M, 1), 1)
+            excluded_areas.append({"category": p.get("category"), "area_ha": p.get("area_ha"),
+                                   "source": p.get("source")})
+
     if edge_buffer_m:
         aoi = aoi.buffer(-edge_buffer_m, 1)
 
@@ -76,6 +92,8 @@ def build_aoi(facility_id: str,
         "excluded_neighbours": excluded,
         "edge_buffer_m": edge_buffer_m,
         "neighbour_buffer_m": neighbour_buffer_m,
+        "excluded_areas": excluded_areas,
+        "exclusion_buffer_m": EXCLUSION_BUFFER_M if excluded_areas else None,
     }
     return aoi, info
 

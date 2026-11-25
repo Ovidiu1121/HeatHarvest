@@ -37,7 +37,7 @@ from processing.satellite.landsat import add_lst_celsius, landsat_collection
 from processing.satellite.reference import (
     BUILT_MIN_FRACTION, SEASONS, build_reference_ring, reference_masks,
 )
-from processing.satellite.stats import MIN_VALID_FRACTION, SCALE_M, build_aoi
+from processing.satellite.stats import MIN_VALID_FRACTION, SCALE_M, build_aoi, save_aoi_geojson
 
 from backend.app.models.facility import SatelliteAnalysis  # noqa: E402
 
@@ -69,8 +69,15 @@ def usable_scene_ids(facility_id: str) -> list[str]:
 
 # ---------------------------------------------------------------- Earth Engine
 
-def fetch_raw(facility_id: str, scene_ids: list[str]) -> tuple[list[dict], dict, dict]:
-    aoi, aoi_info = build_aoi(facility_id)
+def fetch_raw(facility_id: str, scene_ids: list[str],
+              use_exclusions: bool = True) -> tuple[list[dict], dict, dict]:
+    aoi, aoi_info = build_aoi(facility_id, use_exclusions=use_exclusions)
+    if aoi_info["excluded_areas"]:
+        print("  Excluse din AOI (RH-33): " + ", ".join(
+            f"{e['category']} {e['area_ha']} ha" for e in aoi_info["excluded_areas"])
+            + f" -> AOI {aoi_info['aoi_area_ha']} ha")
+    if use_exclusions:
+        save_aoi_geojson(aoi, aoi_info)
     ring, ring_info = build_reference_ring(facility_id)
     masks = reference_masks()
     built, land = masks["built"], masks["land"]
@@ -272,6 +279,8 @@ def main() -> None:
     ap.add_argument("--project", default=os.environ.get("EE_PROJECT"))
     ap.add_argument("--facility", default="plo_001")
     ap.add_argument("--threshold", type=float, default=ANOMALY_THRESHOLD_C)
+    ap.add_argument("--no-exclusions", action="store_true",
+                    help="nu scoate zonele din data/pilot/aoi/exclusions.geojson (metoda veche, RH-10)")
     ap.add_argument("--no-update-facility", action="store_true",
                     help="nu regenera facilities.json; rezultatul se salvează ca *_draft.json "
                          "și nu ajunge în API")
@@ -286,7 +295,7 @@ def main() -> None:
     print(f"{pf.facility.facility_id} — {pf.facility.name}: {len(ids)} observații utilizabile din RH-9")
     print("Calculez fabrica + referința pe fiecare scenă (poate dura 2–5 minute)...")
 
-    raw, aoi_info, ring_info = fetch_raw(args.facility, ids)
+    raw, aoi_info, ring_info = fetch_raw(args.facility, ids, use_exclusions=not args.no_exclusions)
     recs = build_records(raw, args.facility, args.threshold)
     analysis, seasons = build_summary(recs, aoi_info, ring_info, args.threshold)
     meta = {

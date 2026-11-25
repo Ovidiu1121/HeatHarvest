@@ -1,6 +1,6 @@
 {
   "type": "FeatureCollection",
-  "attribution": "© OpenStreetMap contributors, ODbL 1.0",
+  "attribution": "© OpenStreetMap contributors, ODbL 1.0 (plo_001–plo_004); plo_005 digitized from Copernicus Sentinel-2 data 2026",
   "features": [
     {
       "type": "Feature",
@@ -673,7 +673,7 @@
         "area_ha": 12.22,
         "facility_id": "plo_002",
         "name": "Petrom Brazi Combined Cycle Power Plant",
-        "perimeter_status": "candidate_from_osm_needs_visual_check"
+        "perimeter_status": "visually_checked_2026-11-25_by_Stefi (Sentinel-2 + Google: CCPP Brazi buildings inside)"
       }
     },
     {
@@ -923,7 +923,7 @@
         "area_ha": 49.86,
         "facility_id": "plo_003",
         "name": "CET Brazi (Termo Ploiesti)",
-        "perimeter_status": "candidate_from_osm_needs_visual_check"
+        "perimeter_status": "visually_checked_2026-11-25_by_Stefi (Sentinel-2: CHP buildings inside, adjacent to Petrobrazi)"
       }
     },
     {
@@ -1876,6 +1876,84 @@
         "facility_id": "plo_004",
         "name": "Petrotel-Lukoil Refinery",
         "perimeter_status": "visually_checked_2026-11-17_by_Stefi"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              26.020983,
+              44.967583
+            ],
+            [
+              26.023773,
+              44.967583
+            ],
+            [
+              26.023959,
+              44.96622
+            ],
+            [
+              26.025261,
+              44.96622
+            ],
+            [
+              26.028608,
+              44.966344
+            ],
+            [
+              26.030654,
+              44.96529
+            ],
+            [
+              26.030654,
+              44.962624
+            ],
+            [
+              26.028918,
+              44.96157
+            ],
+            [
+              26.027431,
+              44.960516
+            ],
+            [
+              26.027245,
+              44.958285
+            ],
+            [
+              26.022223,
+              44.958099
+            ],
+            [
+              26.022099,
+              44.963864
+            ],
+            [
+              26.020983,
+              44.964112
+            ],
+            [
+              26.020983,
+              44.967583
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "osm_type": null,
+        "osm_id": null,
+        "osm_url": null,
+        "osm_name": null,
+        "osm_tags": {},
+        "area_ha": 55.0,
+        "facility_id": "plo_005",
+        "name": "Vega Refinery",
+        "perimeter_status": "digitized_2026-11-25_from_sentinel2_visually_checked_by_Stefi",
+        "perimeter_source": "Digitized in RH-33 on the Copernicus Sentinel-2 L2A summer 2026 composite (10 m), checked against Google satellite imagery; no OSM polygon exists for this site. Includes tank farm, process units and the on-site acid-tar lagoons; excludes the railway west of the site, the houses to the south and the off-site Batal Vega lagoon. Positional uncertainty ~10-20 m."
       }
     }
   ]

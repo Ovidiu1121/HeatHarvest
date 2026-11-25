@@ -1,0 +1,121 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "Digitized from Copernicus Sentinel-2 L2A summer 2026 composite (contains modified Copernicus Sentinel data 2026)",
+  "description": "RH-33 exclusion areas: surfaces inside pilot perimeters that heat up in the sun for non-process reasons. To be removed from the Landsat AOI. Positional uncertainty ~10–20 m.",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              26.068128,
+              44.949055
+            ],
+            [
+              26.071474,
+              44.949055
+            ],
+            [
+              26.071474,
+              44.947815
+            ],
+            [
+              26.073333,
+              44.947815
+            ],
+            [
+              26.073333,
+              44.945708
+            ],
+            [
+              26.072466,
+              44.945584
+            ],
+            [
+              26.072466,
+              44.943105
+            ],
+            [
+              26.067012,
+              44.943105
+            ],
+            [
+              26.067012,
+              44.947629
+            ],
+            [
+              26.068128,
+              44.947629
+            ],
+            [
+              26.068128,
+              44.949055
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "facility_id": "plo_004",
+        "category": "solar",
+        "area_ha": 27.6,
+        "source": "digitized_rh33_2026-11-25_on_sentinel2_2026_checked_google_by_Stefi",
+        "notes": "Photovoltaic park inside the Petrotel-Lukoil fence (≥4 panel blocks). Panels reach 50–65 °C in summer sun and are not process heat. Visually confirmed on Google satellite imagery 2026-11-25. Polygon is generous (includes internal service roads)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              26.024951,
+              44.965724
+            ],
+            [
+              26.026191,
+              44.96622
+            ],
+            [
+              26.028608,
+              44.966344
+            ],
+            [
+              26.030468,
+              44.96529
+            ],
+            [
+              26.030468,
+              44.962624
+            ],
+            [
+              26.029042,
+              44.961694
+            ],
+            [
+              26.027059,
+              44.962066
+            ],
+            [
+              26.024951,
+              44.962314
+            ],
+            [
+              26.024951,
+              44.965724
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "facility_id": "plo_005",
+        "category": "lagoon",
+        "area_ha": 19.2,
+        "source": "digitized_rh33_2026-11-25_on_sentinel2_2026_checked_google_by_Stefi",
+        "notes": "Historical acid-tar / petroleum-residue lagoons (batale) inside the Vega fence, incl. partly remediated (sand-covered) cells. Dark tar/water and bare sand heat up in the sun independently of the process. Remediation ongoing (Rompetrol, 2025). Visually confirmed on Google satellite imagery 2026-11-25."
+      }
+    }
+  ]
+}
