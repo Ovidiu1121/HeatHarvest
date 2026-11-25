@@ -10,11 +10,13 @@ import {
     CircleMarker,
     Popup,
     useMap,
+    useMapEvents,
 } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import { adaptFacilitiesResponse, formatConsumerCategory, formatConsumerCertainty, formatConsumerDistance, SEARCH_RADIUS_KM } from '../consumerMatching'
 import type { Facility } from '../consumerMatching'
 import ConsumerMatchPanel from './ConsumerMatchPanel'
+import FacilityProfile from './FacilityProfile'
 import ReportDownload from './ReportDownload'
 import './FacilityMap.css'
 
@@ -24,16 +26,20 @@ const externalLeafletPrefix = typeof leafletPrefix === 'string'
     ? leafletPrefix.replace('<a href=', '<a target="_blank" rel="noopener noreferrer" href=')
     : leafletPrefix
 
-function SearchRadius({ center }: { center: Facility['position'] }) {
+export type MapView = { center: [latitude: number, longitude: number], zoom: number }
+
+const DEFAULT_VIEW: MapView = { center: [44.92, 26.03], zoom: 11 }
+
+function SearchRadius({ center, fit }: { center: Facility['position'], fit: boolean }) {
     const map = useMap()
     const circle = useRef<LeafletCircle>(null)
 
     useEffect(() => {
         map.invalidateSize({ pan: false })
-        if (circle.current) {
+        if (fit && circle.current) {
             map.fitBounds(circle.current.getBounds(), { padding: [24, 24], animate: false })
         }
-    }, [center, map])
+    }, [center, fit, map])
 
     return center && (
         <Circle
@@ -46,9 +52,35 @@ function SearchRadius({ center }: { center: Facility['position'] }) {
     )
 }
 
-function FacilityMap() {
+// Reports the map position so it survives switching pages (and a future thermal map can reuse it).
+function ViewTracker({ onViewChange }: { onViewChange: (view: MapView) => void }) {
+    const map = useMapEvents({
+        moveend: () => {
+            const center = map.getCenter()
+            onViewChange({ center: [center.lat, center.lng], zoom: map.getZoom() })
+        },
+    })
+    return null
+}
+
+type Props = {
+    selectedId: string
+    onSelect: (facilityId: string) => void
+    onOpenThermalEvidence: (facilityId: string) => void
+    view: MapView | null
+    onViewChange: (view: MapView) => void
+}
+
+// The selected facility and the map position live in App, so they are kept across pages.
+function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onViewChange }: Props) {
     const [facilities, setFacilities] = useState<Facility[]>([])
-    const [selectedId, setSelectedId] = useState('')
+    // When coming back with a saved position, keep it instead of zooming to the selection again.
+    const [initialView] = useState(view)
+    const [restoring, setRestoring] = useState(view !== null)
+    const setSelectedId = (facilityId: string) => {
+        setRestoring(false)
+        onSelect(facilityId)
+    }
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
     const selected = facilities.find((facility) => facility.id === selectedId)
@@ -124,8 +156,8 @@ function FacilityMap() {
             <div className={selected ? 'matching-layout-selected' : undefined}>
                 <MapContainer
                     attributionControl={false}
-                    center={[44.92, 26.03]}
-                    zoom={11}
+                    center={(initialView ?? DEFAULT_VIEW).center}
+                    zoom={(initialView ?? DEFAULT_VIEW).zoom}
                     scrollWheelZoom={true}
                     className="facility-map"
                 >
@@ -134,7 +166,8 @@ function FacilityMap() {
                         attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
                         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                     />
-                    <SearchRadius key={selectedId} center={selected?.position ?? null} />
+                    <ViewTracker onViewChange={onViewChange} />
+                    <SearchRadius key={selectedId} center={selected?.position ?? null} fit={!restoring} />
 
                     {selected?.matching.consumers.map((consumer) => consumer.position && (
                         <CircleMarker
@@ -180,7 +213,8 @@ function FacilityMap() {
                     })}
                 </MapContainer>
                 {selected && (
-                    <div>
+                    <div className="facility-side-panel">
+                        <FacilityProfile facility={selected} onOpenThermalEvidence={onOpenThermalEvidence} />
                         <ConsumerMatchPanel facility={selected} />
                         <ReportDownload key={selected.id} facilityId={selected.id} apiUrl={API_URL} />
                     </div>

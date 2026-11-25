@@ -18,6 +18,12 @@ type Facility = {
     consumer_inventory_status: string
     nearby_consumers: { name: string, distance_km: number }[]
     ranking: { opportunity_score: number | null, confidence_score: number | null, reasons: string[] }
+    public_industrial_data: {
+        reported_electricity_mwh_per_year: number | null
+        reported_heat_mwh_per_year: number | null
+        report_year: number | null
+        source_url: string | null
+    }
     satellite_analysis: {
         sensor: string | null
         start_date: string | null
@@ -134,6 +140,52 @@ for (const facilityId of PILOT_IDS) {
             await expect(page.locator('.leaflet-popup')).toContainText(`ID: ${facilityId}`)
             await expect(page.getByLabel('Industrial facility')).toHaveValue(facilityId)
             await expect(page.getByRole('region', { name: `Consumer matches for ${facility.name}` })).toBeVisible()
+        })
+
+        test('explore: shows the facility profile and opens its thermal evidence', async ({ page }) => {
+            await openExplore(page, facilities)
+            await page.getByLabel('Industrial facility').selectOption(facilityId)
+
+            const profile = page.getByRole('region', { name: `Facility profile for ${facility.name}` })
+            const field = (name: string) => profile.locator('dl > div').filter({ has: page.getByText(name, { exact: true }) }).locator('dd')
+            await expect(profile.getByRole('heading', { name: facility.name })).toBeVisible()
+
+            // RH-47: reported figures come with units, a year and a source, or are shown as unavailable.
+            const industrial = facility.public_industrial_data
+            const reported = industrial.reported_electricity_mwh_per_year
+            if (reported === null && industrial.reported_heat_mwh_per_year === null) {
+                await expect(profile.getByText('No reported energy figures are available in the public data used by the pilot.')).toBeVisible()
+                await expect(profile).not.toContainText('MWh/year')
+            } else {
+                if (reported !== null) {
+                    await expect(field('Reported electricity output'))
+                        .toHaveText(`${reported.toLocaleString('en', { maximumSignificantDigits: 8 })} MWh/year`)
+                }
+                await expect(field('Reporting year')).toHaveText(industrial.report_year === null ? 'Unavailable' : String(industrial.report_year))
+                await expect(profile.getByText('They are not verified recoverable waste heat.', { exact: false })).toBeVisible()
+                if (industrial.source_url) {
+                    const link = field('Source').getByRole('link')
+                    await expect(link).toHaveAttribute('href', industrial.source_url)
+                    await expect(link).toHaveAttribute('target', '_blank')
+                }
+            }
+            const observations = facility.satellite_analysis.valid_observations
+            await expect(field('Observation status')).toHaveText(observations > 0
+                ? `${observations.toLocaleString('en')} usable observations published` : 'No published observations')
+            await expect(profile.getByRole('link', { name: 'Location on OpenStreetMap' })).toHaveAttribute('target', '_blank')
+
+            await profile.getByRole('button', { name: 'See Thermal Evidence' }).click()
+            await expect(page.getByRole('heading', { level: 2, name: 'Opportunity Analysis' })).toBeVisible()
+            await expect(page.getByLabel('Industrial facility')).toHaveValue(facilityId)
+            if (observations > 0) {
+                await expect(page.getByRole('article').filter({ hasText: 'Valid observations' }).locator('strong'))
+                    .toHaveText(String(observations))
+            }
+
+            // Going back keeps the selected facility.
+            await page.getByRole('button', { name: 'Explore' }).click()
+            await expect(page.getByLabel('Industrial facility')).toHaveValue(facilityId)
+            await expect(page.getByRole('region', { name: `Facility profile for ${facility.name}` })).toBeVisible()
         })
 
         test('explore: downloads the opportunity report with and without a scenario', async ({ page, request }) => {

@@ -16,11 +16,31 @@ export type Consumer = {
     notes: string | null
 }
 
+// RH-47: facility profile. Only values present in the API are shown; missing values stay null.
+export type FacilityProfile = {
+    operator: string | null
+    reported: {
+        electricityMwhYear: number | null
+        heatMwhYear: number | null
+        reportYear: number | null
+        sourceUrl: string | null
+    }
+    satellite: {
+        sensor: string | null
+        startDate: string | null
+        endDate: string | null
+        validObservations: number
+        dataConfidence: string | null
+        qualityNotes: string[]
+    }
+}
+
 export type Facility = {
     id: string
     name: string
     sector: string | null
     position: Coordinates | null
+    profile: FacilityProfile
     matching: {
         inventoryStatus: InventoryStatus
         confirmedEmpty: boolean
@@ -87,6 +107,43 @@ function consumerFrom(value: unknown): Consumer | null {
     }
 }
 
+function isoDateFrom(value: unknown): string | null {
+    const text = nonemptyText(value)
+    return text !== null && /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : null
+}
+
+function textList(value: unknown): string[] {
+    return Array.isArray(value)
+        ? value.filter((item): item is string => typeof item === 'string' && !!item.trim())
+        : []
+}
+
+function profileFrom(facility: Record<string, unknown>): FacilityProfile {
+    const industrial = record(facility.public_industrial_data)
+    const satellite = record(facility.satellite_analysis)
+    const reportYear = numberInRange(industrial?.report_year, 1900, 2100)
+    const confidence = nonemptyText(satellite?.data_confidence)
+
+    return {
+        // Not served by the API yet (the pilot CSV has it); shown when the backend adds it.
+        operator: nonemptyText(facility.operator),
+        reported: {
+            electricityMwhYear: numberInRange(industrial?.reported_electricity_mwh_per_year, 0, Infinity),
+            heatMwhYear: numberInRange(industrial?.reported_heat_mwh_per_year, 0, Infinity),
+            reportYear: reportYear !== null && Number.isInteger(reportYear) ? reportYear : null,
+            sourceUrl: sourceUrlFrom(industrial?.source_url),
+        },
+        satellite: {
+            sensor: nonemptyText(satellite?.sensor),
+            startDate: isoDateFrom(satellite?.start_date),
+            endDate: isoDateFrom(satellite?.end_date),
+            validObservations: numberInRange(satellite?.valid_observations, 0, Infinity) ?? 0,
+            dataConfidence: confidence === 'unknown' ? null : confidence,
+            qualityNotes: textList(satellite?.quality_notes),
+        },
+    }
+}
+
 function inventoryStatusFrom(value: unknown): InventoryStatus {
     switch (value) {
         case 'unavailable':
@@ -128,15 +185,14 @@ export function adaptFacilitiesResponse(payload: unknown): Facility[] {
             name,
             sector: nonemptyText(facility.industrial_sector),
             position,
+            profile: profileFrom(facility),
             matching: {
                 inventoryStatus,
                 confirmedEmpty: inventoryStatus === 'complete' && results?.length === 0 && position !== null,
                 consumers,
                 opportunityScore: numberInRange(ranking?.opportunity_score, 0, 100),
                 confidenceScore: numberInRange(ranking?.confidence_score, 0, 100),
-                reasons: Array.isArray(ranking?.reasons)
-                    ? ranking.reasons.filter((reason): reason is string => typeof reason === 'string' && !!reason.trim())
-                    : [],
+                reasons: textList(ranking?.reasons),
             },
         }
     })
@@ -155,4 +211,25 @@ export function formatConsumerCertainty(certainty: Consumer['certainty']): strin
 export function formatConsumerCategory(category: Consumer['category']): string {
     if (category === 'drying') return 'Possible drying'
     return category?.replaceAll('_', ' ') ?? 'Category unavailable'
+}
+
+export function formatReportedEnergy(value: number | null): string {
+    return value === null ? 'Not reported in the available public data'
+        : `${value.toLocaleString('en', { maximumSignificantDigits: 8 })} MWh/year`
+}
+
+export function formatCoordinates(position: Coordinates | null): string {
+    if (!position) return 'Coordinates unavailable'
+    const [latitude, longitude] = position
+    return `${Math.abs(latitude).toFixed(5)}° ${latitude >= 0 ? 'N' : 'S'}, ${Math.abs(longitude).toFixed(5)}° ${longitude >= 0 ? 'E' : 'W'}`
+}
+
+export function openStreetMapUrl(position: Coordinates | null): string | null {
+    if (!position) return null
+    const [latitude, longitude] = position
+    return `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=15/${latitude}/${longitude}`
+}
+
+export function sourceLabel(url: string): string {
+    return new URL(url).hostname.replace(/^www\./, '')
 }

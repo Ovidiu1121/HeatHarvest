@@ -24,9 +24,15 @@ type ThermalAnalysis = {
 
 const API_URL = 'http://127.0.0.1:8000'
 
-function ThermalDashboard() {
+type Props = {
+    // Facility chosen elsewhere (e.g. "See Thermal Evidence" in Explore); empty means pick the first with data.
+    facilityId?: string
+    onSelectFacility?: (facilityId: string) => void
+}
+
+function ThermalDashboard({ facilityId = '', onSelectFacility }: Props) {
     const [facilities, setFacilities] = useState<Facility[]>([])
-    const [selectedId, setSelectedId] = useState('')
+    const [selectedId, setSelectedId] = useState(facilityId)
     const [analysis, setAnalysis] = useState<ThermalAnalysis | null>(null)
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
@@ -54,10 +60,10 @@ function ThermalDashboard() {
                     (facility) => facility.satellite_analysis.valid_observations > 0
                 )
 
-                setSelectedId(
-                    firstAvailable?.facility_id ??
-                    data.facilities[0]?.facility_id ??
-                    ''
+                setSelectedId((current) =>
+                    data.facilities.some((facility) => facility.facility_id === current)
+                        ? current
+                        : firstAvailable?.facility_id ?? data.facilities[0]?.facility_id ?? ''
                 )
             } catch {
                 if (!controller.signal.aborted) {
@@ -128,7 +134,10 @@ function ThermalDashboard() {
                 <select
                     id="facility-select"
                     value={selectedId}
-                    onChange={(event) => setSelectedId(event.target.value)}
+                    onChange={(event) => {
+                        setSelectedId(event.target.value)
+                        onSelectFacility?.(event.target.value)
+                    }}
                 >
                     {facilities.map((facility) => (
                         <option

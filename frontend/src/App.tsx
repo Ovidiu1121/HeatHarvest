@@ -1,19 +1,29 @@
-
 import { useState } from 'react'
 import './App.css'
 import FacilityMap from './components/FacilityMap'
+import type { MapView } from './components/FacilityMap'
 import ThermalDashboard from './components/ThermalDashboard'
 
 type Page = 'Explore' | 'Opportunity Analysis' | 'Compare & Audit'
 
 function App() {
   const [activePage, setActivePage] = useState<Page>('Explore')
+  // Shared across pages: the selected facility and the Explore map position (RH-47).
+  // A future interactive thermal map can read the same state.
+  const [selectedFacilityId, setSelectedFacilityId] = useState('')
+  const [mapView, setMapView] = useState<MapView | null>(null)
 
   const pages: Page[] = [
     'Explore',
     'Opportunity Analysis',
     'Compare & Audit',
   ]
+
+  function openThermalEvidence(facilityId: string) {
+    setSelectedFacilityId(facilityId)
+    setActivePage('Opportunity Analysis')
+    window.scrollTo({ top: 0 })
+  }
 
   return (
     <div className="app">
@@ -42,13 +52,19 @@ function App() {
         {activePage === 'Explore' && (
           <>
             <p>Explore industrial facilities and thermal observations.</p>
-            <FacilityMap />
+            <FacilityMap
+              selectedId={selectedFacilityId}
+              onSelect={setSelectedFacilityId}
+              onOpenThermalEvidence={openThermalEvidence}
+              view={mapView}
+              onViewChange={setMapView}
+            />
           </>
         )}
 
 
         {activePage === 'Opportunity Analysis' && (
-          <ThermalDashboard />
+          <ThermalDashboard facilityId={selectedFacilityId} onSelectFacility={setSelectedFacilityId} />
         )}
 
         {activePage === 'Compare & Audit' && (
