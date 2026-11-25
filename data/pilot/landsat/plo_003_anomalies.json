@@ -56,7 +56,8 @@
         "anomaly_frequency": 0.0,
         "mean_hot_fraction": 0.0
       }
-    }
+    },
+    "published_period_until": null
   },
   "observations": [
     {

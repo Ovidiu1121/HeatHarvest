@@ -133,13 +133,18 @@ class PilotFacilityEndpointTests(unittest.TestCase):
                     "observations": usable,
                 })
 
-    def test_plo_004_anomalies_stay_unpublished(self):
-        # processing/satellite README section 12: plo_004 stays unpublished until the team decides.
-        self.assertTrue((PILOT_DIR / "landsat" / "plo_004_anomalies.json").is_file())
-        self.assertEqual(self.records["plo_004"]["satellite_analysis"]["valid_observations"], 0)
+    def test_plo_004_published_for_operating_period_only(self):
+        # processing/satellite README section 12/15 (RH-41): Petrotel was shut down in Oct 2025;
+        # only its operating period (until 2025-09-30) is published.
+        analysis = self.records["plo_004"]["satellite_analysis"]
+        self.assertGreater(analysis["valid_observations"], 0)
+        self.assertLessEqual(analysis["end_date"], "2025-09-30")
         response = self.client.get("/facilities/plo_004/thermal/observations")
-        self.assertEqual(response.status_code, 404)
-        self.assertEqual(response.json()["detail"], "No published thermal observations for this facility")
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["count"], analysis["valid_observations"])
+        self.assertTrue(all(row["date"] <= "2025-09-30" for row in body["observations"]))
+        self.assertEqual(body["metadata"]["published_period_until"], "2025-09-30")
 
     def test_unknown_facility_returns_404_on_every_route(self):
         for method, url in (

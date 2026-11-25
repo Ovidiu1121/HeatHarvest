@@ -8,13 +8,24 @@
     },
     "satellite_analysis": {
         "sensor": "Landsat 8/9",
-        "start_date": null,
-        "end_date": null,
-        "valid_observations": 0,
-        "mean_anomaly_c": null,
-        "anomaly_frequency": null,
-        "data_confidence": "unknown",
-        "quality_notes": []
+        "start_date": "2023-02-13",
+        "end_date": "2026-11-13",
+        "valid_observations": 150,
+        "mean_anomaly_c": -2.13,
+        "anomaly_frequency": 0.0,
+        "data_confidence": "low",
+        "quality_notes": [
+            "RH-10 method: anomaly = p99 LST of facility AOI (16.7 ha) minus p99 LST of built-up reference (ring 500-2000 m, 100 m cells >= 50% ESA WorldCover built-up), same Landsat scene.",
+            "Anomalous observation: p99 anomaly >= 1.0 °C. Pilot facilities excluded from reference: [].",
+            "Seasonal mean p99 anomaly: winter -1.18 °C (n=20, freq 0.00); spring -2.83 °C (n=31, freq 0.00); summer -2.75 °C (n=59, freq 0.00); autumn -1.14 °C (n=40, freq 0.00).",
+            "data_confidence 'low': n=150, mean p99 anomaly >= 0.5 °C in no season.",
+            "Signal is clearest in winter (low solar heating); in summer solar heating of industrial surfaces cannot be separated from process heat.",
+            "Thermal resolution ~100 m: small hot units are diluted; p99 covers ~3 thermal pixels.",
+            "Mean USGS ST uncertainty over usable observations: 3.11 K per pixel.",
+            "Surface temperature anomaly only; not recoverable heat (no MW/MWh derived).",
+            "Published 2026-11-25 (RH-41). No detectable anomaly in any season. On-site acid-tar lagoons were excluded from the analysis area (RH-33); with them included, sun-heated black surfaces produce a false anomaly in 29% of observations.",
+            "Small analysis area (16.7 ha, ~17 thermal pixels) dominated by tanks and grass; the refinery has processed only semi-finished products since 2004. A small heat source may be undetectable at 100 m thermal resolution."
+        ]
     },
     "public_industrial_data": {
         "reported_electricity_mwh_per_year": null,

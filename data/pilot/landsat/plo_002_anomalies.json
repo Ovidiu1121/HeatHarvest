@@ -59,7 +59,8 @@
         "anomaly_frequency": 0.03,
         "mean_hot_fraction": 0.0218
       }
-    }
+    },
+    "published_period_until": null
   },
   "observations": [
     {

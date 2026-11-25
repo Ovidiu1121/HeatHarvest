@@ -199,8 +199,9 @@ def confidence(n: int, freq: float, seasons: dict) -> tuple[str, str]:
     weak_en = ", ".join(SEASON_EN[s] for s in weak)
     if n >= 30 and len(weak) >= 2:
         return "medium", f"n={n}, mean p99 anomaly >= 0.5 °C in {len(weak)} seasons ({weak_en})"
-    return "low", (f"n={n}, mean p99 anomaly >= 0.5 °C in only {len(weak)} season(s)"
-                   + (f" ({weak_en})" if weak else ""))
+    if not weak:
+        return "low", f"n={n}, mean p99 anomaly >= 0.5 °C in no season"
+    return "low", f"n={n}, mean p99 anomaly >= 0.5 °C in only {len(weak)} season(s) ({weak_en})"
 
 
 def build_summary(recs, aoi_info, ring_info, threshold) -> tuple[dict, dict]:

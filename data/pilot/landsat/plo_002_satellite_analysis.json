@@ -1,0 +1,20 @@
+{
+    "sensor": "Landsat 8/9",
+    "start_date": "2023-03-17",
+    "end_date": "2026-11-13",
+    "valid_observations": 142,
+    "mean_anomaly_c": -2.53,
+    "anomaly_frequency": 0.063,
+    "data_confidence": "low",
+    "quality_notes": [
+        "RH-10 method: anomaly = p99 LST of facility AOI (4.4 ha) minus p99 LST of built-up reference (ring 500-2000 m, 100 m cells >= 50% ESA WorldCover built-up), same Landsat scene.",
+        "Anomalous observation: p99 anomaly >= 1.0 °C. Pilot facilities excluded from reference: ['plo_001', 'plo_003'].",
+        "Seasonal mean p99 anomaly: winter +2.24 °C (n=9, freq 0.89); spring -2.66 °C (n=32, freq 0.00); summer -3.18 °C (n=65, freq 0.00); autumn -2.45 °C (n=36, freq 0.03).",
+        "data_confidence 'low': n=142, mean p99 anomaly >= 0.5 °C in only 1 season(s) (winter).",
+        "Signal is clearest in winter (low solar heating); in summer solar heating of industrial surfaces cannot be separated from process heat.",
+        "Thermal resolution ~100 m: small hot units are diluted; p99 covers ~3 thermal pixels.",
+        "Mean USGS ST uncertainty over usable observations: 3.28 K per pixel.",
+        "Surface temperature anomaly only; not recoverable heat (no MW/MWh derived).",
+        "Published 2026-11-25 (RH-41). The analysis area (4.4 ha, ~4 thermal pixels) lies inside the Petrobrazi refinery perimeter; ~100 m thermal pixels also see adjacent refinery units, so the winter signal cannot be attributed to the power plant alone."
+    ]
+}

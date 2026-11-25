@@ -8,8 +8,8 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from pypdf import PdfReader
 
-from app.main import app
-from app.models.facility import Coordinates, Facility
+from app.main import _load_facilities, app
+from app.models.facility import Coordinates, Facility, SatelliteAnalysis
 from app.services.ranking import ConsumerInventory
 
 
@@ -86,7 +86,14 @@ class OpportunityReportTests(unittest.TestCase):
             self.assertIn(match["source_url"], public_urls)
 
     def test_unpublished_observations_are_labeled_unavailable(self):
-        _, text = self._read_report("plo_002", {})
+        # All pilot facilities are published since RH-41; simulate an unpublished one.
+        facilities = [
+            facility.model_copy(update={"satellite_analysis": SatelliteAnalysis()})
+            if facility.facility_id == "plo_002" else facility
+            for facility in _load_facilities()
+        ]
+        with patch("app.main._load_facilities", return_value=facilities):
+            _, text = self._read_report("plo_002", {})
         self.assertIn("Published Landsat observations are unavailable", text)
         self.assertIn("Consumer inventory coverage Incomplete", text)
         self.assertIn("Inventory confidence score Unavailable", text)

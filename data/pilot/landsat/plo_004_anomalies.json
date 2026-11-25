@@ -34,30 +34,31 @@
     },
     "season_summary": {
       "iarnă": {
-        "n": 18,
-        "mean_anomaly_p99_c": 0.88,
-        "anomaly_frequency": 0.61,
-        "mean_hot_fraction": 0.0792
+        "n": 15,
+        "mean_anomaly_p99_c": 1.12,
+        "anomaly_frequency": 0.73,
+        "mean_hot_fraction": 0.0943
       },
       "primăvară": {
-        "n": 30,
-        "mean_anomaly_p99_c": -2.39,
+        "n": 20,
+        "mean_anomaly_p99_c": -2.4,
         "anomaly_frequency": 0.0,
         "mean_hot_fraction": 0.0001
       },
       "vară": {
-        "n": 58,
-        "mean_anomaly_p99_c": -2.87,
+        "n": 43,
+        "mean_anomaly_p99_c": -2.53,
         "anomaly_frequency": 0.0,
         "mean_hot_fraction": 0.0001
       },
       "toamnă": {
-        "n": 39,
-        "mean_anomaly_p99_c": -1.1,
+        "n": 24,
+        "mean_anomaly_p99_c": -0.67,
         "anomaly_frequency": 0.0,
-        "mean_hot_fraction": 0.0029
+        "mean_hot_fraction": 0.0045
       }
-    }
+    },
+    "published_period_until": "2025-09-30"
   },
   "observations": [
     {
@@ -2707,8 +2708,9 @@
       "anomaly_p99_vs_land_c": -0.8,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 2.47,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -2732,8 +2734,9 @@
       "anomaly_p99_vs_land_c": -2.06,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 4.62,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -2757,8 +2760,9 @@
       "anomaly_p99_vs_land_c": -1.61,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 2.1,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -2782,8 +2786,9 @@
       "anomaly_p99_vs_land_c": -3.25,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 4.33,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -2807,8 +2812,9 @@
       "anomaly_p99_vs_land_c": -0.72,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 4.88,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -2832,8 +2838,9 @@
       "anomaly_p99_vs_land_c": -0.19,
       "hot_fraction": 0.0027,
       "st_uncertainty_mean_k": 5.6,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -2857,8 +2864,9 @@
       "anomaly_p99_vs_land_c": 0.16,
       "hot_fraction": 0.0081,
       "st_uncertainty_mean_k": 4.35,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -2882,8 +2890,9 @@
       "anomaly_p99_vs_land_c": -0.81,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 2.12,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -2907,8 +2916,9 @@
       "anomaly_p99_vs_land_c": -0.32,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 4.1,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -2932,8 +2942,9 @@
       "anomaly_p99_vs_land_c": -0.27,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 3.83,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -2957,8 +2968,9 @@
       "anomaly_p99_vs_land_c": 0.26,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 2.08,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -2982,8 +2994,9 @@
       "anomaly_p99_vs_land_c": -0.23,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 2.46,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3032,8 +3045,9 @@
       "anomaly_p99_vs_land_c": -3.74,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 4.39,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3057,8 +3071,9 @@
       "anomaly_p99_vs_land_c": -2.83,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 2.45,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3082,8 +3097,9 @@
       "anomaly_p99_vs_land_c": -4.21,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 2.23,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3107,8 +3123,9 @@
       "anomaly_p99_vs_land_c": -2.08,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 1.83,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3132,8 +3149,9 @@
       "anomaly_p99_vs_land_c": -2.99,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 2.87,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3182,8 +3200,9 @@
       "anomaly_p99_vs_land_c": -1.46,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 3.11,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3207,8 +3226,9 @@
       "anomaly_p99_vs_land_c": -3.34,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 4.37,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3232,8 +3252,9 @@
       "anomaly_p99_vs_land_c": -2.48,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 4.39,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3257,8 +3278,9 @@
       "anomaly_p99_vs_land_c": -2.08,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 3.64,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3282,8 +3304,9 @@
       "anomaly_p99_vs_land_c": -3.71,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 4.76,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3307,8 +3330,9 @@
       "anomaly_p99_vs_land_c": -1.37,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 2.15,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3332,8 +3356,9 @@
       "anomaly_p99_vs_land_c": -1.91,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 2.36,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3357,8 +3382,9 @@
       "anomaly_p99_vs_land_c": -2.19,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 4.18,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3382,8 +3408,9 @@
       "anomaly_p99_vs_land_c": -1.58,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 3.08,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3407,8 +3434,9 @@
       "anomaly_p99_vs_land_c": -3.09,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 5.06,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3432,8 +3460,9 @@
       "anomaly_p99_vs_land_c": -1.77,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 2.54,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3457,8 +3486,9 @@
       "anomaly_p99_vs_land_c": -2.2,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 2.04,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3482,8 +3512,9 @@
       "anomaly_p99_vs_land_c": -1.52,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 3.59,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3507,8 +3538,9 @@
       "anomaly_p99_vs_land_c": -0.77,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 3.37,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3532,8 +3564,9 @@
       "anomaly_p99_vs_land_c": -1.96,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 2.28,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3557,8 +3590,9 @@
       "anomaly_p99_vs_land_c": -1.88,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 2.43,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3632,8 +3666,9 @@
       "anomaly_p99_vs_land_c": -3.74,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 4.1,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3657,8 +3692,9 @@
       "anomaly_p99_vs_land_c": -3.89,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 4.3,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3682,8 +3718,9 @@
       "anomaly_p99_vs_land_c": -3.73,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 3.76,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3707,8 +3744,9 @@
       "anomaly_p99_vs_land_c": -4.3,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 3.01,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3732,8 +3770,9 @@
       "anomaly_p99_vs_land_c": -3.17,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 3.65,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3757,8 +3796,9 @@
       "anomaly_p99_vs_land_c": -3.8,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 3.69,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3782,8 +3822,9 @@
       "anomaly_p99_vs_land_c": -3.73,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 4.36,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3807,8 +3848,9 @@
       "anomaly_p99_vs_land_c": -2.05,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 2.13,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3832,8 +3874,9 @@
       "anomaly_p99_vs_land_c": -1.67,
       "hot_fraction": 0,
       "st_uncertainty_mean_k": 4.33,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     },
     {
       "facility_id": "plo_004",
@@ -3857,8 +3900,9 @@
       "anomaly_p99_vs_land_c": 0.07,
       "hot_fraction": 0.0026,
       "st_uncertainty_mean_k": 4.6,
-      "usable": true,
-      "anomalous": false
+      "usable": false,
+      "anomalous": false,
+      "outside_published_period": true
     }
   ]
 }

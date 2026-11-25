@@ -230,11 +230,11 @@ Rezultatul susține ipoteza că anomalia p99 detectează **căldura asociată ac
 - Avem o singură fabrică și o singură oprire: e o validare încurajatoare, nu o dovadă definitivă.
 - **Test viitor:** Petrotel repornește în noiembrie 2026. Dacă anomalia revine în iarna 2026/27, va fi o a doua confirmare independentă.
 
-**Rezultatul Petrotel NU este publicat în API.** Fișierul `plo_004_satellite_analysis_draft.json` e o ciornă: amestecă perioade de funcționare cu perioade de oprire, iar echipa trebuie să decidă ce se afișează pentru o fabrică ce a stat oprită un an.
+**Publicare (RH-41, 25.11.2026):** Petrotel e publicat **doar pentru perioada de funcționare** (până la 30.09.2025), cu note despre oprire și despre validarea de mai sus. Observațiile de după oprire rămân în `plo_004_anomalies.csv` (folosit de `before_after.py`), dar sunt marcate `usable: false` + `outside_published_period: true` în `plo_004_anomalies.json`. Vezi secțiunea 15.
 
 Datele derivate folosesc © OpenStreetMap contributors (ODbL) și ESA WorldCover 2021 (CC BY 4.0). Atribuirea e inclusă în fișierele GeoJSON.
 
-## 13. Rezultate plo_005 Vega (25.11.2026, draft)
+## 13. Rezultate plo_005 Vega (25.11.2026)
 
 Perimetrul Vega a fost digitizat în RH-33 (nu există în OSM); batalele cu gudroane acide din
 incintă sunt excluse din AOI (`data/pilot/aoi/exclusions.geojson`). AOI rămas: **16,7 ha**
@@ -256,10 +256,9 @@ Landsat (100 m) pentru instalații mici, nu o dovadă că Vega nu produce căldu
 Fără excluderea batalelor, Vega ar fi apărut anomală în 29% din observații (vara 42%, toamna
 38%) — o anomalie falsă dată de suprafețele negre încălzite de soare (vezi `processing/sentinel2/README.md`).
 
-Rezultatul e salvat ca **draft** (`plo_005_satellite_analysis_draft.json`) și **nu e publicat în
-API** până nu decide echipa cum se afișează „nicio anomalie detectabilă”.
+Publicat în RH-41 ca rezultat „nicio anomalie detectabilă” (secțiunea 15).
 
-## 14. Rezultate plo_002 CCPP Brazi și plo_003 CET Brazi (25.11.2026, draft)
+## 14. Rezultate plo_002 CCPP Brazi și plo_003 CET Brazi (25.11.2026)
 
 | | plo_002 CCPP Brazi | plo_003 CET Brazi |
 |---|---|---|
@@ -285,16 +284,30 @@ Corecturi de cod făcute pentru aceste rulări (nu schimbă rezultatele plo_001/
 - `anomaly.fetch_raw`: dacă referința construită e complet sub nori pe o scenă, `hot_fraction`
   rămâne lipsă în loc să oprească calculul (scena e oricum marcată neutilizabilă).
 
-## 15. Stadiul RH-41 (25.11.2026)
+## 15. Publicare RH-41 (25.11.2026)
 
-| Fabrică | Rezultat | Stare |
-|---|---|---|
-| plo_001 Petrobrazi | anomalie de iarnă +1,29 °C, frecvență 0,73 | **publicat** (neschimbat) |
-| plo_002 CCPP Brazi | semnal de iarnă puternic, contaminat de rafinărie, AOI 4,4 ha | draft |
-| plo_003 CET Brazi | neconcludent (9 observații de iarnă) | draft |
-| plo_004 Petrotel | semnal de iarnă până la oprire; scădere validată după oprire | draft (perioade amestecate) |
-| plo_005 Vega | nicio anomalie detectabilă | draft |
+```bash
+python -m processing.satellite.publish            # toate fabricile din PUBLICATION
+python -m processing.satellite.publish --facility plo_004
+```
 
-Toate rezultatele noi sunt `*_satellite_analysis_draft.json` și **nu** sunt în `facilities.json` / API.
-Publicarea (inclusiv a cazurilor „neconcludent” / „nicio anomalie”) se decide cu echipa: necesită
-actualizarea testelor backend (RH-21) și verificarea dashboard-ului (RH-15) și a PDF-ului (RH-20).
+`publish.py` transformă draftul revizuit în rezultatul publicat (`<id>_satellite_analysis.json`,
+citit de `build_facility_json` → `facilities.json` / API) și regenerează fișierele fabricilor.
+Decizia pentru fiecare fabrică (perioada publicată și notele obligatorii pentru cititor) e scrisă
+în dicționarul `PUBLICATION` din script, ca să poată fi revizuită în git. Nu face apeluri Earth Engine.
+
+| Fabrică | Publicat | Observații | Medie p99 | Frecvență | Încredere | Notă principală |
+|---|---|---|---|---|---|---|
+| plo_001 Petrobrazi | da (RH-10, neschimbat) | 147 | +0,29 °C | 0,245 | low | semnal de iarnă |
+| plo_002 CCPP Brazi | da | 142 | −2,53 °C | 0,063 | low | semnal de iarnă, contaminat de rafinărie (AOI 4,4 ha în Petrobrazi) |
+| plo_003 CET Brazi | da | 137 | −2,12 °C | 0,022 | low | neconcludent: 9 observații de iarnă |
+| plo_004 Petrotel | da, **doar până la 30.09.2025** | 102 | −1,53 °C | 0,108 | low | iarna +1,12 °C (73%); oprire validată; parc PV exclus |
+| plo_005 Vega | da | 150 | −2,13 °C | 0,000 | low | nicio anomalie detectabilă; batale excluse |
+
+Toate rezultatele au `data_confidence = low` și notele explică de ce. Media anuală e negativă la
+toate fabricile noi pentru că vara referința urbană e mai caldă; semnalul industrial, unde există,
+apare iarna — citiți notele pe anotimpuri, nu doar media.
+
+Teste backend actualizate (RH-21): `test_plo_004_published_for_operating_period_only` înlocuiește
+testul care cerea ca Petrotel să rămână nepublicat; `test_unpublished_observations_are_labeled_unavailable`
+simulează acum o fabrică nepublicată (nu mai există una reală). Toată suita backend trece (56 teste).
