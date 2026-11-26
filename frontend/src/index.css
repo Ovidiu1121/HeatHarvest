@@ -28,3 +28,88 @@ button:focus-visible {
 #root {
   min-height: 100vh;
 }
+/* Dropdowns: one style across the site, matching the navigation tabs.
+   Browsers with customizable selects (current Chromium) also get a styled option list;
+   others keep their native list in dark colours. */
+select {
+  color-scheme: dark;
+  min-height: 44px;
+  padding: 8px 40px 8px 14px;
+  border: 1px solid #41545d;
+  border-radius: 9px;
+  background: #101b22 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a9bcc2' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;
+  appearance: none;
+  color: #f5f8f9;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+select:hover {
+  border-color: #557079;
+  background-color: #13222a;
+}
+
+select:focus-visible {
+  outline: 2px solid #ffa563;
+  outline-offset: 3px;
+}
+
+option {
+  background: #101b22;
+  color: #edf3f5;
+}
+
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+
+  select {
+    background-image: none;
+  }
+
+  select::picker-icon {
+    color: #a9bcc2;
+    transition: rotate 0.2s;
+  }
+
+  select:open::picker-icon {
+    rotate: 180deg;
+  }
+
+  ::picker(select) {
+    margin-top: 4px;
+    padding: 4px;
+    max-height: 18rem;
+    border: 1px solid #42616b;
+    border-radius: 10px;
+    background: #111d24;
+    box-shadow: 0 12px 32px #00000060;
+  }
+
+  option {
+    padding: 8px 12px;
+    border-radius: 7px;
+    background: transparent;
+    color: #c7d5dc;
+    cursor: pointer;
+  }
+
+  option:hover,
+  option:focus-visible {
+    background: #263840;
+    color: white;
+    outline: none;
+  }
+
+  option:checked {
+    background: #283f3a;
+    color: #9be5b1;
+  }
+
+  option::checkmark {
+    display: none;
+  }
+}

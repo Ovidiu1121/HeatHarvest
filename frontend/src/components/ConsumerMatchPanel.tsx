@@ -1,12 +1,21 @@
 import { formatConsumerCategory, formatConsumerCertainty, formatConsumerDistance, SEARCH_RADIUS_KM } from '../consumerMatching'
-import type { Facility } from '../consumerMatching'
+import type { Consumer, Facility } from '../consumerMatching'
+
+// RH-45: the consumers left after the map filters; null when no filter is active.
+export type FilteredConsumers = {
+    consumers: Consumer[]
+    total: number | null
+    updating: boolean
+    error: string | null
+}
 
 function formatScore(score: number | null): string {
     return score === null ? 'Unavailable' : `${score.toLocaleString('en', { maximumSignificantDigits: 5 })} / 100`
 }
 
-function ConsumerMatchPanel({ facility }: { facility: Facility }) {
-    const { consumers, inventoryStatus, confirmedEmpty, opportunityScore, confidenceScore, reasons } = facility.matching
+function ConsumerMatchPanel({ facility, filtered = null }: { facility: Facility, filtered?: FilteredConsumers | null }) {
+    const { consumers: allConsumers, inventoryStatus, confirmedEmpty, opportunityScore, confidenceScore, reasons } = facility.matching
+    const consumers = filtered ? filtered.consumers : allConsumers
 
     return (
         <section className="consumer-match-panel" aria-label={`Consumer matches for ${facility.name}`}>
@@ -28,16 +37,23 @@ function ConsumerMatchPanel({ facility }: { facility: Facility }) {
                 </details>
             )}
 
-            <h4>Potential heat consumers{consumers.length > 0 && ` (${consumers.length})`}</h4>
+            <h4>Potential heat consumers{filtered
+                ? filtered.total !== null && ` (${consumers.length} of ${filtered.total} shown)`
+                : consumers.length > 0 && ` (${consumers.length})`}</h4>
+            {filtered?.updating && <p role="status">Updating filtered consumers...</p>}
+            {filtered?.error && <p role="alert">{filtered.error}</p>}
+            {filtered && !filtered.updating && !filtered.error && consumers.length === 0 && allConsumers.length > 0 && (
+                <p>No consumers match the current filters. Change or reset the filters to see more.</p>
+            )}
             {inventoryStatus === 'incomplete' && (
-                <p>Consumer inventory is incomplete. {consumers.length > 0
+                <p>Consumer inventory is incomplete. {allConsumers.length > 0
                     ? 'Results are provisional.'
                     : 'No matches can be confirmed from the available records.'}</p>
             )}
             {inventoryStatus === 'unavailable' && <p>Consumer inventory unavailable.</p>}
             {inventoryStatus === 'unknown' && <p>Consumer inventory coverage is unavailable.</p>}
             {confirmedEmpty && <p>No potential consumers were found within {SEARCH_RADIUS_KM} km.</p>}
-            {inventoryStatus === 'complete' && !confirmedEmpty && consumers.length === 0 && (
+            {inventoryStatus === 'complete' && !confirmedEmpty && allConsumers.length === 0 && (
                 <p>Usable consumer results are unavailable.</p>
             )}
             {consumers.length > 0 && (
