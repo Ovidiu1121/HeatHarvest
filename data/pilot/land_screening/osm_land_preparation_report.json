@@ -1,0 +1,16 @@
+{
+  "input_elements": 593,
+  "minimum_area_ha": 0.5,
+  "accepted_candidates": 184,
+  "statistics": {
+    "accepted": 184,
+    "below_minimum_area": 409
+  },
+  "landuse_counts": {
+    "meadow": 57,
+    "farmland": 112,
+    "grass": 12,
+    "brownfield": 3
+  },
+  "geometry_errors": []
+}
