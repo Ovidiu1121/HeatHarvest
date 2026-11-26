@@ -1,0 +1,24 @@
+dataset,reference_year,scope,scope_id,name,sector,positive_cells,demand_gwh_year,min_mwh_ha_year,max_mwh_ha_year,mean_mwh_ha_year,source_area_km2,historical_dh_indicator
+Hotmaps,2015,combined_pilot,pilot,Ploiesti–Brazi,total,12009,1094.970032273,0.229145408,1367.296508789,91.179118351,,
+Hotmaps,2015,combined_pilot,pilot,Ploiesti–Brazi,residential,12009,954.277358103,0.047921330,1224.760375977,79.463515539,,
+Hotmaps,2015,combined_pilot,pilot,Ploiesti–Brazi,non_residential,12009,140.692673759,0.111243486,328.864318848,11.715602778,,
+Hotmaps,2015,facility_point_10km,plo_001,Petrobrazi Refinery,total,7173,897.638135255,0.229145408,1367.296508789,125.141242891,,
+Hotmaps,2015,facility_point_10km,plo_001,Petrobrazi Refinery,residential,7173,791.351331439,0.047921330,1224.760375977,110.323620722,,
+Hotmaps,2015,facility_point_10km,plo_001,Petrobrazi Refinery,non_residential,7173,106.286803579,0.170976892,328.864318848,14.817622136,,
+Hotmaps,2015,facility_point_10km,plo_002,Petrom Brazi Combined Cycle Power Plant,total,7444,901.732539398,0.229145408,1367.296508789,121.135483530,,
+Hotmaps,2015,facility_point_10km,plo_002,Petrom Brazi Combined Cycle Power Plant,residential,7444,789.890416000,0.047921330,1224.760375977,106.111017732,,
+Hotmaps,2015,facility_point_10km,plo_002,Petrom Brazi Combined Cycle Power Plant,non_residential,7444,111.842123132,0.170976892,328.864318848,15.024465762,,
+Hotmaps,2015,facility_point_10km,plo_003,CET Brazi (Termo Ploiesti),total,7563,908.101984274,0.229145408,1367.296508789,120.071662604,,
+Hotmaps,2015,facility_point_10km,plo_003,CET Brazi (Termo Ploiesti),residential,7563,794.633269234,0.047921330,1224.760375977,105.068526938,,
+Hotmaps,2015,facility_point_10km,plo_003,CET Brazi (Termo Ploiesti),non_residential,7563,113.468714802,0.170976892,328.864318848,15.003135634,,
+Hotmaps,2015,facility_point_10km,plo_004,Petrotel-Lukoil Refinery,total,8149,929.243331851,0.355276555,1367.296508789,114.031578335,,
+Hotmaps,2015,facility_point_10km,plo_004,Petrotel-Lukoil Refinery,residential,8149,821.304572049,0.047921330,1224.760375977,100.785933495,,
+Hotmaps,2015,facility_point_10km,plo_004,Petrotel-Lukoil Refinery,non_residential,8149,107.938759420,0.111243486,328.864318848,13.245644793,,
+Hotmaps,2015,facility_point_10km,plo_005,Vega Refinery,total,8589,967.859565248,0.355276555,1367.296508789,112.685943096,,
+Hotmaps,2015,facility_point_10km,plo_005,Vega Refinery,residential,8589,844.753001771,0.047921330,1224.760375977,98.352893442,,
+Hotmaps,2015,facility_point_10km,plo_005,Vega Refinery,non_residential,8589,123.106563257,0.111243486,328.864318848,14.333049628,,
+sEEnergies D5.1 DH,2015,district_area,35550,Arva,residential_and_services,,3.123333333,,,,0.224999959,not_marked
+sEEnergies D5.1 DH,2015,district_area,35716,Boldești-Scăeni,residential_and_services,,2.069722222,,,,0.220000019,not_marked
+sEEnergies D5.1 DH,2015,district_area,35770,Țânțăreni,residential_and_services,,1.666111111,,,,0.120000000,not_marked
+sEEnergies D5.1 DH,2015,district_area,35774,Ploiești,residential_and_services,,515.766111111,,,,19.354999877,DH
+sEEnergies D5.1 DH,2015,district_area,35989,Negoiești,residential_and_services,,14.974444444,,,,1.314999927,not_marked

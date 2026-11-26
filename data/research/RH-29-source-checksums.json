@@ -1,0 +1,56 @@
+[
+  {
+    "filename": "heat_tot_curr_density.tif",
+    "sha256": "e9d5edaeb6bcd944cc69843c73f5292cd9c8d920e23258a8f3227ca38149c57b",
+    "bytes": 65661,
+    "bundled": true
+  },
+  {
+    "filename": "heat_nonres_curr_density.tif",
+    "sha256": "b8402b9659564ba28361e0a117470e0f6d6a404ea31e9f5e8887358dcf23109a",
+    "bytes": 64841,
+    "bundled": true
+  },
+  {
+    "filename": "citiwatts_indicators_26.11.2026_20.03.csv",
+    "sha256": "eaf75a388e35e29aad337429ac3700e99a9a18ebeef12f256a67b89cbc434443",
+    "bytes": 253,
+    "bundled": true
+  },
+  {
+    "filename": "heat_res_curr_density.tif",
+    "sha256": "dc92ab53a55028e707d1fefa2c094f2033a45d002246b3c560304080e5cdbbe1",
+    "bytes": 66213,
+    "bundled": true
+  },
+  {
+    "filename": "D5_1_District_Heating_Areas.geojson",
+    "sha256": "d18ea482c8e6869e8881f1c9ad1754aa7e8b71242d855de214bf76a7afd4aa8c",
+    "bytes": 89703387,
+    "bundled": false
+  },
+  {
+    "filename": "D5_1_Industry_Dataset_With_Demand_Data.csv",
+    "sha256": "bf67225547b562559b0bd8018f690dc41506d6ebe2681e6185dbac845aee76af",
+    "bytes": 620569,
+    "bundled": false
+  },
+  {
+    "filename": "combined_search_area.geojson",
+    "sha256": "fd9c5d6dbfc9ec959578c6ecec0f530c4ed7215dc75f61c6bfb2ba857ce3d337",
+    "bytes": 37146,
+    "bundled": false
+  },
+  {
+    "filename": "facilities.csv",
+    "sha256": "6b9a853a3ecabd0a7448de1724fa347cac61b0ed61b970d58381edd87bc5b99b",
+    "bytes": 1613,
+    "bundled": false
+  },
+  {
+    "filename": "RH-29-district-heating-areas.geojson",
+    "sha256": "4ad9e690b466582ca9e451498be9c5a1fdfd4a45277fbb21f4320f7898f913ba",
+    "bytes": 22142,
+    "bundled": true
+  }
+]

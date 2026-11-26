@@ -1,0 +1,63 @@
+{
+  "positive_cells": 12009,
+  "pilot_center_cells": 59053,
+  "raster_width": 249,
+  "raster_height": 304,
+  "nodata": 0,
+  "total_gwh_year": 1094.9700322733522,
+  "residential_gwh_year": 954.277358102899,
+  "non_residential_gwh_year": 140.692673758775,
+  "signed_sector_residual_mwh": 0.00041167810559272766,
+  "max_absolute_cell_residual_mwh": 6.103515625e-05,
+  "bins": [
+    {
+      "min_inclusive": 0,
+      "max_exclusive": 25,
+      "cells": 5261,
+      "demand_gwh_year": 43.54586099153757
+    },
+    {
+      "min_inclusive": 25,
+      "max_exclusive": 100,
+      "cells": 3710,
+      "demand_gwh_year": 209.62050862312316
+    },
+    {
+      "min_inclusive": 100,
+      "max_exclusive": 250,
+      "cells": 1859,
+      "demand_gwh_year": 284.4343445892334
+    },
+    {
+      "min_inclusive": 250,
+      "max_exclusive": 500,
+      "cells": 750,
+      "demand_gwh_year": 259.69484867858887
+    },
+    {
+      "min_inclusive": 500,
+      "max_exclusive": 1000,
+      "cells": 401,
+      "demand_gwh_year": 266.8374568786621
+    },
+    {
+      "min_inclusive": 1000,
+      "max_exclusive": null,
+      "cells": 28,
+      "demand_gwh_year": 30.837012512207032
+    }
+  ],
+  "share_demand_at_least_100": 0.7687915083036178,
+  "district_input_features": 47297,
+  "district_input_ro_features": 351,
+  "district_input_ro_marked_dh": 62,
+  "district_selected": 5,
+  "district_demand_gwh_year": 537.5997222222222,
+  "industry_input_rows": 1842,
+  "industry_ro_rows": 42,
+  "industry_pilot_site_ids": [
+    "850",
+    "1503",
+    "4752"
+  ]
+}
