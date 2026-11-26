@@ -8,13 +8,15 @@ from typing import Annotated
 from fastapi import APIRouter, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
-from pydantic import BaseModel, ConfigDict, TypeAdapter, ValidationError
+from pydantic import BaseModel, ConfigDict, StringConstraints, TypeAdapter, ValidationError
 
+from app.models.consumer_search import CertaintyFilter, ConsumerSearchResult
 from app.models.facility import Coordinates, Facility, FacilityResponse
 from app.models.heat_source import HeatSourceSearchResult
 from app.models.scenario import ScenarioRequest
 from app.routes.scenarios import ScenarioRoute
 from app.routes.scenarios import router as scenarios_router
+from app.services.consumer_filters import search_consumers
 from app.services.heat_sources import find_heat_sources
 from app.services.opportunity_report import build_opportunity_report
 from app.services.ranking import RADIUS_KM, ConsumerInventory, match_consumers
@@ -132,6 +134,22 @@ def get_heat_sources(
 ) -> HeatSourceSearchResult:
     """Industrial facilities near a location (an existing consumer or a candidate site), nearest first."""
     return find_heat_sources(latitude, longitude, _load_facilities(), radius_km)
+
+
+@app.get("/consumers")
+def get_consumers(
+    facility_id: Annotated[str | None, Query(min_length=1, max_length=100)] = None,
+    radius_km: Annotated[float, Query(gt=0, le=RADIUS_KM, allow_inf_nan=False)] = RADIUS_KM,
+    category: Annotated[list[Annotated[str, StringConstraints(min_length=1, max_length=64)]], Query(max_length=50)] = [],
+    certainty: Annotated[list[CertaintyFilter], Query(max_length=10)] = [],
+) -> ConsumerSearchResult:
+    """Potential heat consumers, optionally near one facility, filtered by category and verification.
+
+    Repeat category or certainty to allow several values; leaving one out allows all values.
+    radius_km applies only together with facility_id.
+    """
+    facility = _find_facility(facility_id) if facility_id is not None else None
+    return search_consumers(get_consumer_inventory(), facility, radius_km, set(category), set(certainty))
 
 
 @app.get("/facilities/{facility_id}")
