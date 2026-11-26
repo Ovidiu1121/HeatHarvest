@@ -15,15 +15,10 @@
     font-weight: 600;
 }
 
+/* Look comes from the shared select style in index.css. */
 .thermal-selector select {
     width: 100%;
     max-width: 480px;
-    padding: 13px 16px;
-    border-radius: 9px;
-    background: #101b22;
-    border: 1px solid #41545d;
-    color: #f5f8f9;
-    font: inherit;
 }
 
 .thermal-cards {

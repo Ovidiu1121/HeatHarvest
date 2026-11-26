@@ -67,24 +67,12 @@ function ViewTracker({ onViewChange }: { onViewChange: (view: MapView) => void }
     return null
 }
 
-// Zooms to a selected consumer and its nearby facilities once per search result.
-function FitPoints({ points }: { points: [number, number][] }) {
-    const map = useMap()
-
-    useEffect(() => {
-        if (points.length > 1) map.fitBounds(points, { padding: [32, 32], maxZoom: 14, animate: false })
-    }, [points, map])
-
-    return null
-}
-
 // RH-43: "By plant" is the facility-to-consumer view; "By consumer" finds facilities near a consumer.
-type MapMode = 'plant' | 'consumer' | 'both'
+type MapMode = 'plant' | 'consumer'
 
 const MAP_MODES: { value: MapMode, label: string }[] = [
     { value: 'plant', label: 'By plant' },
     { value: 'consumer', label: 'By consumer' },
-    { value: 'both', label: 'Both' },
 ]
 
 type Props = {
@@ -111,8 +99,8 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
     const [consumerId, setConsumerId] = useState('')
     // Each search result remembers its consumer, so switching consumers never shows the previous lines.
     const [heatSourceSearch, setHeatSourceSearch] = useState<{ consumerId: string, state: HeatSourceState } | null>(null)
-    const showAllConsumers = mode !== 'plant'
-    const showPlant = mode !== 'consumer'
+    const showAllConsumers = mode === 'consumer'
+    const showPlant = mode === 'plant'
     const selected = showPlant ? facilities.find((facility) => facility.id === selectedId) : undefined
     const hasConsumerMarkers = selected?.matching.consumers.some((consumer) => consumer.position)
     const consumers = useMemo(() => allConsumers(facilities), [facilities])
@@ -120,20 +108,12 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
     const heatSources: HeatSourceState = heatSourceSearch && heatSourceSearch.consumerId === selectedConsumer?.id
         ? heatSourceSearch.state
         : { kind: 'loading' }
-    // In "Both", each consumer's popup still shows its distance to the selected facility.
-    const selectedDistances = new Map(selected?.matching.consumers.map((consumer) => [consumer.id, consumer.distanceKm]))
-    const consumerMarkers = showAllConsumers
-        ? consumers.map((consumer) => ({ ...consumer, distanceKm: selectedDistances.get(consumer.id) ?? null }))
-        : selected?.matching.consumers ?? []
-    const linePoints = useMemo(() => {
-        const state = heatSourceSearch?.state
-        if (!selectedConsumer?.position || heatSourceSearch?.consumerId !== selectedConsumer.id || state?.kind !== 'result') return []
-        return [selectedConsumer.position, ...state.search.sources.flatMap((source) => source.position ? [source.position] : [])]
-    }, [selectedConsumer, heatSourceSearch])
+    // Selecting a consumer only adds lines and a panel; the map keeps its position and zoom.
+    const consumerMarkers = showAllConsumers ? consumers : selected?.matching.consumers ?? []
 
-    // Selecting a facility from the consumer view goes back to the facility view.
-    const selectFacility = (facilityId: string) => {
-        if (mode === 'consumer') setMode('plant')
+    // Opening a listed facility from the consumer view goes back to the facility view.
+    const openFacility = (facilityId: string) => {
+        setMode('plant')
         setSelectedId(facilityId)
     }
 
@@ -206,37 +186,38 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
             )}
 
             {facilities.length > 0 && (
-                <fieldset className="map-mode">
-                    <legend>Map view</legend>
+                <div className="map-mode" role="group" aria-label="Map view">
                     {MAP_MODES.map(({ value, label }) => (
-                        <label key={value}>
-                            <input
-                                type="radio"
-                                name="map-mode"
-                                value={value}
-                                checked={mode === value}
-                                onChange={() => setMode(value)}
-                            />
+                        <button
+                            key={value}
+                            type="button"
+                            className={mode === value ? 'active' : undefined}
+                            aria-pressed={mode === value}
+                            onClick={() => setMode(value)}
+                        >
                             {label}
-                        </label>
+                        </button>
                     ))}
-                </fieldset>
+                </div>
             )}
 
             {facilities.length > 0 && (
                 <div className="matching-selector">
-                    <label htmlFor="matching-facility-select">Industrial facility</label>
-                    <select
-                        id="matching-facility-select"
-                        value={showPlant ? selectedId : ''}
-                        onChange={(event) => selectFacility(event.target.value)}
-                    >
-                        <option value="">Select a facility</option>
-                        {facilities.map((facility) => (
-                            <option key={facility.id} value={facility.id}>{facility.name}</option>
-                        ))}
-                    </select>
-                    {showAllConsumers && (
+                    {showPlant ? (
+                        <>
+                            <label htmlFor="matching-facility-select">Industrial facility</label>
+                            <select
+                                id="matching-facility-select"
+                                value={selectedId}
+                                onChange={(event) => setSelectedId(event.target.value)}
+                            >
+                                <option value="">Select a facility</option>
+                                {facilities.map((facility) => (
+                                    <option key={facility.id} value={facility.id}>{facility.name}</option>
+                                ))}
+                            </select>
+                        </>
+                    ) : (
                         <>
                             <label htmlFor="consumer-select">Consumer</label>
                             <select
@@ -256,7 +237,7 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
             {(selected?.position || hasConsumerMarkers) && (
                 <p>
                     {selected?.position && `${SEARCH_RADIUS_KM} km geographic search radius`}
-                    {hasConsumerMarkers && !showAllConsumers && (
+                    {hasConsumerMarkers && (
                         <>{selected?.position && ' · '}Green markers show potential consumers</>
                     )}
                 </p>
@@ -287,7 +268,6 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
 
                     {selectedConsumer?.position && heatSources.kind === 'result' && (
                         <>
-                            <FitPoints points={linePoints} />
                             {heatSources.search.sources.map((source) => source.position && (
                                 <Polyline
                                     key={`${selectedConsumer.id}/${source.id}`}
@@ -320,9 +300,7 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
                                 <Popup>
                                     <strong>{consumer.name}</strong>
                                     <p>{formatConsumerCategory(consumer.category)}</p>
-                                    {(!showAllConsumers || consumer.distanceKm !== null) && (
-                                        <p>{formatConsumerDistance(consumer.distanceKm)}</p>
-                                    )}
+                                    {showPlant && <p>{formatConsumerDistance(consumer.distanceKm)}</p>}
                                     <p>{formatConsumerCertainty(consumer.certainty)}</p>
                                 </Popup>
                             </CircleMarker>
@@ -338,7 +316,7 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
                                 key={facility.id}
                                 center={facility.position}
                                 radius={isSelected ? 11 : 9}
-                                eventHandlers={{ click: () => selectFacility(facility.id) }}
+                                eventHandlers={showPlant ? { click: () => setSelectedId(facility.id) } : {}}
                                 pathOptions={{
                                     color: isSelected ? '#472d1b' : '#ffffff',
                                     fillColor: '#ff9b50',
@@ -359,7 +337,7 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
                 {(selected || selectedConsumer) && (
                     <div className="facility-side-panel">
                         {selectedConsumer && (
-                            <HeatSourcePanel consumer={selectedConsumer} state={heatSources} onSelectFacility={selectFacility} />
+                            <HeatSourcePanel consumer={selectedConsumer} state={heatSources} onSelectFacility={openFacility} />
                         )}
                         {selected && (
                             <>

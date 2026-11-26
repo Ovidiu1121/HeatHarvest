@@ -306,11 +306,18 @@ test.describe('heat source discovery', () => {
         return panel
     }
 
+    const mapView = (page: Page, name: string) => page.getByRole('group', { name: 'Map view' }).getByRole('button', { name })
+
     test('by consumer: lists and draws the facilities near a consumer, then opens one', async ({ page }) => {
         await openExplore(page, facilities)
-        await page.getByLabel('By consumer').check()
+        await mapView(page, 'By consumer').click()
+        await expect(mapView(page, 'By consumer')).toHaveAttribute('aria-pressed', 'true')
         await expect(page.locator('path.consumer-map-marker')).toHaveCount(consumers.length)
         await expect(page.locator('path.search-radius')).toHaveCount(0)
+        // Facilities are not selected in the consumer view: no facility dropdown, and a marker click selects nothing.
+        await expect(page.getByLabel('Industrial facility')).toHaveCount(0)
+        await page.locator('path.facility-map-marker').first().dispatchEvent('click')
+        await expect(page.getByRole('region', { name: /^Consumer matches for/ })).toHaveCount(0)
 
         await page.getByLabel('Consumer', { exact: true }).selectOption(consumer.consumer_id)
         const panel = await expectHeatSourcePanel(page)
@@ -318,7 +325,7 @@ test.describe('heat source discovery', () => {
         // Opening a listed facility returns to the facility view with that facility selected.
         const first = expected.heat_sources[0]
         await panel.getByRole('button', { name: first.name }).click()
-        await expect(page.getByLabel('By plant')).toBeChecked()
+        await expect(mapView(page, 'By plant')).toHaveAttribute('aria-pressed', 'true')
         await expect(page.getByLabel('Industrial facility')).toHaveValue(first.facility_id)
         await expect(page.getByRole('region', { name: `Consumer matches for ${first.name}` })).toBeVisible()
         await expect(page.locator('path.heat-source-line')).toHaveCount(0)
@@ -326,7 +333,7 @@ test.describe('heat source discovery', () => {
 
     test('by consumer: selects a consumer from its map marker', async ({ page }) => {
         await openExplore(page, facilities)
-        await page.getByLabel('By consumer').check()
+        await mapView(page, 'By consumer').click()
         // Markers overlap at this zoom, so the click is sent to the marker itself rather than a screen point.
         const index = consumers.findIndex((item) => item.consumer_id === consumer.consumer_id)
         await page.locator('path.consumer-map-marker').nth(index).dispatchEvent('click')
@@ -334,18 +341,5 @@ test.describe('heat source discovery', () => {
         await expect(page.locator('.leaflet-popup')).toContainText(consumer.name)
         await expect(page.getByLabel('Consumer', { exact: true })).toHaveValue(consumer.consumer_id)
         await expectHeatSourcePanel(page)
-    })
-
-    test('both: keeps the facility view and adds the consumer lines', async ({ page }) => {
-        const facility = facilities.find((item) => item.facility_id === expected.heat_sources[0].facility_id) as Facility
-        await openExplore(page, facilities)
-        await page.getByLabel('Industrial facility').selectOption(facility.facility_id)
-        await page.getByLabel('Both').check()
-        await page.getByLabel('Consumer', { exact: true }).selectOption(consumer.consumer_id)
-
-        await expectHeatSourcePanel(page)
-        await expect(page.getByRole('region', { name: `Consumer matches for ${facility.name}` })).toBeVisible()
-        await expect(page.locator('path.search-radius')).toHaveCount(1)
-        await expect(page.locator('path.consumer-map-marker')).toHaveCount(consumers.length)
     })
 })

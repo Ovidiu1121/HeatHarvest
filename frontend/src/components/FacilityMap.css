@@ -12,19 +12,10 @@
     margin-bottom: 16px;
 }
 
+/* Look comes from the shared select style in index.css. */
 .matching-selector select {
+    min-width: 280px;
     max-width: 100%;
-    padding: 8px 12px;
-    border: 1px solid #557079;
-    border-radius: 6px;
-    color: inherit;
-    background: #0d171d;
-    font: inherit;
-}
-
-.matching-selector select:focus-visible {
-    outline: 2px solid #ffa563;
-    outline-offset: 3px;
 }
 
 .matching-layout-selected {
@@ -181,32 +172,43 @@
 }
 
 /* RH-43: map view switch and heat sources near a selected consumer. */
+/* Same look as the main navigation buttons (App.css). */
 .map-mode {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 16px;
-    margin: 0 0 12px;
-    padding: 0;
-    border: 0;
-}
-
-.map-mode legend {
-    float: left;
-    margin-right: 4px;
-    padding: 0;
-}
-
-.map-mode label {
     display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0 0 16px;
+    padding: 4px;
+    border: 1px solid #30414a;
+    border-radius: 12px;
+    background: #111d24;
 }
 
-.map-mode input:focus-visible {
+.map-mode button {
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: #a8b8c1;
+    font: inherit;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.map-mode button:hover {
+    background: #263840;
+    color: white;
+}
+
+.map-mode button.active {
+    background: #283f3a;
+    color: #9be5b1;
+    border-color: #426b56;
+}
+
+.map-mode button:focus-visible {
     outline: 2px solid #ffa563;
-    outline-offset: 3px;
+    outline-offset: 2px;
 }
 
 .heat-source-panel {
@@ -258,4 +260,55 @@
 .heat-source-select:focus-visible {
     outline: 2px solid #ffa563;
     outline-offset: 3px;
+}
+
+/* Map popups: compact, in the site's dark style, scrollable when the text is long. */
+.facility-map .leaflet-popup-content-wrapper {
+    padding: 0;
+    border: 1px solid #42616b;
+    border-radius: 10px;
+    background: #111d24;
+    color: #e6eef0;
+    box-shadow: 0 8px 24px #00000060;
+}
+
+.facility-map .leaflet-popup-content {
+    /* Leaflet sets a fixed width before these styles apply, so long lines would be cut off. */
+    width: max-content !important;
+    min-width: 140px;
+    max-width: 240px;
+    max-height: 9rem;
+    margin: 10px 30px 10px 12px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overflow-wrap: break-word;
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+.facility-map .leaflet-popup-content strong {
+    display: block;
+    margin-bottom: 2px;
+    color: #ffffff;
+}
+
+.facility-map .leaflet-popup-content p {
+    margin: 0;
+    color: #a9bcc2;
+}
+
+.facility-map .leaflet-popup-tip {
+    background: #111d24;
+    border: 1px solid #42616b;
+}
+
+.facility-map .leaflet-container a.leaflet-popup-close-button,
+.facility-map a.leaflet-popup-close-button {
+    top: 4px;
+    right: 4px;
+    color: #a9bcc2;
+}
+
+.facility-map a.leaflet-popup-close-button:hover {
+    color: #ffffff;
 }
