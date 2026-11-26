@@ -18,7 +18,13 @@ type Facility = {
     operator: string | null
     facility_source_url: string | null
     consumer_inventory_status: string
-    nearby_consumers: { name: string, distance_km: number }[]
+    nearby_consumers: {
+        consumer_id: string
+        name: string
+        category: string
+        coordinates: { latitude: number, longitude: number }
+        distance_km: number
+    }[]
     ranking: { opportunity_score: number | null, confidence_score: number | null, reasons: string[] }
     public_industrial_data: {
         reported_electricity_mwh_per_year: number | null
@@ -265,3 +271,81 @@ for (const facilityId of PILOT_IDS) {
         })
     })
 }
+
+// RH-43: from an existing consumer to the industrial facilities within 10 km.
+test.describe('heat source discovery', () => {
+    type HeatSources = { heat_sources: { facility_id: string, name: string, distance_km: number }[], notes: string[] }
+    type Consumer = Facility['nearby_consumers'][number]
+
+    let facilities: Facility[]
+    let consumers: Consumer[]
+    let consumer: Consumer
+    let expected: HeatSources
+
+    test.beforeEach(async ({ request }) => {
+        facilities = (await getJson<{ facilities: Facility[] }>(request, '/facilities')).facilities
+        // Every consumer once, in the frontend's order (by name, then id).
+        const byId = new Map(facilities.flatMap((item) => item.nearby_consumers).map((item) => [item.consumer_id, item]))
+        consumers = [...byId.values()].sort((a, b) =>
+            a.name.localeCompare(b.name, 'en') || a.consumer_id.localeCompare(b.consumer_id, 'en'))
+        consumer = consumers.find((item) => item.category === 'greenhouse') as Consumer
+        const { latitude, longitude } = consumer.coordinates
+        expected = await getJson<HeatSources>(request, `/heat-sources?latitude=${latitude}&longitude=${longitude}`)
+        expect(expected.heat_sources.length).toBeGreaterThan(0)
+    })
+
+    async function expectHeatSourcePanel(page: Page) {
+        const panel = page.getByRole('region', { name: `Heat sources near ${consumer.name}` })
+        const sources = expected.heat_sources
+        await expect(panel.getByRole('heading', { name: `Potential heat sources within 10 km (${sources.length})` })).toBeVisible()
+        const items = panel.getByRole('list', { name: 'Heat sources ordered by distance' }).getByRole('listitem')
+        await expect(items.getByRole('button')).toHaveText(sources.map((source) => source.name))
+        await expect(items.first()).toContainText(`${formatDistance(sources[0].distance_km)} straight-line distance`)
+        await expect(panel).toContainText('not validated pipeline routes')
+        await expect(page.locator('path.heat-source-line')).toHaveCount(sources.length)
+        return panel
+    }
+
+    test('by consumer: lists and draws the facilities near a consumer, then opens one', async ({ page }) => {
+        await openExplore(page, facilities)
+        await page.getByLabel('By consumer').check()
+        await expect(page.locator('path.consumer-map-marker')).toHaveCount(consumers.length)
+        await expect(page.locator('path.search-radius')).toHaveCount(0)
+
+        await page.getByLabel('Consumer', { exact: true }).selectOption(consumer.consumer_id)
+        const panel = await expectHeatSourcePanel(page)
+
+        // Opening a listed facility returns to the facility view with that facility selected.
+        const first = expected.heat_sources[0]
+        await panel.getByRole('button', { name: first.name }).click()
+        await expect(page.getByLabel('By plant')).toBeChecked()
+        await expect(page.getByLabel('Industrial facility')).toHaveValue(first.facility_id)
+        await expect(page.getByRole('region', { name: `Consumer matches for ${first.name}` })).toBeVisible()
+        await expect(page.locator('path.heat-source-line')).toHaveCount(0)
+    })
+
+    test('by consumer: selects a consumer from its map marker', async ({ page }) => {
+        await openExplore(page, facilities)
+        await page.getByLabel('By consumer').check()
+        // Markers overlap at this zoom, so the click is sent to the marker itself rather than a screen point.
+        const index = consumers.findIndex((item) => item.consumer_id === consumer.consumer_id)
+        await page.locator('path.consumer-map-marker').nth(index).dispatchEvent('click')
+
+        await expect(page.locator('.leaflet-popup')).toContainText(consumer.name)
+        await expect(page.getByLabel('Consumer', { exact: true })).toHaveValue(consumer.consumer_id)
+        await expectHeatSourcePanel(page)
+    })
+
+    test('both: keeps the facility view and adds the consumer lines', async ({ page }) => {
+        const facility = facilities.find((item) => item.facility_id === expected.heat_sources[0].facility_id) as Facility
+        await openExplore(page, facilities)
+        await page.getByLabel('Industrial facility').selectOption(facility.facility_id)
+        await page.getByLabel('Both').check()
+        await page.getByLabel('Consumer', { exact: true }).selectOption(consumer.consumer_id)
+
+        await expectHeatSourcePanel(page)
+        await expect(page.getByRole('region', { name: `Consumer matches for ${facility.name}` })).toBeVisible()
+        await expect(page.locator('path.search-radius')).toHaveCount(1)
+        await expect(page.locator('path.consumer-map-marker')).toHaveCount(consumers.length)
+    })
+})

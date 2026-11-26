@@ -179,3 +179,83 @@
     outline: 2px solid #ffa563;
     outline-offset: 3px;
 }
+
+/* RH-43: map view switch and heat sources near a selected consumer. */
+.map-mode {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+}
+
+.map-mode legend {
+    float: left;
+    margin-right: 4px;
+    padding: 0;
+}
+
+.map-mode label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.map-mode input:focus-visible {
+    outline: 2px solid #ffa563;
+    outline-offset: 3px;
+}
+
+.heat-source-panel {
+    padding: 16px;
+    border: 1px solid #b0703f;
+    border-radius: 12px;
+    background: #111d24;
+    overflow-wrap: anywhere;
+}
+
+.heat-source-panel h3,
+.heat-source-panel h4 {
+    margin: 0 0 8px;
+}
+
+.heat-source-consumer,
+.heat-source-note {
+    margin: 0 0 12px;
+    font-size: 0.85em;
+    color: #a9bcc2;
+}
+
+.heat-source-list {
+    margin: 0 0 12px;
+    padding-left: 1.5rem;
+}
+
+.heat-source-list li {
+    padding: 8px 0;
+    border-bottom: 1px solid #30414a;
+}
+
+.heat-source-list li > * {
+    display: block;
+}
+
+.heat-source-select {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #ffa563;
+    font: inherit;
+    font-weight: 650;
+    text-align: left;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.heat-source-select:focus-visible {
+    outline: 2px solid #ffa563;
+    outline-offset: 3px;
+}
