@@ -12,10 +12,13 @@ type Props = {
     consumer: Consumer
     state: HeatSourceState
     onSelectFacility: (facilityId: string) => void
+    // RH-45: the search radius used for this result (10 km unless the map filters narrow it).
+    radiusKm?: number
 }
 
 // RH-43: industrial facilities near a selected consumer, nearest first.
-function HeatSourcePanel({ consumer, state, onSelectFacility }: Props) {
+function HeatSourcePanel({ consumer, state, onSelectFacility, radiusKm = SEARCH_RADIUS_KM }: Props) {
+    const radius = `${radiusKm.toLocaleString('en', { maximumFractionDigits: 1 })} km`
     const sources = state.kind === 'result' ? state.search.sources : []
 
     return (
@@ -25,11 +28,11 @@ function HeatSourcePanel({ consumer, state, onSelectFacility }: Props) {
                 {formatConsumerCategory(consumer.category)} · {formatConsumerCertainty(consumer.certainty)}
             </p>
 
-            <h4>Potential heat sources within {SEARCH_RADIUS_KM} km{state.kind === 'result' && ` (${sources.length})`}</h4>
+            <h4>Potential heat sources within {radius}{state.kind === 'result' && ` (${sources.length})`}</h4>
             {state.kind === 'loading' && <p role="status">Searching for nearby industrial facilities…</p>}
             {state.kind === 'error' && <p role="alert">{state.message}</p>}
             {state.kind === 'result' && sources.length === 0 && (
-                <p>No industrial facilities in the pilot data are within {SEARCH_RADIUS_KM} km of this consumer.</p>
+                <p>No industrial facilities in the pilot data are within {radius} of this consumer.</p>
             )}
             {sources.length > 0 && (
                 <ol className="heat-source-list" aria-label="Heat sources ordered by distance">

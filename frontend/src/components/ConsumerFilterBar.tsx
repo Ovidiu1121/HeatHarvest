@@ -22,6 +22,7 @@ type Props = {
     counts: { categories: FilterOption[], certainties: FilterOption[] } | null
     // The radius only applies around a selected facility.
     showRadius: boolean
+    radiusHint?: string
     resultText: string | null
 }
 
@@ -44,7 +45,7 @@ function Chip({ label, count, pressed, onToggle }: { label: string, count: numbe
     )
 }
 
-function ConsumerFilterBar({ filters, onChange, categories, certainties, counts, showRadius, resultText }: Props) {
+function ConsumerFilterBar({ filters, onChange, categories, certainties, counts, showRadius, radiusHint, resultText }: Props) {
     return (
         <section className="consumer-filters" aria-label="Consumer filters">
             <fieldset>
@@ -95,7 +96,7 @@ function ConsumerFilterBar({ filters, onChange, categories, certainties, counts,
                         value={filters.radiusKm}
                         onChange={(event) => onChange({ ...filters, radiusKm: Number(event.target.value) })}
                     />
-                    <p className="filter-hint">The ranking score always uses the full {SEARCH_RADIUS_KM} km.</p>
+                    <p className="filter-hint">{radiusHint ?? `The ranking score always uses the full ${SEARCH_RADIUS_KM} km.`}</p>
                 </div>
             )}
 

@@ -1,6 +1,7 @@
 // RH-43: location-based heat source discovery for existing consumers.
 // Distances come from the backend (GET /heat-sources), which uses the same haversine method
 // as facility-to-consumer matching, so map lines and panels stay consistent.
+import { SEARCH_RADIUS_KM } from './consumerMatching.ts'
 import type { Consumer, Facility } from './consumerMatching'
 
 type Position = NonNullable<Facility['position']>
@@ -100,9 +101,13 @@ export function adaptHeatSourcesResponse(payload: unknown): HeatSourceSearch {
 
 export class HeatSourceApiError extends Error {}
 
-export async function fetchHeatSources(apiUrl: string, position: Position, signal?: AbortSignal): Promise<HeatSourceSearch> {
+export async function fetchHeatSources(
+    apiUrl: string, position: Position, signal?: AbortSignal, radiusKm = SEARCH_RADIUS_KM,
+): Promise<HeatSourceSearch> {
     const [latitude, longitude] = position
     const query = new URLSearchParams({ latitude: String(latitude), longitude: String(longitude) })
+    // RH-45: a smaller radius from the map filters; the full 10 km is the backend default.
+    if (radiusKm !== SEARCH_RADIUS_KM) query.set('radius_km', String(radiusKm))
     let response: Response
     try {
         response = await fetch(`${apiUrl}/heat-sources?${query}`, { signal })

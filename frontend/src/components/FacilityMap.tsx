@@ -14,7 +14,7 @@ import {
     useMapEvents,
 } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
-import { adaptFacilitiesResponse, formatConsumerCategory, formatConsumerCertainty, formatConsumerDistance, SEARCH_RADIUS_KM } from '../consumerMatching'
+import { adaptFacilitiesResponse, formatConsumerCategory, formatConsumerCertainty, formatConsumerDistance } from '../consumerMatching'
 import type { Facility } from '../consumerMatching'
 import { allConsumers, fetchHeatSources, HeatSourceApiError } from '../heatSources'
 import { ConsumerSearchApiError, DEFAULT_FILTERS, fetchConsumerSearch, formatRadius, isDefaultFilters } from '../consumerFilters'
@@ -107,19 +107,34 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
     const [mode, setMode] = useState<MapMode>('plant')
     const [consumerId, setConsumerId] = useState('')
     // Each search result remembers its consumer, so switching consumers never shows the previous lines.
-    const [heatSourceSearch, setHeatSourceSearch] = useState<{ consumerId: string, state: HeatSourceState } | null>(null)
+    const [heatSourceSearch, setHeatSourceSearch] = useState<{ consumerId: string, radiusKm: number, state: HeatSourceState } | null>(null)
     const showAllConsumers = mode === 'consumer'
     const showPlant = mode === 'plant'
     const selected = showPlant ? facilities.find((facility) => facility.id === selectedId) : undefined
     const hasConsumerMarkers = selected?.matching.consumers.some((consumer) => consumer.position)
-    const consumers = useMemo(() => allConsumers(facilities), [facilities])
-    const selectedConsumer = showAllConsumers ? consumers.find((consumer) => consumer.id === consumerId) : undefined
-    const heatSources: HeatSourceState = heatSourceSearch && heatSourceSearch.consumerId === selectedConsumer?.id
-        ? heatSourceSearch.state
-        : { kind: 'loading' }
-    // RH-45: consumer filters. The inventory search (no filters) lists every category and verification value.
+    // RH-45: consumer filters, shared by both views. The inventory search (no filters) lists every consumer,
+    // category and verification value.
     const [filters, setFilters] = useState<ConsumerFilters>(DEFAULT_FILTERS)
     const [inventorySearch, setInventorySearch] = useState<ConsumerSearch | null>(null)
+    // Without the inventory search, the consumers matched to any facility are the same list.
+    const matchedConsumers = useMemo(() => allConsumers(facilities), [facilities])
+    const consumers = inventorySearch?.consumers ?? matchedConsumers
+    const selectedConsumer = showAllConsumers ? consumers.find((consumer) => consumer.id === consumerId) : undefined
+    const currentHeatSourceSearch = heatSourceSearch?.consumerId === selectedConsumer?.id ? heatSourceSearch : null
+    const heatSources: HeatSourceState = currentHeatSourceSearch?.state ?? { kind: 'loading' }
+    // The consumer view filters by category and verification only; its radius limits the facilities found.
+    const consumerFilterKey = JSON.stringify([filters.hiddenCategories, filters.hiddenCertainties])
+    const consumerFiltersActive = filters.hiddenCategories.length > 0 || filters.hiddenCertainties.length > 0
+    const [consumerViewSearch, setConsumerViewSearch] = useState<{ filterKey: string, state: FilteredSearch['state'] } | null>(null)
+    const consumerViewResult = consumerViewSearch?.state.kind === 'result' ? consumerViewSearch.state.search : null
+    const consumerViewUpdating = showAllConsumers && consumerFiltersActive && consumerViewSearch?.filterKey !== consumerFilterKey
+    const filteredConsumers = !consumerFiltersActive || !inventorySearch
+        ? consumers
+        : consumerViewResult?.consumers ?? []
+    // A selected consumer stays visible and selected even when the filters would hide it.
+    const visibleConsumers = selectedConsumer && !filteredConsumers.some((consumer) => consumer.id === selectedConsumer.id)
+        ? [...filteredConsumers, selectedConsumer]
+        : filteredConsumers
     // Each filtered result remembers its facility and filters, so a result is never shown for another facility.
     const [filteredSearch, setFilteredSearch] = useState<FilteredSearch | null>(null)
     const filterKey = JSON.stringify(filters)
@@ -131,7 +146,7 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
     const plantConsumers = facilityResult?.consumers ?? (filtersActive ? [] : selected?.matching.consumers ?? [])
 
     // Selecting a consumer only adds lines and a panel; the map keeps its position and zoom.
-    const consumerMarkers = showAllConsumers ? consumers : plantConsumers
+    const consumerMarkers = showAllConsumers ? visibleConsumers : plantConsumers
 
     // Opening a listed facility from the consumer view goes back to the facility view.
     const openFacility = (facilityId: string) => {
@@ -184,18 +199,51 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
     }, [selectedFacilityId, filterKey, inventorySearch])
 
     useEffect(() => {
+        if (!showAllConsumers || !inventorySearch || !consumerFiltersActive) return
+        const [hiddenCategories, hiddenCertainties] = JSON.parse(consumerFilterKey) as [string[], ConsumerFilters['hiddenCertainties']]
+        const controller = new AbortController()
+        const timer = window.setTimeout(async () => {
+            try {
+                const search = await fetchConsumerSearch(API_URL, {
+                    filters: { ...DEFAULT_FILTERS, hiddenCategories, hiddenCertainties },
+                    knownCategories: inventorySearch.categories.map((option) => option.value),
+                    knownCertainties: inventorySearch.certainties.map((option) => option.value),
+                }, controller.signal)
+                if (!controller.signal.aborted) setConsumerViewSearch({ filterKey: consumerFilterKey, state: { kind: 'result', search } })
+            } catch (cause) {
+                if (!controller.signal.aborted) {
+                    setConsumerViewSearch({
+                        filterKey: consumerFilterKey,
+                        state: {
+                            kind: 'error',
+                            message: cause instanceof ConsumerSearchApiError ? cause.message : 'Could not load the filtered consumers.',
+                        },
+                    })
+                }
+            }
+        }, 200)
+        return () => {
+            window.clearTimeout(timer)
+            controller.abort()
+        }
+    }, [showAllConsumers, inventorySearch, consumerFiltersActive, consumerFilterKey])
+
+    const heatSourceRadius = filters.radiusKm
+    useEffect(() => {
         if (!selectedConsumer?.position) return
         const { id, position } = selectedConsumer
+        const radiusKm = heatSourceRadius
         const controller = new AbortController()
 
         async function loadHeatSources() {
             try {
-                const search = await fetchHeatSources(API_URL, position, controller.signal)
-                if (!controller.signal.aborted) setHeatSourceSearch({ consumerId: id, state: { kind: 'result', search } })
+                const search = await fetchHeatSources(API_URL, position, controller.signal, radiusKm)
+                if (!controller.signal.aborted) setHeatSourceSearch({ consumerId: id, radiusKm, state: { kind: 'result', search } })
             } catch (cause) {
                 if (!controller.signal.aborted) {
                     setHeatSourceSearch({
                         consumerId: id,
+                        radiusKm,
                         state: {
                             kind: 'error',
                             message: cause instanceof HeatSourceApiError ? cause.message : 'Could not load nearby industrial facilities.',
@@ -205,9 +253,13 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
             }
         }
 
-        void loadHeatSources()
-        return () => controller.abort()
-    }, [selectedConsumer])
+        // A short pause lets the radius slider settle before asking the backend.
+        const timer = window.setTimeout(() => void loadHeatSources(), 200)
+        return () => {
+            window.clearTimeout(timer)
+            controller.abort()
+        }
+    }, [selectedConsumer, heatSourceRadius])
 
     useEffect(() => {
         const controller = new AbortController()
@@ -303,10 +355,24 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
                                 onChange={(event) => setConsumerId(event.target.value)}
                             >
                                 <option value="">Select a consumer</option>
-                                {consumers.map((consumer) => (
+                                {visibleConsumers.map((consumer) => (
                                     <option key={consumer.id} value={consumer.id}>{consumer.name}</option>
                                 ))}
                             </select>
+                            {inventorySearch && (
+                                <ConsumerFilterMenu
+                                    filters={filters}
+                                    onChange={setFilters}
+                                    categories={inventorySearch.categories.map((option) => option.value)}
+                                    certainties={inventorySearch.certainties.map((option) => option.value)}
+                                    counts={inventorySearch}
+                                    showRadius
+                                    radiusHint="Industrial facilities are searched within this distance of the selected consumer."
+                                    resultText={consumerViewUpdating ? 'Updating...'
+                                        : consumerViewSearch?.state.kind === 'error' && consumerFiltersActive ? consumerViewSearch.state.message
+                                        : `${filteredConsumers.length} of ${inventorySearch.total} consumers match`}
+                                />
+                            )}
                         </>
                     )}
                 </div>
@@ -321,9 +387,12 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
             )}
             {showAllConsumers && consumers.length > 0 && (
                 <p>
-                    Green markers show {consumers.length} consumers. Select one to see industrial facilities
-                    within {SEARCH_RADIUS_KM} km. Lines show straight-line distance, not pipeline routes.
+                    Green markers show {filteredConsumers.length} consumers. Select one to see industrial facilities
+                    within {formatRadius(filters.radiusKm)}. Lines show straight-line distance, not pipeline routes.
                 </p>
+            )}
+            {showAllConsumers && consumerFiltersActive && !consumerViewUpdating && filteredConsumers.length === 0 && (
+                <p>No consumers match the current filters. Change or reset the filters to see more.</p>
             )}
             {selected && !selected.position && <p>Facility coordinates unavailable. The search radius cannot be shown.</p>}
 
@@ -414,7 +483,12 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
                 {(selected || selectedConsumer) && (
                     <div className="facility-side-panel">
                         {selectedConsumer && (
-                            <HeatSourcePanel consumer={selectedConsumer} state={heatSources} onSelectFacility={openFacility} />
+                            <HeatSourcePanel
+                                consumer={selectedConsumer}
+                                state={heatSources}
+                                radiusKm={currentHeatSourceSearch?.radiusKm ?? filters.radiusKm}
+                                onSelectFacility={openFacility}
+                            />
                         )}
                         {selected && (
                             <>

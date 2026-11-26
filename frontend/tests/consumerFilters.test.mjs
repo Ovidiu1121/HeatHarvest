@@ -138,6 +138,8 @@ test('renders the filter bar and the filtered consumer panel', async () => {
         assert.doesNotMatch(html, /<button[^>]*disabled[^>]*>Reset filters/)
         assert.match(bar(DEFAULT_FILTERS), /<button[^>]*disabled[^>]*>Reset filters/)
         assert.doesNotMatch(bar(DEFAULT_FILTERS, { showRadius: false }), /Search radius/)
+        assert.match(bar(DEFAULT_FILTERS, { radiusHint: 'Facilities are searched within this distance.' }),
+            /Facilities are searched within this distance\./)
 
         const [facility] = adaptFacilitiesResponse({ facilities: [{
             facility_id: 'fac', name: 'Fictional facility', coordinates: { latitude: 44, longitude: 26 },

@@ -53,6 +53,9 @@ test('requests /heat-sources with the consumer location and reports API errors',
     assert.equal(calls[0], 'http://api.test/heat-sources?latitude=44.5&longitude=26.25')
     assert.equal(search.sources[0].id, 'near')
 
+    await fetchHeatSources('http://api.test', [44.5, 26.25], undefined, 3.5)
+    assert.equal(calls[1], 'http://api.test/heat-sources?latitude=44.5&longitude=26.25&radius_km=3.5')
+
     t.mock.method(globalThis, 'fetch', async () => new Response('{}', { status: 422 }))
     await assert.rejects(fetchHeatSources('http://api.test', [44, 26]), HeatSourceApiError)
     t.mock.method(globalThis, 'fetch', async () => new Response('{}', { status: 500 }))
@@ -106,6 +109,11 @@ test('shows the heat sources, empty results and errors in the side panel', async
         assert.match(empty, /No industrial facilities in the pilot data are within 10 km/)
         assert.match(render({ kind: 'error', message: 'Could not load nearby industrial facilities.' }), /role="alert"/)
         assert.match(render({ kind: 'loading' }), /role="status"/)
+
+        // RH-45: a narrower radius from the map filters is shown in the heading and the empty message.
+        const narrow = (state) => renderToStaticMarkup(createElement(HeatSourcePanel, { consumer, state, radiusKm: 2.5, onSelectFacility: () => {} }))
+        assert.match(narrow({ kind: 'result', search }), /Potential heat sources within 2\.5 km \(1\)/)
+        assert.match(narrow({ kind: 'result', search: adaptHeatSourcesResponse(fictionalResponse([])) }), /are within 2\.5 km of this consumer/)
     } finally {
         await server.close()
     }
