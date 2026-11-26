@@ -1,7 +1,58 @@
 :root {
+  /* Core surfaces */
+  --bg-canvas: #0d171d;
+  --bg-glow: #203c39;
+  --bg-surface: #17242c;
+  --bg-panel: #111d24;
+  --bg-control: #101b22;
+  --bg-control-hover: #13222a;
+  --bg-hover: #263840;
+  --bg-active: #283f3a;
+  --bg-scrim: #00000040;
+  --bg-heat-action: #4a2f1b;
+  --bg-eco-action: #25483d;
+
+  /* Borders */
+  --border-hairline: #293941;
+  --border-subtle: #30414a;
+  --border-default: #42616b;
+  --border-strong: #557079;
+  --border-active: #426b56;
+  --border-eco: #569381;
+  --border-heat: #b0703f;
+  --border-error: #d9776b;
+
+  /* Typography */
+  --text-heading: #f5f8f9;
+  --text-primary: #edf3f5;
+  --text-secondary: #c7d5dc;
+  --text-muted: #a9bcc2;
+  --text-subtle: #8d9fa9;
+  --text-heat-action: #fbeee3;
+
+  /* Brand & semantic accents */
+  --accent-heat: #ff9b50;
+  --accent-heat-soft: #ffa563;
+  --accent-eco: #9be5b1;
+  --accent-link: #8fe0c1;
+  --accent-consumer: #52d0a6;
+  --accent-site: #6aa7ff;
+  --accent-review: #ffca70;
+  --accent-error: #f2a59b;
+  --focus-ring: #ffa563;
+
+  /* Radii & elevation */
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
+  --radius-xl: 18px;
+  --radius-pill: 999px;
+  --shadow-card: 0 20px 60px #00000030;
+  --shadow-popover: 0 12px 32px #00000068;
+
   font-family: Inter, system-ui, Arial, sans-serif;
-  color: #edf3f5;
-  background: #0d171d;
+  color: var(--text-primary);
+  background: var(--bg-canvas);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -21,7 +72,7 @@ button {
 }
 
 button:focus-visible {
-  outline: 2px solid #ffa563;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -35,29 +86,29 @@ select {
   color-scheme: dark;
   min-height: 44px;
   padding: 8px 40px 8px 14px;
-  border: 1px solid #41545d;
-  border-radius: 9px;
-  background: #101b22 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a9bcc2' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-control) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a9bcc2' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;
   appearance: none;
-  color: #f5f8f9;
+  color: var(--text-heading);
   font: inherit;
   cursor: pointer;
   transition: border-color 0.2s, background-color 0.2s;
 }
 
 select:hover {
-  border-color: #557079;
-  background-color: #13222a;
+  border-color: var(--border-strong);
+  background-color: var(--bg-control-hover);
 }
 
 select:focus-visible {
-  outline: 2px solid #ffa563;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
 option {
-  background: #101b22;
-  color: #edf3f5;
+  background: var(--bg-control);
+  color: var(--text-primary);
 }
 
 @supports (appearance: base-select) {
@@ -71,7 +122,7 @@ option {
   }
 
   select::picker-icon {
-    color: #a9bcc2;
+    color: var(--text-muted);
     transition: rotate 0.2s;
   }
 
@@ -83,30 +134,30 @@ option {
     margin-top: 4px;
     padding: 4px;
     max-height: 18rem;
-    border: 1px solid #42616b;
-    border-radius: 10px;
-    background: #111d24;
-    box-shadow: 0 12px 32px #00000060;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-panel);
+    box-shadow: var(--shadow-popover);
   }
 
   option {
     padding: 8px 12px;
-    border-radius: 7px;
+    border-radius: var(--radius-sm);
     background: transparent;
-    color: #c7d5dc;
+    color: var(--text-secondary);
     cursor: pointer;
   }
 
   option:hover,
   option:focus-visible {
-    background: #263840;
-    color: white;
+    background: var(--bg-hover);
+    color: #ffffff;
     outline: none;
   }
 
   option:checked {
-    background: #283f3a;
-    color: #9be5b1;
+    background: var(--bg-active);
+    color: var(--accent-eco);
   }
 
   option::checkmark {

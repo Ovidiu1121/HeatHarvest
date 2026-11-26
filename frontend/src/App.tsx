@@ -68,7 +68,31 @@ function App() {
         )}
 
         {activePage === 'Compare & Audit' && (
-          <p>Compare opportunities and review supporting data.</p>
+          <section className="compare-empty" aria-label="Compare and audit preview">
+            <div className="compare-empty-header">
+              <span className="compare-badge">Planned</span>
+              <h3>Side-by-side comparison &amp; audit workspace</h3>
+            </div>
+            <p>Compare opportunities and review supporting data.</p>
+            <div className="compare-preview-grid">
+              <article className="compare-preview-card">
+                <h4>Facility &amp; Site Comparison</h4>
+                <p>Evaluate pilot facilities, nearby consumers, and screened land candidates side by side.</p>
+              </article>
+              <article className="compare-preview-card">
+                <h4>Provenance &amp; Data Audit</h4>
+                <p>Trace reported industrial figures, satellite observation counts, and screening limits in one log.</p>
+              </article>
+            </div>
+            <div className="compare-actions">
+              <button type="button" className="compare-action-primary" onClick={() => setActivePage('Explore')}>
+                Return to Pilot Map
+              </button>
+              <button type="button" className="compare-action-secondary" onClick={() => setActivePage('Opportunity Analysis')}>
+                View Thermal Analysis
+              </button>
+            </div>
+          </section>
         )}
       </main>
     </div>

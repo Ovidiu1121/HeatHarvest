@@ -8,9 +8,9 @@
     gap: 10px;
     margin: 0;
     padding: 12px 16px 16px;
-    border: 1px solid #42616b;
-    border-radius: 12px;
-    background: #111d24;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    background: var(--bg-panel);
 }
 
 .report-download legend {
@@ -32,20 +32,20 @@
 .report-assumption input {
     width: 100%;
     padding: 6px 8px;
-    border: 1px solid #557079;
-    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
     color: inherit;
-    background: #0d171d;
+    background: var(--bg-canvas);
     font: inherit;
 }
 
 .report-download button {
     justify-self: start;
     padding: 8px 12px;
-    border: 1px solid #569381;
-    border-radius: 6px;
-    background: #25483d;
-    color: #edf3f5;
+    border: 1px solid var(--border-eco);
+    border-radius: var(--radius-sm);
+    background: var(--bg-eco-action);
+    color: var(--text-primary);
     cursor: pointer;
 }
 
@@ -55,21 +55,21 @@
 }
 
 .report-field-error {
-    color: #f2a59b;
+    color: var(--accent-error);
     font-size: 0.85em;
 }
 
 .report-assumption input[aria-invalid='true'] {
-    border-color: #d9776b;
+    border-color: var(--border-error);
 }
 
 .scenario-estimate {
     display: grid;
     gap: 8px;
     padding: 10px 12px;
-    border: 1px dashed #569381;
-    border-radius: 8px;
-    background: #0d171d;
+    border: 1px dashed var(--border-eco);
+    border-radius: var(--radius-md);
+    background: var(--bg-canvas);
 }
 
 .scenario-estimate h4 {
@@ -101,7 +101,7 @@
 .scenario-disclaimer {
     margin: 0;
     font-size: 0.85em;
-    color: #a9bcc2;
+    color: var(--text-muted);
 }
 
 .scenario-assumptions ul {

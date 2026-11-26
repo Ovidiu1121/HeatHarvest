@@ -11,7 +11,7 @@
 }
 
 .thermal-selector label {
-    color: #c7d5dc;
+    color: var(--text-secondary);
     font-weight: 600;
 }
 
@@ -28,9 +28,9 @@
 }
 
 .thermal-card {
-    background: #101d24;
-    border: 1px solid #34464f;
-    border-radius: 12px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
     padding: 22px;
     display: flex;
     flex-direction: column;
@@ -38,40 +38,40 @@
 }
 
 .thermal-card span {
-    color: #9fb0b9;
+    color: var(--text-muted);
     font-size: 14px;
 }
 
 .thermal-card strong {
     font-size: 28px;
-    color: #ffa563;
+    color: var(--accent-heat-soft);
 }
 
 .thermal-card small {
-    color: #8d9fa9;
+    color: var(--text-subtle);
 }
 
 .thermal-details,
 .thermal-empty {
-    background: #101d24;
-    border: 1px solid #34464f;
-    border-radius: 12px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
     padding: 22px;
 }
 
 .thermal-details h3 {
-    color: #edf3f5;
+    color: var(--text-primary);
     font-size: 17px;
 }
 
 .thermal-details li {
-    color: #afbec6;
+    color: var(--text-muted);
     line-height: 1.7;
     margin-bottom: 10px;
 }
 
 .thermal-disclaimer {
-    color: #9fb0b9;
+    color: var(--text-muted);
     font-size: 13px;
 }
 
@@ -83,16 +83,16 @@
 
 
 .thermal-chart {
-    background: #101d24;
-    border: 1px solid #34464f;
-    border-radius: 12px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
     padding: 22px;
     min-width: 0;
 }
 
 .thermal-chart h3 {
     margin-top: 0;
-    color: #f5f8f9;
+    color: var(--text-heading);
 }
 
 .thermal-chart-area {
@@ -102,11 +102,11 @@
 }
 
 .thermal-tooltip {
-    background: #17242c;
-    border: 1px solid #41545d;
-    border-radius: 8px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
     padding: 12px;
-    color: #edf3f5;
+    color: var(--text-primary);
     font-size: 13px;
     line-height: 1.8;
 }
