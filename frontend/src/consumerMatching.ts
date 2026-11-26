@@ -86,7 +86,7 @@ function sourceUrlFrom(value: unknown): string | null {
     }
 }
 
-function consumerFrom(value: unknown): Consumer | null {
+export function consumerFrom(value: unknown): Consumer | null {
     const consumer = record(value)
     const id = nonemptyText(consumer?.consumer_id)
     const name = nonemptyText(consumer?.name)

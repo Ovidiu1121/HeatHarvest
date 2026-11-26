@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "test": "node --experimental-strip-types --test tests/consumerMatching.test.mjs tests/scenario.test.mjs tests/facilityProfile.test.mjs tests/heatSources.test.mjs",
+    "test": "node --experimental-strip-types --test tests/consumerMatching.test.mjs tests/scenario.test.mjs tests/facilityProfile.test.mjs tests/heatSources.test.mjs tests/consumerFilters.test.mjs",
     "test:e2e": "playwright test",
     "preview": "vite preview"
   },

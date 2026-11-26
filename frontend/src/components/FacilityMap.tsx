@@ -17,6 +17,9 @@ import 'leaflet/dist/leaflet.css'
 import { adaptFacilitiesResponse, formatConsumerCategory, formatConsumerCertainty, formatConsumerDistance, SEARCH_RADIUS_KM } from '../consumerMatching'
 import type { Facility } from '../consumerMatching'
 import { allConsumers, fetchHeatSources, HeatSourceApiError } from '../heatSources'
+import { ConsumerSearchApiError, DEFAULT_FILTERS, fetchConsumerSearch, formatRadius, isDefaultFilters } from '../consumerFilters'
+import type { ConsumerFilters, ConsumerSearch } from '../consumerFilters'
+import ConsumerFilterBar from './ConsumerFilterBar'
 import ConsumerMatchPanel from './ConsumerMatchPanel'
 import FacilityProfile from './FacilityProfile'
 import HeatSourcePanel from './HeatSourcePanel'
@@ -34,7 +37,7 @@ export type MapView = { center: [latitude: number, longitude: number], zoom: num
 
 const DEFAULT_VIEW: MapView = { center: [44.92, 26.03], zoom: 11 }
 
-function SearchRadius({ center, fit }: { center: Facility['position'], fit: boolean }) {
+function SearchRadius({ center, radiusKm, fit }: { center: Facility['position'], radiusKm: number, fit: boolean }) {
     const map = useMap()
     const circle = useRef<LeafletCircle>(null)
 
@@ -49,7 +52,7 @@ function SearchRadius({ center, fit }: { center: Facility['position'], fit: bool
         <Circle
             ref={circle}
             center={center}
-            radius={SEARCH_RADIUS_KM * 1000}
+            radius={radiusKm * 1000}
             interactive={false}
             pathOptions={{ color: '#337f78', fillOpacity: 0.12, dashArray: '6 5', className: 'search-radius' }}
         />
@@ -74,6 +77,12 @@ const MAP_MODES: { value: MapMode, label: string }[] = [
     { value: 'plant', label: 'By plant' },
     { value: 'consumer', label: 'By consumer' },
 ]
+
+type FilteredSearch = {
+    facilityId: string
+    filterKey: string
+    state: { kind: 'result', search: ConsumerSearch } | { kind: 'error', message: string }
+}
 
 type Props = {
     selectedId: string
@@ -108,14 +117,71 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
     const heatSources: HeatSourceState = heatSourceSearch && heatSourceSearch.consumerId === selectedConsumer?.id
         ? heatSourceSearch.state
         : { kind: 'loading' }
+    // RH-45: consumer filters. The inventory search (no filters) lists every category and verification value.
+    const [filters, setFilters] = useState<ConsumerFilters>(DEFAULT_FILTERS)
+    const [inventorySearch, setInventorySearch] = useState<ConsumerSearch | null>(null)
+    // Each filtered result remembers its facility and filters, so a result is never shown for another facility.
+    const [filteredSearch, setFilteredSearch] = useState<FilteredSearch | null>(null)
+    const filterKey = JSON.stringify(filters)
+    const filtersActive = !isDefaultFilters(filters)
+    const facilitySearch = filteredSearch && filteredSearch.facilityId === selected?.id ? filteredSearch : null
+    const facilityResult = facilitySearch?.state.kind === 'result' ? facilitySearch.state.search : null
+    const filterUpdating = !!selected && (facilitySearch?.filterKey !== filterKey)
+    // Until the first filtered result arrives, the unfiltered matching is exactly what the default filters show.
+    const plantConsumers = facilityResult?.consumers ?? (filtersActive ? [] : selected?.matching.consumers ?? [])
+
     // Selecting a consumer only adds lines and a panel; the map keeps its position and zoom.
-    const consumerMarkers = showAllConsumers ? consumers : selected?.matching.consumers ?? []
+    const consumerMarkers = showAllConsumers ? consumers : plantConsumers
 
     // Opening a listed facility from the consumer view goes back to the facility view.
     const openFacility = (facilityId: string) => {
         setMode('plant')
         setSelectedId(facilityId)
     }
+
+    useEffect(() => {
+        const controller = new AbortController()
+        fetchConsumerSearch(API_URL, { filters: DEFAULT_FILTERS, knownCategories: [], knownCertainties: [] }, controller.signal)
+            .then((search) => setInventorySearch(search))
+            // Without the inventory list the filters cannot be shown; the unfiltered matching stays available.
+            .catch(() => undefined)
+        return () => controller.abort()
+    }, [])
+
+    const selectedFacilityId = selected?.id
+    useEffect(() => {
+        if (!selectedFacilityId || !inventorySearch) return
+        const facilityId = selectedFacilityId
+        const requestFilters = JSON.parse(filterKey) as ConsumerFilters
+        const controller = new AbortController()
+        // A short pause lets the radius slider settle before asking the backend.
+        const timer = window.setTimeout(async () => {
+            try {
+                const search = await fetchConsumerSearch(API_URL, {
+                    facilityId,
+                    filters: requestFilters,
+                    knownCategories: inventorySearch.categories.map((option) => option.value),
+                    knownCertainties: inventorySearch.certainties.map((option) => option.value),
+                }, controller.signal)
+                if (!controller.signal.aborted) setFilteredSearch({ facilityId, filterKey, state: { kind: 'result', search } })
+            } catch (cause) {
+                if (!controller.signal.aborted) {
+                    setFilteredSearch({
+                        facilityId,
+                        filterKey,
+                        state: {
+                            kind: 'error',
+                            message: cause instanceof ConsumerSearchApiError ? cause.message : 'Could not load the filtered consumers.',
+                        },
+                    })
+                }
+            }
+        }, 200)
+        return () => {
+            window.clearTimeout(timer)
+            controller.abort()
+        }
+    }, [selectedFacilityId, filterKey, inventorySearch])
 
     useEffect(() => {
         if (!selectedConsumer?.position) return
@@ -234,9 +300,20 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
                     )}
                 </div>
             )}
+            {selected && inventorySearch && (
+                <ConsumerFilterBar
+                    filters={filters}
+                    onChange={setFilters}
+                    categories={inventorySearch.categories.map((option) => option.value)}
+                    certainties={inventorySearch.certainties.map((option) => option.value)}
+                    counts={facilityResult}
+                    showRadius={!!selected.position}
+                    resultText={facilityResult && `${facilityResult.consumers.length} of ${facilityResult.total} consumers in the search area match the filters`}
+                />
+            )}
             {(selected?.position || hasConsumerMarkers) && (
                 <p>
-                    {selected?.position && `${SEARCH_RADIUS_KM} km geographic search radius`}
+                    {selected?.position && `${formatRadius(filters.radiusKm)} geographic search radius`}
                     {hasConsumerMarkers && (
                         <>{selected?.position && ' · '}Green markers show potential consumers</>
                     )}
@@ -264,7 +341,7 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
                         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                     />
                     <ViewTracker onViewChange={onViewChange} />
-                    <SearchRadius key={selectedId} center={selected?.position ?? null} fit={!restoring} />
+                    <SearchRadius key={selectedId} center={selected?.position ?? null} radiusKm={filters.radiusKm} fit={!restoring} />
 
                     {selectedConsumer?.position && heatSources.kind === 'result' && (
                         <>
@@ -342,7 +419,15 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
                         {selected && (
                             <>
                                 <FacilityProfile facility={selected} onOpenThermalEvidence={onOpenThermalEvidence} />
-                                <ConsumerMatchPanel facility={selected} />
+                                <ConsumerMatchPanel
+                                    facility={selected}
+                                    filtered={filtersActive ? {
+                                        consumers: plantConsumers,
+                                        total: facilityResult?.total ?? null,
+                                        updating: filterUpdating,
+                                        error: facilitySearch?.state.kind === 'error' ? facilitySearch.state.message : null,
+                                    } : null}
+                                />
                                 <ReportDownload key={selected.id} facilityId={selected.id} apiUrl={API_URL} />
                             </>
                         )}

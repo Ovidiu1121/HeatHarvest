@@ -343,3 +343,95 @@ test.describe('heat source discovery', () => {
         await expectHeatSourcePanel(page)
     })
 })
+
+test.describe('consumer filters', () => {
+    type ConsumerSearch = {
+        total: number
+        categories: { value: string, count: number }[]
+        consumers: { consumer_id: string, name: string, category: string, certainty: string | null }[]
+    }
+    const facilityId = 'plo_001'
+    let facility: Facility
+    let all: ConsumerSearch
+
+    test.beforeEach(async ({ request }) => {
+        facility = await getJson<Facility>(request, `/facilities/${facilityId}`)
+        all = await getJson<ConsumerSearch>(request, '/consumers')
+    })
+
+    async function openFacility(page: Page) {
+        await page.goto('/')
+        await page.getByLabel('Industrial facility').selectOption(facilityId)
+        const filters = page.getByRole('region', { name: 'Consumer filters' })
+        await expect(filters).toBeVisible()
+        return { filters, panel: page.getByRole('region', { name: `Consumer matches for ${facility.name}` }) }
+    }
+
+    async function expectConsumers(page: Page, panel: ReturnType<Page['getByRole']>, expected: ConsumerSearch) {
+        const items = panel.getByRole('list', { name: 'Consumers ordered by distance' }).getByRole('listitem')
+        await expect(items.locator('strong')).toHaveText(expected.consumers.map((item) => item.name))
+        await expect(page.locator('path.consumer-map-marker')).toHaveCount(expected.consumers.length)
+    }
+
+    const chip = (filters: ReturnType<Page['getByRole']>, name: string) => filters.getByRole('button', { name: new RegExp(`^${name}`) })
+
+    test('by plant: all types are shown by default and category chips narrow the list and the map', async ({ page, request }) => {
+        const { filters, panel } = await openFacility(page)
+        const buttons = filters.locator('.filter-chip')
+        await expect(buttons).toHaveCount(all.categories.length + 2)
+        for (const button of await buttons.all()) await expect(button).toHaveAttribute('aria-pressed', 'true')
+        await expect(filters.getByRole('button', { name: 'Reset filters' })).toBeDisabled()
+        await expectConsumers(page, panel, await getJson<ConsumerSearch>(request, `/consumers?facility_id=${facilityId}`))
+        const view = await page.locator('.leaflet-map-pane').getAttribute('style')
+
+        await chip(filters, 'Hospital').click()
+        await expect(chip(filters, 'Hospital')).toHaveAttribute('aria-pressed', 'false')
+        const others = all.categories.map((option) => option.value).filter((value) => value !== 'hospital')
+        const expected = await getJson<ConsumerSearch>(request,
+            `/consumers?facility_id=${facilityId}&${others.map((value) => `category=${value}`).join('&')}`)
+        expect(expected.consumers.length).toBeLessThan(expected.total)
+        await expectConsumers(page, panel, expected)
+        await expect(panel.getByRole('heading', { name: `Potential heat consumers (${expected.consumers.length} of ${expected.total} shown)` })).toBeVisible()
+        await expect(filters).toContainText(`${expected.consumers.length} of ${expected.total} consumers in the search area match the filters`)
+
+        // The selected facility, its ranking and the map position stay the same.
+        await expect(page.getByLabel('Industrial facility')).toHaveValue(facilityId)
+        await expect(panel).toContainText(formatScore(facility.ranking.opportunity_score))
+        expect(await page.locator('.leaflet-map-pane').getAttribute('style')).toBe(view)
+
+        await filters.getByRole('button', { name: 'Reset filters' }).click()
+        await expectConsumers(page, panel, await getJson<ConsumerSearch>(request, `/consumers?facility_id=${facilityId}`))
+        await expect(panel.getByRole('heading', { name: `Potential heat consumers (${facility.nearby_consumers.length})` })).toBeVisible()
+    })
+
+    test('by plant: the radius slider shrinks the search area without moving the map', async ({ page, request }) => {
+        const { filters, panel } = await openFacility(page)
+        await expectConsumers(page, panel, await getJson<ConsumerSearch>(request, `/consumers?facility_id=${facilityId}`))
+        const view = await page.locator('.leaflet-map-pane').getAttribute('style')
+
+        await filters.getByLabel(/Search radius/).fill('3')
+        await expect(filters).toContainText('Search radius: 3 km')
+        const expected = await getJson<ConsumerSearch>(request, `/consumers?facility_id=${facilityId}&radius_km=3`)
+        expect(expected.consumers.length).toBeLessThan(facility.nearby_consumers.length)
+        await expectConsumers(page, panel, expected)
+        await expect(page.getByText('3 km geographic search radius')).toBeVisible()
+        await expect(filters).toContainText('ranking score always uses the full 10 km')
+        await expect(panel).toContainText(formatScore(facility.ranking.opportunity_score))
+        expect(await page.locator('.leaflet-map-pane').getAttribute('style')).toBe(view)
+    })
+
+    test('by plant: verification chips and an empty result', async ({ page, request }) => {
+        const { filters, panel } = await openFacility(page)
+        await expect(filters).toContainText('does not confirm heat demand')
+
+        await chip(filters, 'OpenStreetMap only').click()
+        const confirmed = await getJson<ConsumerSearch>(request, `/consumers?facility_id=${facilityId}&certainty=confirmed`)
+        expect(confirmed.consumers.length).toBeGreaterThan(0)
+        await expectConsumers(page, panel, confirmed)
+
+        await chip(filters, 'Verified site').click()
+        await expect(panel).toContainText('No consumers match the current filters')
+        await expect(page.locator('path.consumer-map-marker')).toHaveCount(0)
+        await expect(panel.getByRole('list', { name: 'Consumers ordered by distance' })).toHaveCount(0)
+    })
+})

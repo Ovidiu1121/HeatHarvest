@@ -262,6 +262,141 @@
     outline-offset: 3px;
 }
 
+/* RH-45: consumer filters (chips, radius slider, reset). Chips reuse the map view switch colours. */
+.consumer-filters {
+    display: grid;
+    gap: 12px;
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    border: 1px solid #30414a;
+    border-radius: 12px;
+    background: #111d24;
+}
+
+.consumer-filters fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.consumer-filters legend,
+.filter-radius label {
+    margin-bottom: 6px;
+    padding: 0;
+    color: #c7d5dc;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 1px solid #30414a;
+    border-radius: 999px;
+    background: transparent;
+    color: #a8b8c1;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.filter-chip:hover {
+    background: #263840;
+    color: white;
+}
+
+.filter-chip[aria-pressed='true'] {
+    background: #283f3a;
+    color: #9be5b1;
+    border-color: #426b56;
+}
+
+.filter-chip.empty {
+    opacity: 0.6;
+}
+
+.filter-chip-count {
+    min-width: 1.4em;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #00000040;
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+.filter-chip:focus-visible,
+.filter-reset:focus-visible,
+.filter-radius input:focus-visible {
+    outline: 2px solid #ffa563;
+    outline-offset: 2px;
+}
+
+.filter-hint {
+    margin: 6px 0 0;
+    font-size: 0.8rem;
+    color: #8d9fa9;
+}
+
+.filter-radius {
+    display: grid;
+    max-width: 420px;
+}
+
+.filter-radius strong {
+    color: #9be5b1;
+}
+
+.filter-radius input {
+    width: 100%;
+    accent-color: #52d0a6;
+    cursor: pointer;
+}
+
+.filter-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+}
+
+.filter-footer p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #a9bcc2;
+}
+
+.filter-reset {
+    margin-left: auto;
+    padding: 6px 14px;
+    border: 1px solid #42616b;
+    border-radius: 8px;
+    background: transparent;
+    color: #e6eef0;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.filter-reset:hover:not(:disabled) {
+    background: #263840;
+}
+
+.filter-reset:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
 /* Map popups: compact, in the site's dark style, scrollable when the text is long. */
 .facility-map .leaflet-popup-content-wrapper {
     padding: 0;
