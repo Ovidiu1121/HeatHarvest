@@ -3,18 +3,21 @@ import json
 import logging
 import re
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import APIRouter, FastAPI, HTTPException
+from fastapi import APIRouter, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, TypeAdapter, ValidationError
 
 from app.models.facility import Coordinates, Facility, FacilityResponse
+from app.models.heat_source import HeatSourceSearchResult
 from app.models.scenario import ScenarioRequest
 from app.routes.scenarios import ScenarioRoute
 from app.routes.scenarios import router as scenarios_router
+from app.services.heat_sources import find_heat_sources
 from app.services.opportunity_report import build_opportunity_report
-from app.services.ranking import ConsumerInventory, match_consumers
+from app.services.ranking import RADIUS_KM, ConsumerInventory, match_consumers
 from app.services.scenario import simulate_energy_scenario
 
 
@@ -119,6 +122,16 @@ def get_facilities() -> dict[str, list[FacilityResponse]]:
     facilities = _load_facilities()
     inventory = get_consumer_inventory()
     return {"facilities": [_with_consumer_matching(facility, inventory) for facility in facilities]}
+
+
+@app.get("/heat-sources")
+def get_heat_sources(
+    latitude: Annotated[float, Query(ge=-90, le=90, allow_inf_nan=False)],
+    longitude: Annotated[float, Query(ge=-180, le=180, allow_inf_nan=False)],
+    radius_km: Annotated[float, Query(gt=0, le=RADIUS_KM, allow_inf_nan=False)] = RADIUS_KM,
+) -> HeatSourceSearchResult:
+    """Industrial facilities near a location (an existing consumer or a candidate site), nearest first."""
+    return find_heat_sources(latitude, longitude, _load_facilities(), radius_km)
 
 
 @app.get("/facilities/{facility_id}")
