@@ -262,15 +262,71 @@
     outline-offset: 3px;
 }
 
-/* RH-45: consumer filters (chips, radius slider, reset). Chips reuse the map view switch colours. */
+/* RH-45: consumer filters. A "Filters" button opens a panel floating over the map,
+   so the layout never moves. Chips reuse the map view switch colours. */
+.filter-menu {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.filter-toggle,
+.filter-clear {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 1px solid #42616b;
+    border-radius: 8px;
+    background: #111d24;
+    color: #e6eef0;
+    font: inherit;
+    cursor: pointer;
+}
+
+.filter-toggle:hover,
+.filter-clear:hover,
+.filter-toggle[aria-expanded='true'] {
+    background: #263840;
+}
+
+.filter-toggle.active {
+    border-color: #426b56;
+    color: #9be5b1;
+}
+
+.filter-clear {
+    padding: 8px 10px;
+    border-color: transparent;
+    background: transparent;
+    color: #a9bcc2;
+    font-size: 0.85rem;
+}
+
+.filter-toggle:focus-visible,
+.filter-clear:focus-visible {
+    outline: 2px solid #ffa563;
+    outline-offset: 2px;
+}
+
+.filter-popover {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    /* Above the Leaflet panes and controls. */
+    z-index: 1100;
+    width: min(520px, calc(100vw - 32px));
+}
+
 .consumer-filters {
     display: grid;
-    gap: 12px;
-    margin: 0 0 16px;
-    padding: 12px 16px;
-    border: 1px solid #30414a;
-    border-radius: 12px;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid #42616b;
+    border-radius: 10px;
     background: #111d24;
+    box-shadow: 0 8px 24px #00000080;
 }
 
 .consumer-filters fieldset {
@@ -282,11 +338,11 @@
 
 .consumer-filters legend,
 .filter-radius label {
-    margin-bottom: 6px;
+    margin-bottom: 4px;
     padding: 0;
     color: #c7d5dc;
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: 0.8rem;
 }
 
 .filter-chips {
@@ -298,14 +354,14 @@
 .filter-chip {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 12px;
+    gap: 5px;
+    padding: 3px 10px;
     border: 1px solid #30414a;
     border-radius: 999px;
     background: transparent;
     color: #a8b8c1;
     font: inherit;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     cursor: pointer;
     transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
@@ -342,14 +398,13 @@
 }
 
 .filter-hint {
-    margin: 6px 0 0;
-    font-size: 0.8rem;
+    margin: 4px 0 0;
+    font-size: 0.75rem;
     color: #8d9fa9;
 }
 
 .filter-radius {
     display: grid;
-    max-width: 420px;
 }
 
 .filter-radius strong {
@@ -372,19 +427,19 @@
 
 .filter-footer p {
     margin: 0;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     color: #a9bcc2;
 }
 
 .filter-reset {
     margin-left: auto;
-    padding: 6px 14px;
+    padding: 4px 12px;
     border: 1px solid #42616b;
     border-radius: 8px;
     background: transparent;
     color: #e6eef0;
     font: inherit;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     cursor: pointer;
 }
 

@@ -19,7 +19,7 @@ import type { Facility } from '../consumerMatching'
 import { allConsumers, fetchHeatSources, HeatSourceApiError } from '../heatSources'
 import { ConsumerSearchApiError, DEFAULT_FILTERS, fetchConsumerSearch, formatRadius, isDefaultFilters } from '../consumerFilters'
 import type { ConsumerFilters, ConsumerSearch } from '../consumerFilters'
-import ConsumerFilterBar from './ConsumerFilterBar'
+import { ConsumerFilterMenu } from './ConsumerFilterBar'
 import ConsumerMatchPanel from './ConsumerMatchPanel'
 import FacilityProfile from './FacilityProfile'
 import HeatSourcePanel from './HeatSourcePanel'
@@ -282,6 +282,17 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
                                     <option key={facility.id} value={facility.id}>{facility.name}</option>
                                 ))}
                             </select>
+                            {selected && inventorySearch && (
+                                <ConsumerFilterMenu
+                                    filters={filters}
+                                    onChange={setFilters}
+                                    categories={inventorySearch.categories.map((option) => option.value)}
+                                    certainties={inventorySearch.certainties.map((option) => option.value)}
+                                    counts={facilityResult}
+                                    showRadius={!!selected.position}
+                                    resultText={facilityResult && `${facilityResult.consumers.length} of ${facilityResult.total} consumers in the search area match`}
+                                />
+                            )}
                         </>
                     ) : (
                         <>
@@ -299,17 +310,6 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
                         </>
                     )}
                 </div>
-            )}
-            {selected && inventorySearch && (
-                <ConsumerFilterBar
-                    filters={filters}
-                    onChange={setFilters}
-                    categories={inventorySearch.categories.map((option) => option.value)}
-                    certainties={inventorySearch.certainties.map((option) => option.value)}
-                    counts={facilityResult}
-                    showRadius={!!selected.position}
-                    resultText={facilityResult && `${facilityResult.consumers.length} of ${facilityResult.total} consumers in the search area match the filters`}
-                />
             )}
             {(selected?.position || hasConsumerMarkers) && (
                 <p>

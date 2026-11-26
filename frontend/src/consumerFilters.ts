@@ -82,6 +82,11 @@ export function isDefaultFilters(filters: ConsumerFilters): boolean {
         && filters.hiddenCertainties.length === 0
 }
 
+export function activeFilterCount(filters: ConsumerFilters): number {
+    return filters.hiddenCategories.length + filters.hiddenCertainties.length
+        + (filters.radiusKm === DEFAULT_FILTERS.radiusKm ? 0 : 1)
+}
+
 function allowed(known: string[], hidden: string[]): string[] | null {
     if (hidden.length === 0) return null
     return known.filter((value) => !hidden.includes(value))

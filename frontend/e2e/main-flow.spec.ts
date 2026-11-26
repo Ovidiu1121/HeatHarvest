@@ -362,6 +362,7 @@ test.describe('consumer filters', () => {
     async function openFacility(page: Page) {
         await page.goto('/')
         await page.getByLabel('Industrial facility').selectOption(facilityId)
+        await page.getByRole('button', { name: 'Filters' }).click()
         const filters = page.getByRole('region', { name: 'Consumer filters' })
         await expect(filters).toBeVisible()
         return { filters, panel: page.getByRole('region', { name: `Consumer matches for ${facility.name}` }) }
@@ -392,7 +393,7 @@ test.describe('consumer filters', () => {
         expect(expected.consumers.length).toBeLessThan(expected.total)
         await expectConsumers(page, panel, expected)
         await expect(panel.getByRole('heading', { name: `Potential heat consumers (${expected.consumers.length} of ${expected.total} shown)` })).toBeVisible()
-        await expect(filters).toContainText(`${expected.consumers.length} of ${expected.total} consumers in the search area match the filters`)
+        await expect(filters).toContainText(`${expected.consumers.length} of ${expected.total} consumers in the search area match`)
 
         // The selected facility, its ranking and the map position stay the same.
         await expect(page.getByLabel('Industrial facility')).toHaveValue(facilityId)
@@ -433,5 +434,33 @@ test.describe('consumer filters', () => {
         await expect(panel).toContainText('No consumers match the current filters')
         await expect(page.locator('path.consumer-map-marker')).toHaveCount(0)
         await expect(panel.getByRole('list', { name: 'Consumers ordered by distance' })).toHaveCount(0)
+    })
+
+    test('by plant: the filters float over the map and close with Escape or an outside click', async ({ page }) => {
+        await page.goto('/')
+        await page.getByLabel('Industrial facility').selectOption(facilityId)
+        const toggle = page.getByRole('button', { name: 'Filters' })
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+        await expect(page.getByRole('region', { name: 'Consumer filters' })).toHaveCount(0)
+        const mapTop = (await page.locator('.facility-map').boundingBox())?.y
+
+        await toggle.click()
+        const filters = page.getByRole('region', { name: 'Consumer filters' })
+        await expect(filters).toBeVisible()
+        expect((await page.locator('.facility-map').boundingBox())?.y).toBe(mapTop)
+
+        await page.keyboard.press('Escape')
+        await expect(filters).toHaveCount(0)
+        await expect(toggle).toBeFocused()
+
+        await toggle.click()
+        await filters.getByRole('button', { name: /^Hospital/ }).click()
+        await page.getByRole('heading', { name: 'Explore' }).click()
+        await expect(filters).toHaveCount(0)
+        // The button shows how many filters are on, and a quick reset clears them.
+        await expect(toggle).toContainText('1')
+        await page.getByRole('button', { name: 'Reset', exact: true }).click()
+        await expect(page.getByRole('heading', { name: `Potential heat consumers (${facility.nearby_consumers.length})` })).toBeVisible()
+        await expect(page.getByRole('button', { name: 'Reset', exact: true })).toHaveCount(0)
     })
 })

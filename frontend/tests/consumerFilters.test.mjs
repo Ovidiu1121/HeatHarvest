@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { createServer } from 'vite'
 import { adaptFacilitiesResponse } from '../src/consumerMatching.ts'
 import {
+    activeFilterCount,
     adaptConsumerSearchResponse,
     consumerSearchQuery,
     ConsumerSearchApiError,
@@ -98,6 +99,11 @@ test('requests /consumers and reports API errors', async (t) => {
     await assert.rejects(fetchConsumerSearch('http://api.test', { filters, ...known }), /Could not load the filtered consumers/)
     t.mock.method(globalThis, 'fetch', async () => { throw new TypeError('offline') })
     await assert.rejects(fetchConsumerSearch('http://api.test', { filters, ...known }), /Could not reach/)
+})
+
+test('counts the active filters for the Filters button', () => {
+    assert.equal(activeFilterCount(DEFAULT_FILTERS), 0)
+    assert.equal(activeFilterCount({ radiusKm: 4, hiddenCategories: ['a', 'b'], hiddenCertainties: ['unknown'] }), 4)
 })
 
 test('toggles chips and labels them in plain words', () => {
