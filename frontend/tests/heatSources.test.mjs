@@ -114,6 +114,12 @@ test('shows the heat sources, empty results and errors in the side panel', async
         const narrow = (state) => renderToStaticMarkup(createElement(HeatSourcePanel, { consumer, state, radiusKm: 2.5, onSelectFacility: () => {} }))
         assert.match(narrow({ kind: 'result', search }), /Potential heat sources within 2\.5 km \(1\)/)
         assert.match(narrow({ kind: 'result', search: adaptHeatSourcesResponse(fictionalResponse([])) }), /are within 2\.5 km of this consumer/)
+        const point = renderToStaticMarkup(createElement(HeatSourcePanel, {
+            point: [44, 26], state: { kind: 'result', search }, radiusKm: 3, onSelectFacility: () => {},
+        }))
+        assert.match(point, /aria-label="Heat sources near selected map point"/)
+        assert.match(point, /44\.00000° N, 26\.00000° E/)
+        assert.match(point, /Potential heat sources within 3 km \(1\)/)
     } finally {
         await server.close()
     }

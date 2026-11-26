@@ -4,6 +4,113 @@
     border-radius: 12px;
 }
 
+.explore-map-picking .facility-map {
+    cursor: crosshair;
+}
+
+.explore-map-picking .facility-map .leaflet-overlay-pane path {
+    pointer-events: none;
+}
+
+.site-filters {
+    border: 1px solid #42616b;
+    border-radius: 10px;
+    margin: 0 0 14px;
+    min-width: 0;
+}
+
+.site-filter-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+}
+
+.site-filter-inputs label {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.site-filter-inputs input[type="number"] {
+    width: 9rem;
+    box-sizing: border-box;
+    border: 1px solid #55707b;
+    border-radius: 6px;
+    padding: 6px 8px;
+    color: inherit;
+    background: #111d24;
+    font: inherit;
+}
+
+.site-filter-inputs select {
+    max-width: 100%;
+}
+
+.site-filter-inputs input[type="range"],
+.opportunity-selectors input[type="range"] {
+    accent-color: #6aa7ff;
+}
+
+.opportunity-map-info {
+    margin-bottom: 12px;
+}
+
+.opportunity-map-info p {
+    margin: 4px 0;
+}
+
+.opportunity-legend {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    padding: 0;
+    margin: 0 0 8px;
+    font-size: 0.9rem;
+}
+
+.opportunity-legend li::before {
+    content: '';
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin-right: 0.4em;
+    border: 1px solid currentColor;
+    background: var(--legend-fill);
+}
+
+.legend-facility { --legend-fill: #ff9b50; }
+.legend-consumer { --legend-fill: #52d0a6; }
+.legend-priority { --legend-fill: #6aa7ff; }
+.legend-review { --legend-fill: #ffca70; }
+
+.legend-facility::before,
+.legend-consumer::before {
+    border-radius: 50%;
+}
+
+.development-site-facts {
+    display: grid;
+    gap: 8px;
+}
+
+.development-site-facts dt {
+    font-weight: 650;
+}
+
+.development-site-facts dd {
+    margin: 2px 0 0;
+}
+
+.opportunity-sources {
+    margin: 12px 0;
+}
+
+.opportunity-sources a,
+.heat-source-panel a {
+    color: #8fe0c1;
+}
+
 .matching-selector {
     display: flex;
     align-items: center;

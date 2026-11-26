@@ -114,7 +114,7 @@ cd frontend
 npm run test:e2e
 ```
 
-- **Servers:** Playwright starts the backend (port 8000) and the frontend (port 5173), and stops them afterwards. If you already have them running, it uses those instead. If port 5173 is taken by another program, the run fails rather than switching ports.
+- **Servers:** Playwright starts a dedicated test backend on port 18040 and directs browser API requests to it. It starts the frontend on port 5173 or reuses a running frontend there. It stops the servers that it starts.
 - **Map tiles:** the tests serve blank map tiles, so no internet connection is needed.
 - **Console errors:** a test fails if the browser console shows any error.
 

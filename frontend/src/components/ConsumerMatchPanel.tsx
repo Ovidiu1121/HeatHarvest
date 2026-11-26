@@ -13,7 +13,11 @@ function formatScore(score: number | null): string {
     return score === null ? 'Unavailable' : `${score.toLocaleString('en', { maximumSignificantDigits: 5 })} / 100`
 }
 
-function ConsumerMatchPanel({ facility, filtered = null }: { facility: Facility, filtered?: FilteredConsumers | null }) {
+function ConsumerMatchPanel({ facility, filtered = null, showConsumers = true }: {
+    facility: Facility
+    filtered?: FilteredConsumers | null
+    showConsumers?: boolean
+}) {
     const { consumers: allConsumers, inventoryStatus, confirmedEmpty, opportunityScore, confidenceScore, reasons } = facility.matching
     const consumers = filtered ? filtered.consumers : allConsumers
 
@@ -37,6 +41,7 @@ function ConsumerMatchPanel({ facility, filtered = null }: { facility: Facility,
                 </details>
             )}
 
+            {showConsumers && <>
             <h4>Potential heat consumers{filtered
                 ? filtered.total !== null && ` (${consumers.length} of ${filtered.total} shown)`
                 : consumers.length > 0 && ` (${consumers.length})`}</h4>
@@ -83,6 +88,7 @@ function ConsumerMatchPanel({ facility, filtered = null }: { facility: Facility,
                     </ol>
                 </>
             )}
+            </>}
         </section>
     )
 }

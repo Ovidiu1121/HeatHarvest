@@ -51,7 +51,7 @@ function App() {
 
         {activePage === 'Explore' && (
           <>
-            <p>Explore industrial facilities and thermal observations.</p>
+            <p>Explore industrial facilities, potential development sites, and existing consumers in the pilot area.</p>
             <FacilityMap
               selectedId={selectedFacilityId}
               onSelect={setSelectedFacilityId}

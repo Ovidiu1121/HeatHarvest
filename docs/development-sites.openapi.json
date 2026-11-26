@@ -1,0 +1,808 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "HeatHarvest development sites",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/development-sites": {
+      "get": {
+        "summary": "List potential development sites in the analysed pilot area",
+        "description": "RH-39 publishes preliminary screened polygons and geographic associations. The final GeoJSON tier is authoritative. Review includes visual_review_pending. Counts are derived after area and radius filters and before status filtering. A partial response may omit invalid records or associations. An associations value of null means unavailable. An empty array means there are no published associations. Distances are minimum polygon-to-footprint distances, including zero for touching or overlapping geometries.",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "query",
+            "required": false,
+            "description": "Optional facility scope. Omit for the published pilot region. A facility listed in RH-39's combined search area can return a successful empty result. A known facility outside that coverage returns 503 and an unknown facility ID returns 404.",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                { "type": "null" }
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Repeat for a union of priority and review.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "priority",
+                  "review"
+                ]
+              },
+              "maxItems": 2,
+              "default": [
+                "priority"
+              ]
+            }
+          },
+          {
+            "name": "radius_km",
+            "in": "query",
+            "required": false,
+            "description": "Requires a facility. Defaults to the published association radius for facility searches. Boundary is inclusive.",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 10
+                },
+                { "type": "null" }
+              ]
+            }
+          },
+          {
+            "name": "min_area_ha",
+            "in": "query",
+            "required": false,
+            "description": "Inclusive lower bound. Unknown areas are excluded when either bound is supplied.",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                { "type": "null" }
+              ]
+            }
+          },
+          {
+            "name": "max_area_ha",
+            "in": "query",
+            "required": false,
+            "description": "Inclusive upper bound. Must be at least min_area_ha when both are supplied.",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                { "type": "null" }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DevelopmentSiteCollection" },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Synthetic contract example",
+                    "value": {
+                      "type": "FeatureCollection",
+                      "facility_id": null,
+                      "radius_km": null,
+                      "max_association_radius_km": 10,
+                      "data_status": "available",
+                      "counts": {
+                        "priority": 1,
+                        "review": 0
+                      },
+                      "distance_method": "minimum_polygon_to_facility_footprint",
+                      "features": [
+                        {
+                          "type": "Feature",
+                          "geometry": {
+                            "type": "Polygon",
+                            "coordinates": [
+                              [
+                                [
+                                  0,
+                                  0
+                                ],
+                                [
+                                  1,
+                                  0
+                                ],
+                                [
+                                  1,
+                                  1
+                                ],
+                                [
+                                  0,
+                                  0
+                                ]
+                              ]
+                            ]
+                          },
+                          "properties": {
+                            "candidate_id": "test_candidate",
+                            "area_ha": 1,
+                            "land_use": null,
+                            "status": "priority",
+                            "final_preliminary_tier": "priority_recent_visual_review",
+                            "screening": {
+                              "worldcover_status": null,
+                              "dynamic_world_status": null,
+                              "road_status": null,
+                              "road_access_status": null,
+                              "terrain_status": null,
+                              "flood_status": null,
+                              "flood_hazard_status": null,
+                              "infrastructure_status": null,
+                              "hydrography_status": null,
+                              "worldcover_crop_pct": null,
+                              "worldcover_grass_pct": null,
+                              "worldcover_bare_pct": null,
+                              "area_at_or_below_5_deg_pct": null,
+                              "flood_nodata_pct": null,
+                              "road_distance_m": null,
+                              "mean_slope_deg": null,
+                              "protected_areas_passed": null,
+                              "protected_area_overlap_ha": null,
+                              "flood_return_period_years": null,
+                              "electrical_network": "not_evaluated"
+                            },
+                            "visual_review_status": null,
+                            "current_visual_review": {
+                              "review_date": null,
+                              "sentinel2_status": "preliminary_favorable",
+                              "anar_f100_status": null,
+                              "anar_f100_layer_confirmation": null,
+                              "anar_exact_polygon_overlay": null,
+                              "anar_model_coverage_confirmed": null
+                            },
+                            "historical_review": null,
+                            "review_reasons": [],
+                            "associations": [
+                              {
+                                "facility_id": "test_facility",
+                                "distance_km": 0.5
+                              }
+                            ],
+                            "final_clearance_status": "not_assessed_no_legal_engineering_or_flood_clearance"
+                          }
+                        }
+                      ],
+                      "notes": [
+                        "Synthetic contract example for tests only."
+                      ],
+                      "attribution": [
+                        {
+                          "name": "OpenStreetMap contributors (ODbL)",
+                          "url": "https://www.openstreetmap.org/copyright"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown facility",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DevelopmentSiteError" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          },
+          "500": {
+            "description": "Facility catalog unavailable",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DevelopmentSiteError" }
+              }
+            }
+          },
+          "503": {
+            "description": "RH-39 screening, coverage, or development site data unavailable",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DevelopmentSiteError" },
+                "examples": {
+                  "unscreenedFacility": {
+                    "value": { "detail": "RH-39 screening is unavailable for this facility." }
+                  },
+                  "coverageUnavailable": {
+                    "value": { "detail": "RH-39 screening coverage is unavailable." }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DevelopmentSiteCollection": {
+        "type": "object",
+        "required": ["type", "facility_id", "radius_km", "max_association_radius_km", "data_status", "counts", "distance_method", "features", "notes", "attribution"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "FeatureCollection"
+          },
+          "facility_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              { "type": "null" }
+            ]
+          },
+          "radius_km": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              { "type": "null" }
+            ]
+          },
+          "max_association_radius_km": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              { "type": "null" }
+            ]
+          },
+          "data_status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "partial"
+            ]
+          },
+          "counts": { "$ref": "#/components/schemas/DevelopmentSiteCounts" },
+          "distance_method": {
+            "type": "string",
+            "const": "minimum_polygon_to_facility_footprint"
+          },
+          "features": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/DevelopmentSiteFeature" }
+          },
+          "notes": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "attribution": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/DevelopmentSiteAttribution" }
+          }
+        }
+      },
+      "DevelopmentSiteCounts": {
+        "type": "object",
+        "required": ["priority", "review"],
+        "properties": {
+          "priority": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "review": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "DevelopmentSiteAttribution": {
+        "type": "object",
+        "required": ["name", "url"],
+        "properties": {
+          "name": { "type": "string" },
+          "url": { "type": "string" }
+        }
+      },
+      "DevelopmentSiteFeature": {
+        "type": "object",
+        "required": ["type", "geometry", "properties"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "Feature"
+          },
+          "geometry": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/DevelopmentSitePolygon" },
+              { "$ref": "#/components/schemas/DevelopmentSiteMultiPolygon" }
+            ]
+          },
+          "properties": { "$ref": "#/components/schemas/DevelopmentSiteProperties" }
+        }
+      },
+      "DevelopmentSitePolygon": {
+        "type": "object",
+        "required": ["type", "coordinates"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "Polygon"
+          },
+          "coordinates": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 4
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "DevelopmentSiteMultiPolygon": {
+        "type": "object",
+        "required": ["type", "coordinates"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "MultiPolygon"
+          },
+          "coordinates": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -180,
+                      "maximum": 180
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -90,
+                      "maximum": 90
+                    }
+                  ],
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 4
+              },
+              "minItems": 1
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "DevelopmentSiteProperties": {
+        "type": "object",
+        "required": ["candidate_id", "area_ha", "land_use", "status", "final_preliminary_tier", "screening", "visual_review_status", "current_visual_review", "historical_review", "review_reasons", "associations", "final_clearance_status"],
+        "properties": {
+          "candidate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "area_ha": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              { "type": "null" }
+            ]
+          },
+          "land_use": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "null" }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "priority",
+              "review"
+            ]
+          },
+          "final_preliminary_tier": {
+            "type": "string",
+            "enum": [
+              "priority_recent_visual_review",
+              "priority_historical_reference_only",
+              "infrastructure_review_required",
+              "hydrography_review_required",
+              "visual_additional_review_required",
+              "visual_review_pending"
+            ]
+          },
+          "screening": { "$ref": "#/components/schemas/DevelopmentSiteScreening" },
+          "visual_review_status": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "null" }
+            ]
+          },
+          "current_visual_review": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/DevelopmentSiteCurrentReview" },
+              { "type": "null" }
+            ]
+          },
+          "historical_review": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/DevelopmentSiteHistoricalReview" },
+              { "type": "null" }
+            ]
+          },
+          "review_reasons": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "associations": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/DevelopmentSiteAssociation" }
+              },
+              { "type": "null" }
+            ]
+          },
+          "final_clearance_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "not_assessed_no_legal_engineering_or_flood_clearance"
+              },
+              { "type": "null" }
+            ]
+          }
+        }
+      },
+      "DevelopmentSiteScreening": {
+        "type": "object",
+        "required": ["worldcover_status", "dynamic_world_status", "road_status", "road_access_status", "terrain_status", "flood_status", "flood_hazard_status", "infrastructure_status", "hydrography_status", "worldcover_crop_pct", "worldcover_grass_pct", "worldcover_bare_pct", "area_at_or_below_5_deg_pct", "flood_nodata_pct", "road_distance_m", "mean_slope_deg", "protected_areas_passed", "protected_area_overlap_ha", "flood_return_period_years", "electrical_network"],
+        "properties": {
+          "worldcover_status": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "null" }
+            ]
+          },
+          "dynamic_world_status": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "null" }
+            ]
+          },
+          "road_status": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "null" }
+            ]
+          },
+          "road_access_status": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "null" }
+            ]
+          },
+          "terrain_status": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "null" }
+            ]
+          },
+          "flood_status": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "null" }
+            ]
+          },
+          "flood_hazard_status": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "null" }
+            ]
+          },
+          "infrastructure_status": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "null" }
+            ]
+          },
+          "hydrography_status": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "null" }
+            ]
+          },
+          "worldcover_crop_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              { "type": "null" }
+            ]
+          },
+          "worldcover_grass_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              { "type": "null" }
+            ]
+          },
+          "worldcover_bare_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              { "type": "null" }
+            ]
+          },
+          "area_at_or_below_5_deg_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              { "type": "null" }
+            ]
+          },
+          "flood_nodata_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              { "type": "null" }
+            ]
+          },
+          "road_distance_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              { "type": "null" }
+            ]
+          },
+          "mean_slope_deg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 90
+              },
+              { "type": "null" }
+            ]
+          },
+          "protected_areas_passed": {
+            "anyOf": [
+              { "type": "boolean" },
+              { "type": "null" }
+            ]
+          },
+          "protected_area_overlap_ha": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              { "type": "null" }
+            ]
+          },
+          "flood_return_period_years": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              { "type": "null" }
+            ]
+          },
+          "electrical_network": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "not_evaluated"
+              },
+              { "type": "null" }
+            ]
+          }
+        }
+      },
+      "DevelopmentSiteCurrentReview": {
+        "type": "object",
+        "required": ["review_date", "sentinel2_status", "anar_f100_status", "anar_f100_layer_confirmation", "anar_exact_polygon_overlay", "anar_model_coverage_confirmed"],
+        "properties": {
+          "review_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              { "type": "null" }
+            ]
+          },
+          "sentinel2_status": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "null" }
+            ]
+          },
+          "anar_f100_status": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "null" }
+            ]
+          },
+          "anar_f100_layer_confirmation": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "null" }
+            ]
+          },
+          "anar_exact_polygon_overlay": {
+            "anyOf": [
+              { "type": "boolean" },
+              { "type": "null" }
+            ]
+          },
+          "anar_model_coverage_confirmed": {
+            "anyOf": [
+              { "type": "boolean" },
+              { "type": "null" }
+            ]
+          }
+        }
+      },
+      "DevelopmentSiteHistoricalReview": {
+        "type": "object",
+        "required": ["review_date", "sentinel2_status", "anar_f100_status", "geometry_iou_pct"],
+        "properties": {
+          "review_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              { "type": "null" }
+            ]
+          },
+          "sentinel2_status": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "null" }
+            ]
+          },
+          "anar_f100_status": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "null" }
+            ]
+          },
+          "geometry_iou_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              { "type": "null" }
+            ]
+          }
+        }
+      },
+      "DevelopmentSiteAssociation": {
+        "type": "object",
+        "required": ["facility_id", "distance_km"],
+        "properties": {
+          "facility_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "distance_km": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      },
+      "DevelopmentSiteError": {
+        "type": "object",
+        "required": ["detail"],
+        "properties": {
+          "detail": { "type": "string" }
+        }
+      },
+      "ValidationError": {
+        "type": "object",
+        "required": ["loc", "msg", "type"],
+        "properties": {
+          "loc": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                { "type": "string" },
+                { "type": "integer" }
+              ]
+            }
+          },
+          "msg": { "type": "string" },
+          "type": { "type": "string" },
+          "input": {},
+          "ctx": { "type": "object" }
+        }
+      },
+      "HTTPValidationError": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ValidationError" }
+          }
+        }
+      }
+    }
+  }
+}

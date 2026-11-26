@@ -1,9 +1,11 @@
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, devices } from '@playwright/test'
+import { TEST_API_URL } from './e2e/testBackend'
 
 // End-to-end tests run locally only: Chromium, real FastAPI backend, Vite dev server.
 const backendDir = fileURLToPath(new URL('../backend/', import.meta.url))
+const backendPort = new URL(TEST_API_URL).port
 const python = fileURLToPath(new URL(
     process.platform === 'win32' ? '.venv/Scripts/python.exe' : '.venv/bin/python',
     new URL('../backend/', import.meta.url),
@@ -30,10 +32,10 @@ export default defineConfig({
     webServer: [
         {
             name: 'backend',
-            command: `"${python}" -m uvicorn app.main:app --host 127.0.0.1 --port 8000`,
+            command: `"${python}" -m uvicorn app.main:app --host 127.0.0.1 --port ${backendPort}`,
             cwd: backendDir,
-            url: 'http://127.0.0.1:8000/health',
-            reuseExistingServer: true,
+            url: `${TEST_API_URL}/health`,
+            reuseExistingServer: false,
         },
         {
             name: 'frontend',

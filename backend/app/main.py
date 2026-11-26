@@ -6,17 +6,25 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, FastAPI, HTTPException, Query
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, StringConstraints, TypeAdapter, ValidationError
 
 from app.models.consumer_search import CertaintyFilter, ConsumerSearchResult
+from app.models.development_site import DevelopmentSiteCollection, DevelopmentSiteError, DevelopmentSiteStatus
 from app.models.facility import Coordinates, Facility, FacilityResponse
 from app.models.heat_source import HeatSourceSearchResult
 from app.models.scenario import ScenarioRequest
 from app.routes.scenarios import ScenarioRoute
 from app.routes.scenarios import router as scenarios_router
 from app.services.consumer_filters import search_consumers
+from app.services.development_sites import (
+    MAX_SITE_RADIUS_KM,
+    DevelopmentSiteDataUnavailable,
+    DevelopmentSiteRadiusUnavailable,
+    search_development_sites,
+)
 from app.services.heat_sources import find_heat_sources
 from app.services.opportunity_report import build_opportunity_report
 from app.services.ranking import RADIUS_KM, ConsumerInventory, match_consumers
@@ -150,6 +158,45 @@ def get_consumers(
     """
     facility = _find_facility(facility_id) if facility_id is not None else None
     return search_consumers(get_consumer_inventory(), facility, radius_km, set(category), set(certainty))
+
+
+@app.get(
+    "/development-sites",
+    summary="List potential development sites in the analysed pilot area",
+    responses={
+        404: {"model": DevelopmentSiteError, "description": "Unknown facility"},
+        500: {"model": DevelopmentSiteError, "description": "Facility catalog unavailable"},
+        503: {"model": DevelopmentSiteError, "description": "RH-39 screening, coverage, or development site data unavailable"},
+    },
+)
+def get_development_sites(
+    facility_id: Annotated[str | None, Query(min_length=1, max_length=100)] = None,
+    status: Annotated[list[DevelopmentSiteStatus], Query(max_length=2)] = ["priority"],
+    radius_km: Annotated[float | None, Query(gt=0, le=MAX_SITE_RADIUS_KM, allow_inf_nan=False)] = None,
+    min_area_ha: Annotated[float | None, Query(ge=0, allow_inf_nan=False)] = None,
+    max_area_ha: Annotated[float | None, Query(ge=0, allow_inf_nan=False)] = None,
+) -> DevelopmentSiteCollection:
+    """Screened RH-39 polygons with final statuses and saved geographic associations."""
+    if radius_km is not None and facility_id is None:
+        raise RequestValidationError([{"type": "value_error", "loc": ("query", "radius_km"),
+                                       "msg": "A search radius requires a facility."}])
+    if min_area_ha is not None and max_area_ha is not None and min_area_ha > max_area_ha:
+        raise RequestValidationError([{"type": "value_error", "loc": ("query", "max_area_ha"),
+                                       "msg": "Maximum area must be at least the minimum area."}])
+    if facility_id is not None:
+        _find_facility(facility_id)
+    try:
+        return search_development_sites(
+            facility_id=facility_id,
+            radius_km=radius_km,
+            statuses=set(status),
+            min_area_ha=min_area_ha,
+            max_area_ha=max_area_ha,
+        )
+    except DevelopmentSiteDataUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except DevelopmentSiteRadiusUnavailable as exc:
+        raise RequestValidationError([{"type": "value_error", "loc": ("query", "radius_km"), "msg": str(exc)}]) from exc
 
 
 @app.get("/facilities/{facility_id}")

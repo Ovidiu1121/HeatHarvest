@@ -123,6 +123,14 @@ The example JSON contains fictional data for development and testing.
 
 The schema may be extended as additional functionality is implemented.
 
+## Potential development sites
+
+`GET /development-sites` serves RH-39 preliminary pilot polygons, screening evidence, and geographic facility associations to Explore. The [OpenAPI contract](development-sites.openapi.json) defines the requests, response fields, examples, and errors.
+
+Facility coverage comes from `facility_ids` in RH-39's published `combined_search_area.geojson`. A screened facility with no matching sites returns HTTP 200 with an empty `features` array. A known facility outside the publication returns HTTP 503 with `detail: "RH-39 screening is unavailable for this facility."` Missing or invalid coverage metadata also returns HTTP 503 for facility searches. Unknown facility IDs return HTTP 404.
+
+RH-39's final GeoJSON controls screening classification. The runtime uses saved minimum candidate-polygon-to-facility-footprint distances, while consumer discovery and ranking use their existing point-based Haversine distances. See the [RH-39 output contract, source attribution and limitations](../processing/land_screening/README.md). Public redistribution requires the licensing review described in the [data source inventory](RH-26-data-source-inventory.md).
+
 ## Energy scenario simulator
 
 `POST /scenarios` accepts a JSON object with three required user assumptions and an optional energy price.

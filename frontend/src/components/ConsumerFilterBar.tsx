@@ -22,6 +22,7 @@ type Props = {
     counts: { categories: FilterOption[], certainties: FilterOption[] } | null
     // The radius only applies around a selected facility.
     showRadius: boolean
+    radiusLabel?: string
     radiusHint?: string
     resultText: string | null
 }
@@ -45,7 +46,7 @@ function Chip({ label, count, pressed, onToggle }: { label: string, count: numbe
     )
 }
 
-function ConsumerFilterBar({ filters, onChange, categories, certainties, counts, showRadius, radiusHint, resultText }: Props) {
+function ConsumerFilterBar({ filters, onChange, categories, certainties, counts, showRadius, radiusLabel = 'Search radius', radiusHint, resultText }: Props) {
     return (
         <section className="consumer-filters" aria-label="Consumer filters">
             <fieldset>
@@ -86,7 +87,7 @@ function ConsumerFilterBar({ filters, onChange, categories, certainties, counts,
 
             {showRadius && (
                 <div className="filter-radius">
-                    <label htmlFor="consumer-radius">Search radius: <strong>{formatRadius(filters.radiusKm)}</strong></label>
+                    <label htmlFor="consumer-radius">{radiusLabel}: <strong>{formatRadius(filters.radiusKm)}</strong></label>
                     <input
                         id="consumer-radius"
                         type="range"
@@ -117,7 +118,7 @@ function ConsumerFilterBar({ filters, onChange, categories, certainties, counts,
 
 // A compact "Filters" button; the filters open in a panel that floats over the map,
 // so the page layout and the map position never change.
-export function ConsumerFilterMenu(props: Props) {
+export function ConsumerFilterMenu({ menuLabel = 'Filters', ...props }: Props & { menuLabel?: string }) {
     const [open, setOpen] = useState(false)
     const container = useRef<HTMLDivElement>(null)
     const button = useRef<HTMLButtonElement>(null)
@@ -152,7 +153,7 @@ export function ConsumerFilterMenu(props: Props) {
                 aria-controls={panelId}
                 onClick={() => setOpen(!open)}
             >
-                Filters{active > 0 && <span className="filter-chip-count" aria-label={`${active} active`}>{active}</span>}
+                {menuLabel}{active > 0 && <span className="filter-chip-count" aria-label={`${active} active`}>{active}</span>}
             </button>
             {active > 0 && (
                 <button type="button" className="filter-clear" onClick={() => props.onChange(DEFAULT_FILTERS)}>
