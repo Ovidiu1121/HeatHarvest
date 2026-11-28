@@ -1,0 +1,45 @@
+{
+  "input_sha256": {
+    "RH27_ECOSTRESS_Acquisition_Classified.csv": "ec58dee9dc6afb1275c2b3ea04f69ca30c314f2a151c7cc18c9327323182ec15",
+    "obst_all_sort.txt": "dfceb418ba111fae4db89816442ffd540b7c57b0e1e9cc51b6163a1efee5b26a",
+    "qa_20250423-present.txt": "90d0c526a229861cc665d55b071e0f4ab12dec53e348f37e12030837714fc16b",
+    "RH27_quality_plo_001.csv": "462eaba8a0c52effb55140ef2d0e9cee058bc3f6205e63447031895121ba182a",
+    "RH27_quality_plo_002.csv": "b3578b8e5a6b0501291f0c3c88771ede7856a9a4d2f54fb4378982bd22dc4be8",
+    "RH27_quality_plo_003.csv": "d93559093c1b77ddf8a7f6a8cc96fa2788493c16c7c2cf2ec9e2ee997b0c4d43",
+    "RH27_quality_plo_004.csv": "06ad93ab2dc95f091949d23e677c3567ee67e972e305af8cac5e0d81f771fea4",
+    "RH27_quality_plo_005.csv": "ff122e6eb25b3ca7fcf51ba5b1f20e7dca508c9700e9d7adc702bbb99e855c33",
+    "RH27_ECOSTRESS_Acquisition_Inventory.csv": "ad34ffef5a9613b472ebbd339edfd71fbb7b7338c29129e143523a0feb9228e3",
+    "HeatHarvest_current.zip": "643dbf46ee37acc28a25df0cc0abad5976d8958f39b652b6d7e76230eab5bca2"
+  },
+  "scenes": 473,
+  "orbits": 439,
+  "combinations": 2365,
+  "geo_flags": {
+    "unknown": 261,
+    "Best": 132,
+    "Suspect": 40,
+    "Good": 37,
+    "Poor": 3
+  },
+  "obstruction_matches": 28,
+  "totals": {
+    "pass_pixel": 786,
+    "pass_strict_qc": 686,
+    "pass_80pct": 710,
+    "pass_4k": 786,
+    "pass_list": 710,
+    "pass_conservative": 603,
+    "verified_geo": 237,
+    "verified_geo_conservative": 130
+  },
+  "night_totals": {
+    "pass_pixel": 209,
+    "pass_strict_qc": 175,
+    "pass_80pct": 194,
+    "pass_4k": 209,
+    "pass_list": 183,
+    "pass_conservative": 178,
+    "verified_geo": 35,
+    "verified_geo_conservative": 30
+  }
+}
