@@ -47,11 +47,22 @@ test('only sends radius for a facility and encodes the site filters independentl
 })
 
 test('displays the same site radius as the query sends at the pilot boundary', () => {
-    for (const radiusKm of [2.95, 3]) {
+    for (const radiusKm of [0.5, 2.95, 3, 4.4, 6.15, 9.99]) {
         const query = buildDevelopmentSiteQuery('plo_002', { ...DEFAULT_SITE_FILTERS, radiusKm })
         assert.equal(query.get('radius_km'), String(radiusKm))
         assert.equal(formatDevelopmentSiteRadius(radiusKm), `${query.get('radius_km')} km`)
     }
+    assert.equal(formatDevelopmentSiteRadius(10), '10 km')
+    assert.equal(formatDevelopmentSiteRadius(4.40122086570477), '4.4 km')
+    assert.equal(formatDevelopmentSiteRadius(6.15059032332742), '6.15 km')
+    assert.equal(buildDevelopmentSiteQuery('plo_002', DEFAULT_SITE_FILTERS).has('radius_km'), false)
+})
+
+test('keeps recorded candidate distances at full precision', () => {
+    const feature = structuredClone(fixture.features[0])
+    feature.properties.associations[0].distance_km = 2.987392
+    const result = adaptDevelopmentSites({ ...fixture, features: [feature] })
+    assert.equal(result.features[0].properties.associations[0].distance_km, 2.987392)
 })
 
 test('validates optional area bounds before sending site filters', () => {

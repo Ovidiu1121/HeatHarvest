@@ -1,6 +1,7 @@
 import type { Feature, MultiPolygon, Polygon } from 'geojson'
 
 export const MAX_SITE_RADIUS_KM = 10
+export const SITE_RADIUS_STEP_KM = 0.01
 export const SITE_TIER_LABELS = {
     priority_recent_visual_review: 'Preliminary priority with recent visual observations',
     priority_historical_reference_only: 'Preliminary priority with historical reference only',
@@ -142,7 +143,7 @@ function isPolygon(value: unknown): value is Polygon['coordinates'] {
     return Array.isArray(value) && value.length > 0 && value.every(isRing)
 }
 
-function readGeometry(value: unknown): DevelopmentSite['geometry'] | null {
+export function readPolygonGeometry(value: unknown): DevelopmentSite['geometry'] | null {
     const data = record(value)
     const coordinates = data?.coordinates
     if (data?.type === 'Polygon' && isPolygon(coordinates)) return { type: 'Polygon', coordinates }
@@ -171,7 +172,7 @@ function readFeature(value: unknown): DevelopmentSite | null {
     const data = record(value)
     const properties = record(data?.properties)
     if (data?.type !== 'Feature' || !properties) return null
-    const geometry = readGeometry(data.geometry)
+    const geometry = readPolygonGeometry(data.geometry)
     const id = text(properties.candidate_id)
     const { status, final_preliminary_tier: tier } = properties
     if (!geometry || !id || !isSiteTier(tier) || (status !== 'priority' && status !== 'review')) return null
@@ -250,7 +251,7 @@ export function siteAreaError(filters: SiteFilters): string | null {
 }
 
 export function formatDevelopmentSiteRadius(radiusKm: number): string {
-    return `${radiusKm} km`
+    return `${radiusKm.toLocaleString('en', { maximumFractionDigits: 2 })} km`
 }
 
 export function buildDevelopmentSiteQuery(facilityId: string, filters: SiteFilters): URLSearchParams {

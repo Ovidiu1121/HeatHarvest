@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { formatConsumerDistance } from '../consumerMatching'
 import type { Facility } from '../consumerMatching'
 import { SITE_TIER_LABELS } from '../developmentSites'
@@ -7,6 +8,7 @@ type Props = {
     site: DevelopmentSite
     facilities: Facility[]
     onSelectFacility: (facilityId: string) => void
+    closeControl: ReactNode
 }
 
 function status(code: string | null): string {
@@ -21,7 +23,7 @@ function detail(...parts: (string | null)[]): string {
     return parts.filter(Boolean).join(' · ') || 'Unavailable'
 }
 
-export default function DevelopmentSitePanel({ site, facilities, onSelectFacility }: Props) {
+export default function DevelopmentSitePanel({ site, facilities, onSelectFacility, closeControl }: Props) {
     const p = site.properties
     const s = p.screening
     const current = p.current_visual_review
@@ -43,6 +45,7 @@ export default function DevelopmentSitePanel({ site, facilities, onSelectFacilit
 
     return (
         <section className="facility-profile development-site-panel" aria-label={`Development site ${p.candidate_id}`}>
+            {closeControl}
             <h3>Development site {p.candidate_id}</h3>
             <p>{SITE_TIER_LABELS[p.final_preliminary_tier]}</p>
             <dl className="development-site-facts">

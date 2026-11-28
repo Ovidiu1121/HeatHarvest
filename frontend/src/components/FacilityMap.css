@@ -46,6 +46,25 @@
     max-width: 100%;
 }
 
+.site-filter-inputs .site-radius-control {
+    flex: 0 1 17rem;
+    grid-template-columns: minmax(0, 1fr) 7ch;
+    align-items: baseline;
+    max-width: 100%;
+}
+
+.site-radius-value {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.site-radius-control input {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin-inline: 0;
+}
+
 .site-filter-inputs input[type="range"],
 .opportunity-selectors input[type="range"] {
     accent-color: var(--accent-site);
@@ -83,6 +102,14 @@
 .legend-consumer { --legend-fill: var(--accent-consumer); }
 .legend-priority { --legend-fill: var(--accent-site); }
 .legend-review { --legend-fill: var(--accent-review); }
+.legend-site-radius,
+.site-search-area { --legend-fill: #7885f7; }
+
+.site-search-area g {
+    fill: var(--legend-fill);
+    stroke: var(--legend-fill);
+    opacity: 0.28;
+}
 
 .legend-facility::before,
 .legend-consumer::before {
@@ -104,6 +131,35 @@
 
 .opportunity-sources {
     margin: 12px 0;
+}
+
+.opportunity-sources summary {
+    width: fit-content;
+    cursor: pointer;
+}
+
+.site-choice-list {
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 4px;
+}
+
+.site-choice-list button {
+    padding: 6px 10px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--bg-panel);
+    color: var(--text-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.site-choice-list button:hover,
+.site-choice-list button[aria-pressed='true'] {
+    background: var(--bg-hover);
+    border-color: var(--accent-site);
 }
 
 .opportunity-sources a,
@@ -198,8 +254,43 @@
 }
 
 .facility-side-panel {
+    position: relative;
     display: grid;
     gap: 16px;
+    min-width: 0;
+}
+
+.facility-side-panel > :is(.facility-profile, .heat-source-panel) > h3 {
+    padding-right: 36px;
+}
+
+.details-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--bg-panel);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 1.4rem;
+    cursor: pointer;
+}
+
+.details-close:hover {
+    background: var(--bg-hover);
+}
+
+.details-close:focus-visible,
+.site-choice-list button:focus-visible,
+.opportunity-sources summary:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
 }
 
 .facility-profile {

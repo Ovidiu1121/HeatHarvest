@@ -50,16 +50,13 @@ function App() {
 
 
         {activePage === 'Explore' && (
-          <>
-            <p>Explore industrial facilities, potential development sites, and existing consumers in the pilot area.</p>
-            <FacilityMap
-              selectedId={selectedFacilityId}
-              onSelect={setSelectedFacilityId}
-              onOpenThermalEvidence={openThermalEvidence}
-              view={mapView}
-              onViewChange={setMapView}
-            />
-          </>
+          <FacilityMap
+            selectedId={selectedFacilityId}
+            onSelect={setSelectedFacilityId}
+            onOpenThermalEvidence={openThermalEvidence}
+            view={mapView}
+            onViewChange={setMapView}
+          />
         )}
 
 

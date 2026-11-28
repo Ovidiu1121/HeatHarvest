@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { formatCoordinates, formatReportedEnergy, openStreetMapUrl, sourceLabel } from '../consumerMatching'
 import type { Facility } from '../consumerMatching'
 
@@ -10,10 +11,11 @@ function ExternalLink({ href, children }: { href: string, children: string }) {
 type Props = {
     facility: Facility
     onOpenThermalEvidence: (facilityId: string) => void
+    closeControl: ReactNode
 }
 
 // RH-47: profile of the selected pilot facility in the Explore side panel.
-function FacilityProfile({ facility, onOpenThermalEvidence }: Props) {
+function FacilityProfile({ facility, onOpenThermalEvidence, closeControl }: Props) {
     const { operator, facilitySourceUrl, reported, satellite } = facility.profile
     const hasReportedFigures = reported.electricityMwhYear !== null || reported.heatMwhYear !== null
     const published = satellite.validObservations > 0
@@ -22,6 +24,7 @@ function FacilityProfile({ facility, onOpenThermalEvidence }: Props) {
 
     return (
         <section className="facility-profile" aria-label={`Facility profile for ${facility.name}`}>
+            {closeControl}
             <h3>{facility.name}</h3>
             <dl className="facility-profile-fields">
                 <div>

@@ -72,7 +72,6 @@ async function getJson<T>(request: APIRequestContext, path: string): Promise<T> 
 
 async function openExplore(page: Page, facilities: Facility[]) {
     await page.goto('/')
-    await expect(page.getByText(`${facilities.length} industrial facilities loaded`)).toBeVisible()
     await expect(page.getByLabel('Industrial facility').locator('option'))
         .toHaveText(['Select a facility', ...facilities.map((facility) => facility.name)])
 }
@@ -139,7 +138,6 @@ for (const facilityId of PILOT_IDS) {
             await expect(items.locator('strong')).toHaveText(consumers.map((consumer) => consumer.name))
             await expect(items.first()).toContainText(formatDistance(consumers[0].distance_km))
 
-            await expect(page.getByText('10 km · point-based Haversine distance (consumer matches)')).toBeVisible()
             await expect(page.locator('path.search-radius')).toHaveCount(1)
             await expect(page.locator('path.facility-map-marker')).toHaveCount(facilities.length)
             await expect(page.locator('path.consumer-map-marker')).toHaveCount(consumers.length)
@@ -317,7 +315,7 @@ test.describe('heat source discovery', () => {
         // Industrial facilities remain selectable under the consumer layer.
         await page.locator('path.facility-map-marker').first().dispatchEvent('click')
         await expect(page.getByRole('region', { name: /^Consumer matches for/ })).toBeVisible()
-        await page.getByRole('button', { name: 'Clear facility' }).click()
+        await page.getByRole('button', { name: 'Close facility details' }).click()
 
         await page.getByLabel('Consumer', { exact: true }).selectOption(consumer.consumer_id)
         const panel = await expectHeatSourcePanel(page)
@@ -417,7 +415,7 @@ test.describe('consumer filters', () => {
         const expected = await getJson<ConsumerSearch>(request, `/consumers?facility_id=${facilityId}&radius_km=3`)
         expect(expected.consumers.length).toBeLessThan(facility.nearby_consumers.length)
         await expectConsumers(page, panel, expected)
-        await expect(page.getByText('3 km · point-based Haversine distance (consumer matches)')).toBeVisible()
+        await expect(page.locator('path.search-radius')).toHaveCount(1)
         await expect(filters).toContainText('ranking score always uses the full 10 km')
         await expect(panel).toContainText(formatScore(facility.ranking.opportunity_score))
         expect(await page.locator('.leaflet-map-pane').getAttribute('style')).toBe(view)

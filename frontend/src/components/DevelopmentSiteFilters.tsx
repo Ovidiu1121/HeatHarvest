@@ -1,4 +1,4 @@
-import { formatDevelopmentSiteRadius } from '../developmentSites'
+import { formatDevelopmentSiteRadius, SITE_RADIUS_STEP_KM } from '../developmentSites'
 import type { DevelopmentSites, SiteFilters } from '../developmentSites'
 
 type Props = {
@@ -12,6 +12,7 @@ type Props = {
 }
 
 export default function DevelopmentSiteFilters({ filters, onChange, scoped, radiusKm, maximumRadius, counts, areaError }: Props) {
+    const radiusText = formatDevelopmentSiteRadius(radiusKm)
     return (
         <fieldset className="site-filters">
             <legend>Development site filters</legend>
@@ -40,11 +41,12 @@ export default function DevelopmentSiteFilters({ filters, onChange, scoped, radi
                         aria-invalid={!!areaError} onChange={(event) => onChange({ ...filters, maxArea: event.target.value })} />
                 </label>
                 {scoped && (
-                    <label>
-                        Development site radius ({formatDevelopmentSiteRadius(radiusKm)})
-                        <input type="range" min={Math.min(0.5, maximumRadius)} max={maximumRadius} step="any"
-                            value={radiusKm}
-                            onChange={(event) => onChange({ ...filters, radiusKm: Number(event.target.value) })} />
+                    <label className="site-radius-control" title="Minimum polygon-to-facility-footprint distance">
+                        <span>Development site radius</span>
+                        <span className="site-radius-value" aria-hidden="true">{radiusText}</span>
+                        <input type="range" min={Math.min(0.5, maximumRadius)} max={maximumRadius} step={SITE_RADIUS_STEP_KM}
+                            value={radiusKm} aria-valuetext={radiusText}
+                            onChange={(event) => onChange({ ...filters, radiusKm: event.currentTarget.valueAsNumber })} />
                     </label>
                 )}
             </div>

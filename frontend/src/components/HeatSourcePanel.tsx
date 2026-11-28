@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { formatConsumerCategory, formatConsumerCertainty, formatConsumerDistance, formatCoordinates, formatReportedEnergy, SEARCH_RADIUS_KM } from '../consumerMatching'
 import type { Consumer } from '../consumerMatching'
 import { formatThermalStatus } from '../heatSources'
@@ -11,18 +12,20 @@ export type HeatSourceState =
 type Props = {
     state: HeatSourceState
     onSelectFacility: (facilityId: string) => void
+    closeControl: ReactNode
     // RH-45: the search radius used for this result (10 km unless the map filters narrow it).
     radiusKm?: number
 } & ({ consumer: Consumer, point?: never } | { consumer?: never, point: NonNullable<Consumer['position']> })
 
 // RH-43: industrial facilities near a selected consumer or map point, nearest first.
-function HeatSourcePanel({ consumer, point, state, onSelectFacility, radiusKm = SEARCH_RADIUS_KM }: Props) {
+function HeatSourcePanel({ consumer, point, state, onSelectFacility, closeControl, radiusKm = SEARCH_RADIUS_KM }: Props) {
     const radius = `${radiusKm.toLocaleString('en', { maximumFractionDigits: 1 })} km`
     const sources = state.kind === 'result' ? state.search.sources : []
     const title = consumer?.name ?? 'selected map point'
 
     return (
         <section className="heat-source-panel" aria-label={`Heat sources near ${title}`} aria-busy={state.kind === 'loading'}>
+            {closeControl}
             <h3>{consumer?.name ?? 'Selected map point'}</h3>
             {consumer && (
                 <>
