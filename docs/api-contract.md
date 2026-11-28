@@ -90,9 +90,9 @@ The RH-11 provider `get_consumer_inventory()` loads the published `data/pilot/co
 1. Missing numerical data must be represented as null, not 0.
 2. Dates use the YYYY-MM-DD format.
 3. Distances are expressed in kilometres.
-4. Energy values are expressed in MWh.
-5. Thermal power values are expressed in MW.
-6. Temperatures and anomalies are expressed in Celsius.
+4. Legacy energy values are expressed in MWh and thermal power in MW.
+5. Legacy thermal summaries use Celsius.
+6. Evidence records state the unit documented for each indicator.
 7. Geographic coordinates use WGS84.
 8. Satellite temperature does not directly represent recoverable heat.
 9. Simulated energy values must be clearly distinguished from measured values.
@@ -122,6 +122,55 @@ data/sample/facility_example.json
 The example JSON contains fictional data for development and testing.
 
 The schema may be extended as additional functionality is implemented.
+
+## Facility evidence
+
+`GET /facilities/{facility_id}/evidence` returns version 1 evidence summaries for a known facility. The [facility evidence OpenAPI contract](facility-evidence.openapi.json) defines the wire format and the ECOSTRESS publication file schema. The response includes one result per supported source. Today those sources are Landsat and ECOSTRESS. The legacy facility, thermal summary and thermal observation routes continue to use the canonical Landsat publication. Ranking, consumer matching, heat-source discovery, development sites, scenarios and PDF reports use their existing inputs.
+
+The endpoint returns HTTP 200 when the facility is known, including when a source cannot be read. Unknown facilities return HTTP 404 with `{"detail":"Facility not found"}`. Facility catalog failures return HTTP 500 with `{"detail":"Could not load facility data"}`. Source failures carry a public reason in the result.
+
+### Availability and data quality
+
+| Source availability | Meaning |
+| --- | --- |
+| `missing` | The facility has no publication for the source. Records are empty and coverage is null. |
+| `unavailable` | The publication exists but cannot be read, has an unsupported version, fails validation or conflicts with another record. Records are empty and coverage is null. |
+| `incomplete` | The publication has usable partial results, missing or unavailable indicators, or incomplete lineage. It carries a reason and can contain zero or more records. |
+| `complete` | The publisher declares the evaluated scope and all returned indicators are available. An empty record list with that declaration means the defined scope was evaluated and yielded no records. Completeness applies to the declared scope, which can be narrower than the facility's entire history or every possible time class. |
+
+Each record describes one numeric indicator. An `available` record requires a finite value, unit and value classification. `missing` means the indicator has no supplied value and `unavailable` means a value could not be obtained or validated. Both require a null value and a reason. A documented zero is a number. An unknown observation count is null, including when the original Landsat summary omits a count and the legacy model supplies its default. Observation counts are distinct from pixel counts and counts of independent overpasses.
+
+`publication_status` describes eligibility for application consumption. Scientific `validation_status`, `confidence`, `screening_status` and availability describe independent properties. The Landsat adapter carries over the published confidence and quality notes. Unknown quality fields are null. Retrieval uncertainty identifies its statistic, unit and target. A contrast can carry its own uncertainty when the processing documents the propagation methodology.
+
+### Thermal indicators
+
+| Indicator | Unit and definition |
+| --- | --- |
+| `mean_p99_lst_contrast` | °C. Mean over usable published RH-10 scenes of p99 facility AOI LST minus p99 built-up reference LST in the same Landsat scene. |
+| `p99_lst_contrast_frequency` | Dimensionless fraction (`1`). Fraction of usable published RH-10 scenes at or above the published p99 contrast threshold, currently 1.0 °C. |
+| `median_lst_contrast` | °C. RH-27 research observation with a same-scene median AOI LST minus median built-reference LST and a UTC acquisition time. |
+| `median_of_scene_median_lst_contrasts` | °C. Median across usable ECOSTRESS scene contrasts within the declared cohort, with independent `day`, `night` and `twilight` records. |
+
+Landsat uses a 500–2,000 m reference ring around the facility perimeter and a built-up mask from ESA WorldCover v200 class 50, with at least 50% built-up coverage in 100 m cells. The adapter preserves per-facility exclusions, the reference metadata, and the published date range. Thermal resolution is nominally 100 m, and the product grid is 30 m. ECOSTRESS v002 uses nominal 70 m thermal support. RH-27 sampled the 100 m WorldCover built-up mask on the 70 m grid and used a separate cloud and land mask, QC and LST retrieval error criteria. The two statistics describe different spatial and temporal supports. Surface temperature evidence can inform investigation. Recoverable heat requires separate engineering evidence.
+
+### Publication and provenance
+
+- **Landsat** is read from the canonical `satellite_analysis` in `data/pilot/facilities.json` and enriched from the per-facility published anomaly metadata. The catalog generated by the pilot builder and the existing RH-41 publication process are the authority for application use. Its source-level `approval_ref` is null. Missing or invalid ancillary metadata makes the source incomplete while preserving the canonical summary values. See the [source inventory](RH-26-data-source-inventory.md) for USGS Landsat, WorldCover and OpenStreetMap attribution and reuse terms.
+- **ECOSTRESS** publications belong at `data/pilot/evidence/ecostress/{facility_id}.json`. RH-30 can publish a JSON `EvidencePublicationBatch` with `schema_version: 1`, `source_id: "ecostress"`, the matching `facility_id`, `publication_status: "approved"`, a repository-relative `approval_ref` and a reviewed `coverage_scope`. The coverage and primary record artifact references point to the batch. Source inputs can identify independent scene and research artifacts. Each record must be an approved, facility-scoped `ECO_L2T_LSTE.002` summary with an inclusive date range, known time class, method and reference-area definition. Complete summaries require a documented observation count and nominal resolution. Partial batches include a reason. Stage the validated artifact outside the publication location and replace the destination atomically after data-team review.
+- **RH-27 research** remains under `data/research/rh27_ecostress/`. Until RH-30 supplies an eligible batch, the API returns ECOSTRESS as `missing`. The reader validates the approval marker and its reference format. The data team records and substantiates approval through repository review. An unsuccessful obstruction-list lookup leaves actual obstruction status unknown. A `verified_clear` status requires affirmative source evidence. ECOSTRESS metadata can also carry cloud/water screening, a QC value, coverage fractions with their rule, orbit and scene identifiers, and geolocation quality with its source.
+- Contract, product and processing versions are independent. Acquisition, processing and product-production timestamps use UTC, and date-only source entries retain their available precision. Primary references are repository-relative. Preserve public source IDs and URLs, attribution, license terms and upstream artifact references when publishing. Any dataset-specific redistribution review belongs to the data publication process.
+
+### Other evidence the model can represent
+
+These repository records illustrate compatible categories. The facility endpoint currently reads the two satellite sources above.
+
+| Repository example | Representation |
+| --- | --- |
+| Petrom Brazi, 2022, 5,010,000 MWh/year electricity generation | `industrial`, `reported`, facility scope. The existing [industrial CSV](../data/pilot/industrial_data.csv) leaves reported heat empty. Future EEA records need independently confirmed facility matches and exact reported metrics. |
+| Hotmaps, 2015, 1,094.970032273 GWh/year total | `heat_demand`, `modeled`, combined pilot area scope. Cite the raster, 100 m grid, area, method and NoData rule. |
+| sEEnergies Ploiești district area, 2015, 515.766111111 GWh/year | `heat_demand`, `modeled`, district polygon scope. Both demand examples describe historical regional context. [RH-29 summary](../data/research/RH-29-heat-demand-summary.csv) |
+| FIRMS S-NPP detection, 2023-03-24 10:41 UTC, brightness 332.52 K | `thermal_detection`, `satellite_derived`, detection footprint. Preserve screening and spatial association separately from industrial causality. [RH-35 detections](../data/research/rh35_supplementary/RH-35-firms-pilot-detections.csv) |
+| ERA5-Land, 2023-01-04 22:00 UTC, 2 m air temperature 276.7887115478516 K | `meteorology`, `reanalysis`, grid-cell support and matching offset. [RH-35 matched context](../data/research/rh35_supplementary/RH-35-era5-context-matched.csv) |
 
 ## Potential development sites
 

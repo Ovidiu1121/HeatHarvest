@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, StringConstraints, TypeAdapter, Vali
 
 from app.models.consumer_search import CertaintyFilter, ConsumerSearchResult
 from app.models.development_site import DevelopmentSiteCollection, DevelopmentSiteError, DevelopmentSiteStatus
+from app.models.evidence import EvidenceError, EvidenceResponse
 from app.models.facility import Coordinates, Facility, FacilityResponse
 from app.models.heat_source import HeatSourceSearchResult
 from app.models.scenario import ScenarioRequest
@@ -25,6 +26,7 @@ from app.services.development_sites import (
     DevelopmentSiteRadiusUnavailable,
     search_development_sites,
 )
+from app.services.evidence import get_facility_evidence
 from app.services.heat_sources import find_heat_sources
 from app.services.opportunity_report import build_opportunity_report
 from app.services.ranking import RADIUS_KM, ConsumerInventory, match_consumers
@@ -202,6 +204,19 @@ def get_development_sites(
 @app.get("/facilities/{facility_id}")
 def get_facility(facility_id: str) -> FacilityResponse:
     return _with_consumer_matching(_find_facility(facility_id), get_consumer_inventory())
+
+
+@app.get(
+    "/facilities/{facility_id}/evidence",
+    summary="Read published facility evidence by source",
+    responses={
+        404: {"model": EvidenceError, "description": "Unknown facility"},
+        500: {"model": EvidenceError, "description": "Facility catalog unavailable"},
+    },
+)
+def read_facility_evidence(facility_id: str) -> EvidenceResponse:
+    """Return source-specific summaries and the availability of each publication."""
+    return get_facility_evidence(_find_facility(facility_id))
 
 
 @app.get("/facilities/{facility_id}/thermal")

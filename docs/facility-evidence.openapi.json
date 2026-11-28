@@ -1,0 +1,333 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "HeatHarvest facility evidence", "version": "1.0.0"},
+  "paths": {
+    "/facilities/{facility_id}/evidence": {
+      "get": {
+        "summary": "Read published facility evidence by source",
+        "description": "Returns reviewed publication summaries and source-local availability. Complete coverage is relative to the declared publication scope. Scientific validation and publication approval are independent. See api-contract.md for publication rules and indicator definitions.",
+        "parameters": [{"name": "facility_id", "in": "path", "required": true, "schema": {"type": "string"}}],
+        "responses": {
+          "200": {
+            "description": "Source-specific evidence results",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/EvidenceResponse"}}}
+          },
+          "404": {
+            "description": "Unknown facility",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/EvidenceError"}}}
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HTTPValidationError"}}}
+          },
+          "500": {
+            "description": "Facility catalog unavailable",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/EvidenceError"}}}
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EvidenceSource": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "minLength": 1, "pattern": "\\S"},
+          "name": {"type": "string", "minLength": 1, "pattern": "\\S"},
+          "product_id": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null},
+          "product_version": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null},
+          "record_id": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null},
+          "collection_ids": {"type": "array", "items": {"type": "string", "minLength": 1, "pattern": "\\S"}},
+          "url": {
+            "anyOf": [{"type": "string", "pattern": "^https?://[^/\\s?#@]+([/?#][^\\s]*)?$"},{"type": "null"}],
+            "default": null
+          }
+        },
+        "required": ["id", "name"]
+      },
+      "EvidenceScope": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {"type": "string", "enum": ["facility", "area"]},
+          "id": {"type": "string", "minLength": 1, "pattern": "\\S"},
+          "support": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null},
+          "geometry_ref": {
+            "anyOf": [{"type": "string", "pattern": "^(data|docs|processing)/[A-Za-z0-9_./-]+$"},{"type": "null"}],
+            "default": null
+          },
+          "crs": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null},
+          "nominal_resolution_m": {"anyOf": [{"type": "number", "exclusiveMinimum": 0},{"type": "null"}], "default": null},
+          "grid_spacing_m": {"anyOf": [{"type": "number", "exclusiveMinimum": 0},{"type": "null"}], "default": null}
+        },
+        "required": ["kind", "id"]
+      },
+      "EvidenceTime": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "acquired_at": {"anyOf": [{"type": "string", "format": "date-time"},{"type": "null"}], "default": null},
+          "observation_date": {"anyOf": [{"type": "string", "format": "date"},{"type": "null"}], "default": null},
+          "start_date": {"anyOf": [{"type": "string", "format": "date"},{"type": "null"}], "default": null},
+          "end_date": {"anyOf": [{"type": "string", "format": "date"},{"type": "null"}], "default": null},
+          "reference_year": {"anyOf": [{"type": "integer", "minimum": 1, "maximum": 9999},{"type": "null"}], "default": null},
+          "publication_year": {"anyOf": [{"type": "integer", "minimum": 1, "maximum": 9999},{"type": "null"}], "default": null}
+        }
+      },
+      "ReferenceArea": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "definition": {"type": "string", "minLength": 1, "pattern": "\\S"},
+          "geometry_ref": {
+            "anyOf": [{"type": "string", "pattern": "^(data|docs|processing)/[A-Za-z0-9_./-]+$"},{"type": "null"}],
+            "default": null
+          },
+          "inner_m": {"anyOf": [{"type": "number", "minimum": 0},{"type": "null"}], "default": null},
+          "outer_m": {"anyOf": [{"type": "number", "exclusiveMinimum": 0},{"type": "null"}], "default": null},
+          "neighbour_buffer_m": {"anyOf": [{"type": "number", "minimum": 0},{"type": "null"}], "default": null},
+          "excluded_facility_ids": {"type": "array", "items": {"type": "string", "minLength": 1, "pattern": "\\S"}},
+          "classification": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null},
+          "classification_grid_m": {"anyOf": [{"type": "number", "exclusiveMinimum": 0},{"type": "null"}], "default": null},
+          "minimum_built_fraction": {"anyOf": [{"type": "number", "minimum": 0, "maximum": 1},{"type": "null"}], "default": null},
+          "ring_area_ha": {"anyOf": [{"type": "number", "exclusiveMinimum": 0},{"type": "null"}], "default": null}
+        },
+        "required": ["definition"]
+      },
+      "EvidenceProcessing": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "method_id": {"type": "string", "minLength": 1, "pattern": "\\S"},
+          "definition": {"type": "string", "minLength": 1, "pattern": "\\S"},
+          "version": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null},
+          "processed_at": {"anyOf": [{"type": "string", "format": "date-time"},{"type": "null"}], "default": null},
+          "reference_area": {"anyOf": [{"$ref": "#/components/schemas/ReferenceArea"},{"type": "null"}], "default": null}
+        },
+        "required": ["method_id", "definition"]
+      },
+      "EvidenceUncertainty": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "statistic": {"type": "string", "minLength": 1, "pattern": "\\S"},
+          "value": {"type": "number", "minimum": 0},
+          "unit": {"type": "string", "minLength": 1, "pattern": "\\S"},
+          "target": {"type": "string", "enum": ["retrieval", "indicator"]},
+          "support": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null},
+          "propagation_method": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null}
+        },
+        "required": ["statistic", "value", "unit", "target"]
+      },
+      "EvidenceQuality": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "screening_profile": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null},
+          "screening_status": {
+            "anyOf": [{"type": "string", "enum": ["passed", "failed", "not_assessed"]},{"type": "null"}],
+            "default": null
+          },
+          "validation_status": {
+            "anyOf": [
+              {"type": "string", "enum": ["unassessed", "provisional", "reviewed", "field_validated"]},
+              {"type": "null"}
+            ],
+            "default": null
+          },
+          "confidence": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null},
+          "limitations": {"type": "array", "items": {"type": "string", "minLength": 1, "pattern": "\\S"}},
+          "uncertainty": {"type": "array", "items": {"$ref": "#/components/schemas/EvidenceUncertainty"}}
+        }
+      },
+      "EcostressQuality": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "orbit_id": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null},
+          "tile_id": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null},
+          "cloud_filtered": {"anyOf": [{"type": "boolean"},{"type": "null"}], "default": null},
+          "water_filtered": {"anyOf": [{"type": "boolean"},{"type": "null"}], "default": null},
+          "qc": {"anyOf": [{"type": "integer", "minimum": 0},{"type": "null"}], "default": null},
+          "coverage_rule": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null},
+          "aoi_coverage_fraction": {"anyOf": [{"type": "number", "minimum": 0, "maximum": 1},{"type": "null"}], "default": null},
+          "reference_coverage_fraction": {"anyOf": [{"type": "number", "minimum": 0, "maximum": 1},{"type": "null"}], "default": null},
+          "geolocation_quality": {
+            "anyOf": [{"type": "string", "enum": ["best", "good", "suspect", "poor", "conflicting"]},{"type": "null"}],
+            "default": null
+          },
+          "geolocation_source": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null},
+          "obstruction_list_match": {"anyOf": [{"type": "boolean"},{"type": "null"}], "default": null},
+          "obstruction_source": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null},
+          "obstruction_status": {
+            "anyOf": [{"type": "string", "enum": ["reported", "verified_clear"]},{"type": "null"}],
+            "default": null
+          }
+        }
+      },
+      "ThermalDetails": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "platform": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null},
+          "scene_id": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null},
+          "time_class": {
+            "anyOf": [{"type": "string", "enum": ["day", "night", "twilight"]},{"type": "null"}],
+            "default": null
+          },
+          "threshold_c": {"anyOf": [{"type": "number"},{"type": "null"}], "default": null},
+          "ecostress": {"anyOf": [{"$ref": "#/components/schemas/EcostressQuality"},{"type": "null"}], "default": null}
+        }
+      },
+      "EvidenceProvenance": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "artifact_ref": {"type": "string", "pattern": "^(data|docs|processing)/[A-Za-z0-9_./-]+$"},
+          "artifact_locator": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null},
+          "inputs": {"type": "array", "items": {"type": "string", "pattern": "^(data|docs|processing)/[A-Za-z0-9_./-]+$"}},
+          "product_produced_at": {"anyOf": [{"type": "string", "format": "date-time"},{"type": "null"}], "default": null},
+          "license": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null},
+          "license_url": {
+            "anyOf": [{"type": "string", "pattern": "^https?://[^/\\s?#@]+([/?#][^\\s]*)?$"},{"type": "null"}],
+            "default": null
+          },
+          "attribution": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null}
+        },
+        "required": ["artifact_ref"]
+      },
+      "EvidenceRecord": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "evidence_id": {"type": "string", "minLength": 1, "pattern": "\\S"},
+          "category": {
+            "type": "string",
+            "enum": ["thermal", "industrial", "heat_demand", "thermal_detection", "meteorology"]
+          },
+          "level": {"type": "string", "enum": ["summary", "observation"]},
+          "source": {"$ref": "#/components/schemas/EvidenceSource"},
+          "scope": {"$ref": "#/components/schemas/EvidenceScope"},
+          "time": {"anyOf": [{"$ref": "#/components/schemas/EvidenceTime"},{"type": "null"}], "default": null},
+          "indicator": {"type": "string", "minLength": 1, "pattern": "\\S"},
+          "value": {"anyOf": [{"type": "number"},{"type": "null"}]},
+          "unit": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}]},
+          "value_class": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["measured", "satellite_derived", "modeled", "reanalysis", "reported", "assumption_based"]
+              },
+              {"type": "null"}
+            ]
+          },
+          "availability": {"type": "string", "enum": ["available", "missing", "unavailable"]},
+          "reason": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null},
+          "valid_observation_count": {"anyOf": [{"type": "integer", "minimum": 0},{"type": "null"}], "default": null},
+          "processing": {"anyOf": [{"$ref": "#/components/schemas/EvidenceProcessing"},{"type": "null"}], "default": null},
+          "quality": {"anyOf": [{"$ref": "#/components/schemas/EvidenceQuality"},{"type": "null"}], "default": null},
+          "thermal": {"anyOf": [{"$ref": "#/components/schemas/ThermalDetails"},{"type": "null"}], "default": null},
+          "provenance": {"$ref": "#/components/schemas/EvidenceProvenance"},
+          "publication_status": {"type": "string", "enum": ["draft", "research", "approved"]}
+        },
+        "required": [
+          "evidence_id",
+          "category",
+          "level",
+          "source",
+          "scope",
+          "indicator",
+          "value",
+          "unit",
+          "value_class",
+          "availability",
+          "provenance",
+          "publication_status"
+        ]
+      },
+      "EvidenceCoverage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "description": {"type": "string", "minLength": 1, "pattern": "\\S"},
+          "artifact_ref": {"type": "string", "pattern": "^(data|docs|processing)/[A-Za-z0-9_./-]+$"}
+        },
+        "required": ["description", "artifact_ref"]
+      },
+      "EvidenceSourceResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source_id": {"type": "string", "minLength": 1, "pattern": "\\S"},
+          "availability": {"type": "string", "enum": ["missing", "unavailable", "incomplete", "complete"]},
+          "reason": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null},
+          "coverage_scope": {"anyOf": [{"$ref": "#/components/schemas/EvidenceCoverage"},{"type": "null"}], "default": null},
+          "approval_ref": {
+            "anyOf": [{"type": "string", "pattern": "^(data|docs|processing)/[A-Za-z0-9_./-]+$"},{"type": "null"}],
+            "default": null
+          },
+          "records": {"type": "array", "items": {"$ref": "#/components/schemas/EvidenceRecord"}}
+        },
+        "required": ["source_id", "availability", "records"]
+      },
+      "EvidenceResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema_version": {"type": "integer", "minimum": 1, "maximum": 1},
+          "facility_id": {"type": "string", "minLength": 1, "pattern": "\\S"},
+          "sources": {"type": "array", "items": {"$ref": "#/components/schemas/EvidenceSourceResult"}}
+        },
+        "required": ["schema_version", "facility_id", "sources"]
+      },
+      "EvidencePublicationBatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema_version": {"type": "integer", "minimum": 1, "maximum": 1},
+          "source_id": {"type": "string", "const": "ecostress"},
+          "facility_id": {"type": "string", "minLength": 1, "pattern": "\\S"},
+          "publication_status": {"type": "string", "const": "approved"},
+          "approval_ref": {"type": "string", "pattern": "^(data|docs|processing)/[A-Za-z0-9_./-]+$"},
+          "coverage_scope": {"$ref": "#/components/schemas/EvidenceCoverage"},
+          "availability": {"type": "string", "enum": ["incomplete", "complete"]},
+          "reason": {"anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"},{"type": "null"}], "default": null},
+          "records": {"type": "array", "items": {"$ref": "#/components/schemas/EvidenceRecord"}}
+        },
+        "required": [
+          "schema_version",
+          "source_id",
+          "facility_id",
+          "publication_status",
+          "approval_ref",
+          "coverage_scope",
+          "availability",
+          "records"
+        ]
+      },
+      "EvidenceError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"detail": {"type": "string"}},
+        "required": ["detail"]
+      },
+      "HTTPValidationError": {
+        "type": "object",
+        "properties": {"detail": {"type": "array", "items": {"$ref": "#/components/schemas/ValidationError"}}}
+      },
+      "ValidationError": {
+        "type": "object",
+        "properties": {
+          "loc": {"type": "array", "items": {"anyOf": [{"type": "string"},{"type": "integer"}]}},
+          "msg": {"type": "string"},
+          "type": {"type": "string"},
+          "input": {},
+          "ctx": {"type": "object"}
+        },
+        "required": ["loc", "msg", "type"]
+      }
+    }
+  }
+}
