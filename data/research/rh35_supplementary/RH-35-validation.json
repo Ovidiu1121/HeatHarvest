@@ -1,0 +1,57 @@
+{
+  "firms_input_rows": 21604,
+  "firms_bbox_rows": 81,
+  "firms_pilot_rows": 48,
+  "firms_pilot_distinct_days": 22,
+  "firms_pilot_by_year": {
+    "2023": 35,
+    "2024": 1,
+    "2025": 12
+  },
+  "firms_pilot_by_daynight": {
+    "D": 37,
+    "N": 11
+  },
+  "firms_pilot_by_type": {
+    "0": 48
+  },
+  "firms_within_500m_unique": 11,
+  "firms_inside_unique": 7,
+  "pilot_area_km2": 590.2146223634217,
+  "era_rows": 2365,
+  "era_unique_acquisitions": 473,
+  "era_complete_rows": 2360,
+  "era_missing_acquisitions": [
+    "2026_11_23_125251_47545_008_35TMK"
+  ],
+  "era_distinct_cells": 3,
+  "era_max_instant_offset_minutes": 29.966666666666665,
+  "conservative_complete_rows": 603,
+  "verified_geo_conservative_complete_rows": 130,
+  "negative_solar_rows": 18,
+  "negative_precipitation_rows": 19,
+  "era_summary_by_solar": {
+    "day": {
+      "air_temperature_c": 18.548608398437523,
+      "solar_radiation_w_m2_raw": 370.6202777777778,
+      "wind_speed_m_s": 1.8923435558524397
+    },
+    "night": {
+      "air_temperature_c": 8.36713562011721,
+      "solar_radiation_w_m2_raw": 0.0,
+      "wind_speed_m_s": 1.8870620526659159
+    },
+    "twilight": {
+      "air_temperature_c": 8.647889709472679,
+      "solar_radiation_w_m2_raw": 1.053611111111111,
+      "wind_speed_m_s": 1.6871431432698871
+    }
+  },
+  "source_sha256": {
+    "firms": "99fef019e37387ccd94252b4000a103d26796ae884e504ef6d05bb46c10092e6",
+    "era": "562c4244713dd1bac2740481cec09de1f975ef2874690887d223d16b63c5059e",
+    "rh27": "9a47b9be60c5febefd12ff03480d3b71e058d09aa59c07b0b3e4f7942f82edee",
+    "perimeters": "3be0b2c828f67afce0b2590397a437d33f7aeee0bf10ff4db572b91c2325d289",
+    "area": "fd9c5d6dbfc9ec959578c6ecec0f530c4ed7215dc75f61c6bfb2ba857ce3d337"
+  }
+}

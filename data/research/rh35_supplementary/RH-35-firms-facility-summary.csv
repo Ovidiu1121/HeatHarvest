@@ -1,0 +1,6 @@
+facility_id,inside_or_boundary,within_250m,within_500m,within_1000m,distinct_days_within_500m
+plo_001,6,9,9,9,3
+plo_002,0,0,0,0,0
+plo_003,0,0,0,0,0
+plo_004,1,2,2,4,2
+plo_005,0,0,0,0,0
