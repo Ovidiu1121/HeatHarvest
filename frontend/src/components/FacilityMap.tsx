@@ -51,7 +51,8 @@ const externalLeafletPrefix = typeof leafletPrefix === 'string'
     : leafletPrefix
 
 type Position = NonNullable<Facility['position']>
-export type MapView = { center: Position, zoom: number }
+type MapView = { center: Position, zoom: number }
+export type FacilityMapTarget = { view: MapView | null }
 const DEFAULT_VIEW: MapView = { center: [44.92, 26.03], zoom: 11 }
 
 type OpportunityLayer = 'sites' | 'consumers' | 'both'
@@ -70,16 +71,15 @@ type Props = {
     selectedId: string
     onSelect: (facilityId: string) => void
     onOpenThermalEvidence: (facilityId: string) => void
-    view: MapView | null
-    onViewChange: (view: MapView) => void
+    target: FacilityMapTarget | null
 }
 
-function MapInteractions({ initialFit, ready, facilities, sites, onViewChange, onPick }: {
+function MapInteractions({ initialFit, ready, facilities, sites, target, onPick }: {
     initialFit: boolean
     ready: boolean
     facilities: Facility[]
     sites: DevelopmentSite[]
-    onViewChange: Props['onViewChange']
+    target: Props['target']
     onPick: ((point: Position) => void) | null
 }) {
     const map = useMap()
@@ -91,20 +91,27 @@ function MapInteractions({ initialFit, ready, facilities, sites, onViewChange, o
         },
         dragstart: () => { fitPending.current = false },
         zoomstart: () => { fitPending.current = false },
-        moveend: () => {
-            const center = map.getCenter()
-            onViewChange({ center: [center.lat, center.lng], zoom: map.getZoom() })
-        },
     })
 
     useEffect(() => {
+        const container = map.getContainer()
         const observer = new ResizeObserver(() => {
             // Leaflet adjusts its pane offset for the new size, preserving the geographic center.
-            map.invalidateSize({ animate: false })
+            if (container.clientWidth) map.invalidateSize({ animate: false })
         })
-        observer.observe(map.getContainer())
+        observer.observe(container)
         return () => observer.disconnect()
     }, [map])
+
+    useEffect(() => {
+        if (!target) return
+        fitPending.current = false
+        map.closePopup()
+        if (target.view) {
+            map.invalidateSize({ animate: false })
+            map.setView(target.view.center, target.view.zoom, { animate: false })
+        }
+    }, [map, target])
 
     useEffect(() => {
         if (!initialFit) fitPending.current = false
@@ -121,8 +128,7 @@ function MapInteractions({ initialFit, ready, facilities, sites, onViewChange, o
     return null
 }
 
-function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onViewChange }: Props) {
-    const [initialView] = useState(view)
+function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target }: Props) {
     const mapRef = useRef<LeafletMap>(null)
     const facilitySelectRef = useRef<HTMLSelectElement>(null)
     const consumerSelectRef = useRef<HTMLSelectElement>(null)
@@ -146,7 +152,13 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
     const [rememberedConsumer, setRememberedConsumer] = useState<Consumer>()
     const [rememberedSiteId, setRememberedSiteId] = useState('')
     const [pickingPoint, setPickingPoint] = useState(false)
-    const [allowInitialFit, setAllowInitialFit] = useState(initialView === null && !selectedId)
+    const [allowInitialFit, setAllowInitialFit] = useState(!selectedId)
+    const [previousTarget, setPreviousTarget] = useState(target)
+    if (previousTarget !== target) {
+        setPreviousTarget(target)
+        setFocus(null)
+        setPickingPoint(false)
+    }
     const showSites = layer !== 'consumers'
     const showConsumers = layer !== 'sites'
 
@@ -626,13 +638,13 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
                 <div className="explore-map">
                     {/* Messages float over the map's top edge, so showing one never pushes the map down. */}
                     {statusMessages.length > 0 && <div className="explore-status">{statusMessages}</div>}
-                    <MapContainer ref={mapRef} attributionControl={false} center={(initialView ?? DEFAULT_VIEW).center}
-                        zoom={(initialView ?? DEFAULT_VIEW).zoom} scrollWheelZoom className="facility-map">
+                    <MapContainer ref={mapRef} attributionControl={false} center={DEFAULT_VIEW.center}
+                        zoom={DEFAULT_VIEW.zoom} scrollWheelZoom className="facility-map">
                         <AttributionControl prefix={externalLeafletPrefix} />
                         <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
                             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
                         <MapInteractions initialFit={allowInitialFit} ready={facilityState !== null && siteState !== null}
-                            facilities={facilities} sites={sites} onViewChange={onViewChange} onPick={pickingPoint ? pickPoint : null} />
+                            facilities={facilities} sites={sites} target={target} onPick={pickingPoint ? pickPoint : null} />
                         {siteFootprint && (
                             <Pane name="development-site-search-area" style={{ zIndex: 390, pointerEvents: 'none' }}>
                                 <SVGOverlay key={selectedId} bounds={siteFootprint.bounds} className="site-search-area" interactive={false}
@@ -679,9 +691,10 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, view, onView
                             const associated = associatedIds.has(facility.id)
                             return (
                                 <CircleMarker key={facility.id} center={facility.position} radius={isSelected || associated ? 11 : 9}
+                                className="facility-map-marker"
                                     bubblingMouseEvents={false} eventHandlers={{ click: () => selectFacility(facility.id, true) }}
                                     pathOptions={{ color: associated ? '#2b70cd' : isSelected ? '#472d1b' : '#ffffff', fillColor: '#ff9b50', fillOpacity: 0.95,
-                                        weight: associated ? 4 : isSelected ? 3 : 2, className: 'facility-map-marker' }}>
+                                        weight: associated ? 4 : isSelected ? 3 : 2 }}>
                                     <Popup autoPan={false}>
                                         <strong>{facility.name}</strong>
                                         <p>Sector: {facility.sector ?? 'Unknown'}</p>

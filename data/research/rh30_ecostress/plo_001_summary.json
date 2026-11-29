@@ -1,0 +1,284 @@
+{
+  "facility_id": "plo_001",
+  "source": {
+    "id": "ecostress",
+    "sensor": "ECOSTRESS",
+    "product_id": "ECO_L2T_LSTE.002",
+    "product_version": "002",
+    "collection_id": "NASA/ECOSTRESS/L2T_LSTE/V2",
+    "doi": "10.5067/ECOSTRESS/ECO_L2T_LSTE.002",
+    "nominal_resolution_m": 70
+  },
+  "method": {
+    "id": "rh30_ecostress_aoi_minus_built_reference",
+    "version": "1",
+    "contrast": "Median AOI LST minus median built-reference LST for the same scene",
+    "pixel_rule": "Positive LST, separate clear cloud band, land, mandatory QC 0 or 1, 0 < LST_err <= 3 K",
+    "minimum_region_coverage": 0.5,
+    "reference": "ESA WorldCover 2021 v200, >= 50% built at 100 m, sampled on the ECOSTRESS grid",
+    "units": {
+      "temperature": "\u00b0C",
+      "contrast": "\u00b0C",
+      "retrieval_error": "K",
+      "view_zenith": "deg"
+    },
+    "solar_thresholds_deg": {
+      "day_minimum": 0,
+      "night_maximum": -6
+    }
+  },
+  "input_files": [
+    {
+      "role": "quality_csv",
+      "filename": "RH27_quality_plo_001.csv",
+      "sha256": "462eaba8a0c52effb55140ef2d0e9cee058bc3f6205e63447031895121ba182a"
+    },
+    {
+      "role": "nasa_obstruction_list",
+      "filename": "obst_all_sort.txt",
+      "sha256": "dfceb418ba111fae4db89816442ffd540b7c57b0e1e9cc51b6163a1efee5b26a"
+    },
+    {
+      "role": "nasa_geolocation_list",
+      "filename": "qa_20250423-present.txt",
+      "sha256": "90d0c526a229861cc665d55b071e0f4ab12dec53e348f37e12030837714fc16b"
+    },
+    {
+      "role": "classified_acquisition_csv",
+      "filename": "RH27_ECOSTRESS_Acquisition_Classified.csv",
+      "sha256": "ec58dee9dc6afb1275c2b3ea04f69ca30c314f2a151c7cc18c9327323182ec15"
+    }
+  ],
+  "date_sensitivity_windows_utc": {
+    "instrument_noise_date_sensitivity": {
+      "start": "2025-05-15",
+      "end_exclusive": "2025-07-02"
+    },
+    "lst_error_production_warning_acquisition_proxy": {
+      "start": "2025-12-16",
+      "end_exclusive": "2026-06-11"
+    }
+  },
+  "counts": {
+    "input": 473,
+    "pixel_screened": 155,
+    "list_screened": 139,
+    "conservative": 118,
+    "favorable_geolocation_conservative": 26
+  },
+  "cohorts": {
+    "day": {
+      "input": {
+        "observations": 289,
+        "distinct_orbits": 278,
+        "orbits_with_multiple_rows": 11,
+        "distinct_acquisitions": 289,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": "2023-01-30T12:46:18Z",
+        "last_acquired_at": "2026-11-23T12:52:51Z"
+      },
+      "pixel_screened": {
+        "observations": 108,
+        "distinct_orbits": 108,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 108,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": "2023-01-30T12:46:18Z",
+        "last_acquired_at": "2026-11-22T13:41:01Z",
+        "contrast_deg_c": {
+          "median": 0.796957013078222,
+          "mean": 0.8135979834540225,
+          "minimum": -7.029517764136905,
+          "maximum": 4.073271422826949
+        }
+      },
+      "list_screened": {
+        "observations": 99,
+        "distinct_orbits": 99,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 99,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": "2023-01-30T12:46:18Z",
+        "last_acquired_at": "2026-11-22T13:41:01Z",
+        "contrast_deg_c": {
+          "median": 0.8371043005456127,
+          "mean": 0.9149976478556309,
+          "minimum": -6.480055450243203,
+          "maximum": 4.073271422826949
+        }
+      },
+      "conservative": {
+        "observations": 79,
+        "distinct_orbits": 79,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 79,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": "2023-01-30T12:46:18Z",
+        "last_acquired_at": "2026-11-22T13:41:01Z",
+        "contrast_deg_c": {
+          "median": 0.7952988568474275,
+          "mean": 0.8613968289115373,
+          "minimum": -6.480055450243203,
+          "maximum": 3.858805986759414
+        }
+      },
+      "favorable_geolocation_conservative": {
+        "observations": 20,
+        "distinct_orbits": 20,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 20,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": "2025-07-03T03:24:09Z",
+        "last_acquired_at": "2026-10-10T06:49:56Z",
+        "contrast_deg_c": {
+          "median": 2.122565195424942,
+          "mean": 1.4086045362216926,
+          "minimum": -2.785001118977867,
+          "maximum": 3.476361361416906
+        }
+      }
+    },
+    "night": {
+      "input": {
+        "observations": 152,
+        "distinct_orbits": 134,
+        "orbits_with_multiple_rows": 18,
+        "distinct_acquisitions": 152,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": "2023-01-04T22:29:19Z",
+        "last_acquired_at": "2026-11-15T16:03:19Z"
+      },
+      "pixel_screened": {
+        "observations": 41,
+        "distinct_orbits": 41,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 41,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": "2023-01-04T22:29:19Z",
+        "last_acquired_at": "2026-11-07T00:50:42Z",
+        "contrast_deg_c": {
+          "median": 1.1209774925595237,
+          "mean": 1.1145286711158602,
+          "minimum": -2.8618014680237334,
+          "maximum": 3.682539619073907
+        }
+      },
+      "list_screened": {
+        "observations": 36,
+        "distinct_orbits": 36,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 36,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": "2023-01-04T22:29:19Z",
+        "last_acquired_at": "2026-11-07T00:50:42Z",
+        "contrast_deg_c": {
+          "median": 1.1504850841703869,
+          "mean": 1.129311330815276,
+          "minimum": -2.8618014680237334,
+          "maximum": 3.682539619073907
+        }
+      },
+      "conservative": {
+        "observations": 35,
+        "distinct_orbits": 35,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 35,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": "2023-01-04T22:29:19Z",
+        "last_acquired_at": "2026-11-07T00:50:42Z",
+        "contrast_deg_c": {
+          "median": 1.1209774925595237,
+          "mean": 1.0563619511507436,
+          "minimum": -2.8618014680237334,
+          "maximum": 3.6405786536709748
+        }
+      },
+      "favorable_geolocation_conservative": {
+        "observations": 6,
+        "distinct_orbits": 6,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 6,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": "2025-04-25T01:46:29Z",
+        "last_acquired_at": "2026-09-04T20:45:24Z",
+        "contrast_deg_c": {
+          "median": 1.4375223745809533,
+          "mean": 1.3527304781330518,
+          "minimum": -0.6130774410621704,
+          "maximum": 3.6405786536709748
+        }
+      }
+    },
+    "twilight": {
+      "input": {
+        "observations": 32,
+        "distinct_orbits": 27,
+        "orbits_with_multiple_rows": 5,
+        "distinct_acquisitions": 32,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": "2023-01-23T15:12:10Z",
+        "last_acquired_at": "2026-11-16T15:14:53Z"
+      },
+      "pixel_screened": {
+        "observations": 6,
+        "distinct_orbits": 6,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 6,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": "2023-07-10T02:07:10Z",
+        "last_acquired_at": "2026-09-01T03:09:54Z",
+        "contrast_deg_c": {
+          "median": 1.026266098022461,
+          "mean": 1.211430880787365,
+          "minimum": 0.13107878299070563,
+          "maximum": 2.767617376274462
+        }
+      },
+      "list_screened": {
+        "observations": 4,
+        "distinct_orbits": 4,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 4,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": "2023-07-10T02:07:10Z",
+        "last_acquired_at": "2025-04-21T03:21:37Z",
+        "contrast_deg_c": {
+          "median": 1.026266098022461,
+          "mean": 1.2918793720154027,
+          "minimum": 0.3473679157422268,
+          "maximum": 2.767617376274462
+        }
+      },
+      "conservative": {
+        "observations": 4,
+        "distinct_orbits": 4,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 4,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": "2023-07-10T02:07:10Z",
+        "last_acquired_at": "2025-04-21T03:21:37Z",
+        "contrast_deg_c": {
+          "median": 1.026266098022461,
+          "mean": 1.2918793720154027,
+          "minimum": 0.3473679157422268,
+          "maximum": 2.767617376274462
+        }
+      },
+      "favorable_geolocation_conservative": {
+        "observations": 0,
+        "distinct_orbits": 0,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 0,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": null,
+        "last_acquired_at": null,
+        "contrast_deg_c": {
+          "median": null,
+          "mean": null,
+          "minimum": null,
+          "maximum": null
+        }
+      }
+    }
+  }
+}

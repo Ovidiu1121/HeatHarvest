@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { TEST_API_URL as API, useTestBackend } from './testBackend'
+import { TEST_API_URL as API, useTestBackend, collapseHeroVisualization } from './testBackend'
 
 const EMPTY_TILE = Buffer.from(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aH0QAAAAASUVORK5CYII=', 'base64',
@@ -55,6 +55,7 @@ async function expectSameView(page: Page, original: number[][]) {
 }
 
 test.beforeEach(async ({ page }) => {
+    await collapseHeroVisualization(page)
     await useTestBackend(page)
     await page.route('https://*.tile.openstreetmap.org/**', (route) => route.fulfill({ contentType: 'image/png', body: EMPTY_TILE }))
 })
@@ -338,6 +339,8 @@ for (const width of [375, 768, 1440]) {
         await expect(slider(page)).toHaveAttribute('step', '0.01')
         await expect(slider(page)).toHaveAttribute('aria-valuetext', '10 km')
         await expect(searchArea(page)).toBeVisible()
+        // Bring the popover into view first; otherwise moving the slider scrolls the page and shifts every box.
+        await filterBox.scrollIntoViewIfNeeded()
         const before = await Promise.all([filterBox.boundingBox(), sliderControl.boundingBox(), slider(page).boundingBox()])
         await slider(page).fill('4.4')
         await expect(sliderControl.locator('.site-radius-value')).toHaveText('4.4 km')

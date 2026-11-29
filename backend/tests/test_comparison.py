@@ -134,7 +134,7 @@ class FictionalComparisonTests(unittest.TestCase):
         self.assertFalse(row["thermal"]["published"])
         gaps = " ".join(row["data_gaps"])
         for expected in ("coordinates are missing", "consumer inventory is unavailable", "No geographic priority",
-                         "No reported energy figures", "No published satellite observations",
+                         "No reported energy figures", "No published Landsat observations",
                          "Development site data is unavailable"):
             self.assertIn(expected, gaps)
 

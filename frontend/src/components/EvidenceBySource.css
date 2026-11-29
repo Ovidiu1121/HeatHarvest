@@ -195,3 +195,26 @@
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
 }
+
+.evidence-cohort {
+    display: grid;
+    gap: 10px;
+}
+
+.evidence-cohort + .evidence-cohort {
+    padding-top: 12px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.evidence-cohort h5 {
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.evidence-values dd.evidence-description {
+    display: block;
+    width: 100%;
+    text-align: left;
+    color: var(--text-subtle);
+    font-size: 0.82rem;
+}

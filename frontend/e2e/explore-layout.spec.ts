@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { APIRequestContext, Page } from '@playwright/test'
-import { TEST_API_URL as API, useTestBackend } from './testBackend'
+import { TEST_API_URL as API, useTestBackend, collapseHeroVisualization } from './testBackend'
 
 // RH-51: the Explore workspace. Map and panel share one height, the map never moves on selection,
 // and the panel navigates between results and details with back buttons.
@@ -12,6 +12,7 @@ const FACILITY = 'plo_002'
 let browserErrors: string[] = []
 
 test.beforeEach(async ({ page }) => {
+    await collapseHeroVisualization(page)
     browserErrors = []
     page.on('pageerror', (error) => browserErrors.push(error.message))
     page.on('console', (message) => {

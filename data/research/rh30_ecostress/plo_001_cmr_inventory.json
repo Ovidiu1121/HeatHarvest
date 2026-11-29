@@ -1,0 +1,899 @@
+{
+  "checked_at_utc": "2026-11-29T14:21:08.907565Z",
+  "collection_concept_id": "C2076090826-LPCLOUD",
+  "cmr_search_endpoint": "https://cmr.earthdata.nasa.gov/search/granules.umm_json",
+  "input": {
+    "role": "draft_observations",
+    "filename": "observations.jsonl",
+    "sha256": "d2ada4d7009f1755de9527aac279793e29ccb878a00109750405fc57e8757263"
+  },
+  "counts": {
+    "matched": 26
+  },
+  "observations": [
+    {
+      "gee_image_id": "2025_04_25_014629_38557_011_35TMK",
+      "acquired_at_utc": "2025-04-25T01:46:29Z",
+      "orbit_id": 38557,
+      "scene_id": 11,
+      "mgrs_tile": "35TMK",
+      "solar_class": "night",
+      "nasa_list_geolocation_qa": "Best",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_38557_011_35TMK_20250425T014629_0713_01",
+        "producer_filename_suffix": "0713_01",
+        "concept_id": "G3510039841-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2025-04-26T11:05:52.939Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G3510039841-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2025-04-25T01:46:29.573Z",
+        "production_timestamp_utc": "2025-04-26T10:06:26.852Z",
+        "pge_version": "v1.14.0",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_38557_011_35TMK_20250425T014629_0713_01/ECOv002_L2T_LSTE_38557_011_35TMK_20250425T014629_0713_01.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_38557_011_35TMK_20250425T014629_0713_01/ECOv002_L2T_LSTE_38557_011_35TMK_20250425T014629_0713_01.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_38557_011_35TMK_20250425T014629_0713_01"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2025_07_03_032409_39636_014_35TMK",
+      "acquired_at_utc": "2025-07-03T03:24:09Z",
+      "orbit_id": 39636,
+      "scene_id": 14,
+      "mgrs_tile": "35TMK",
+      "solar_class": "day",
+      "nasa_list_geolocation_qa": "Best",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_39636_014_35TMK_20250703T032409_0713_01",
+        "producer_filename_suffix": "0713_01",
+        "concept_id": "G3590895029-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2025-07-04T14:48:37.863Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G3590895029-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2025-07-03T03:24:09.699Z",
+        "production_timestamp_utc": "2025-07-04T08:47:56.322Z",
+        "pge_version": "v1.14.0",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_39636_014_35TMK_20250703T032409_0713_01/ECOv002_L2T_LSTE_39636_014_35TMK_20250703T032409_0713_01.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_39636_014_35TMK_20250703T032409_0713_01/ECOv002_L2T_LSTE_39636_014_35TMK_20250703T032409_0713_01.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_39636_014_35TMK_20250703T032409_0713_01"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2025_07_21_200307_39926_002_35TMK",
+      "acquired_at_utc": "2025-07-21T20:03:07Z",
+      "orbit_id": 39926,
+      "scene_id": 2,
+      "mgrs_tile": "35TMK",
+      "solar_class": "night",
+      "nasa_list_geolocation_qa": "Best",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_39926_002_35TMK_20250721T200307_0713_01",
+        "producer_filename_suffix": "0713_01",
+        "concept_id": "G3620643670-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2025-07-23T22:16:41.909Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G3620643670-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2025-07-21T20:03:07.845Z",
+        "production_timestamp_utc": "2025-07-23T21:41:57.999Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_39926_002_35TMK_20250721T200307_0713_01/ECOv002_L2T_LSTE_39926_002_35TMK_20250721T200307_0713_01.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_39926_002_35TMK_20250721T200307_0713_01/ECOv002_L2T_LSTE_39926_002_35TMK_20250721T200307_0713_01.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_39926_002_35TMK_20250721T200307_0713_01"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2025_07_26_124552_39999_004_35TMK",
+      "acquired_at_utc": "2025-07-26T12:45:52Z",
+      "orbit_id": 39999,
+      "scene_id": 4,
+      "mgrs_tile": "35TMK",
+      "solar_class": "day",
+      "nasa_list_geolocation_qa": "Best",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_39999_004_35TMK_20250726T124552_0713_01",
+        "producer_filename_suffix": "0713_01",
+        "concept_id": "G3626405000-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2025-07-27T10:22:36.193Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G3626405000-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2025-07-26T12:45:52.776Z",
+        "production_timestamp_utc": "2025-07-27T09:30:46.617Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_39999_004_35TMK_20250726T124552_0713_01/ECOv002_L2T_LSTE_39999_004_35TMK_20250726T124552_0713_01.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_39999_004_35TMK_20250726T124552_0713_01/ECOv002_L2T_LSTE_39999_004_35TMK_20250726T124552_0713_01.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_39999_004_35TMK_20250726T124552_0713_01"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2025_08_02_101919_40106_009_35TMK",
+      "acquired_at_utc": "2025-08-02T10:19:19Z",
+      "orbit_id": 40106,
+      "scene_id": 9,
+      "mgrs_tile": "35TMK",
+      "solar_class": "day",
+      "nasa_list_geolocation_qa": "Best",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_40106_009_35TMK_20250802T101919_0713_01",
+        "producer_filename_suffix": "0713_01",
+        "concept_id": "G3637763299-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2025-08-03T18:49:31.216Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G3637763299-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2025-08-02T10:19:19.974Z",
+        "production_timestamp_utc": "2025-08-03T17:02:11.429Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_40106_009_35TMK_20250802T101919_0713_01/ECOv002_L2T_LSTE_40106_009_35TMK_20250802T101919_0713_01.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_40106_009_35TMK_20250802T101919_0713_01/ECOv002_L2T_LSTE_40106_009_35TMK_20250802T101919_0713_01.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_40106_009_35TMK_20250802T101919_0713_01"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2025_08_07_075235_40182_006_35TMK",
+      "acquired_at_utc": "2025-08-07T07:52:35Z",
+      "orbit_id": 40182,
+      "scene_id": 6,
+      "mgrs_tile": "35TMK",
+      "solar_class": "day",
+      "nasa_list_geolocation_qa": "Best",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_40182_006_35TMK_20250807T075235_0713_01",
+        "producer_filename_suffix": "0713_01",
+        "concept_id": "G3645389652-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2025-08-08T16:21:32.237Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G3645389652-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2025-08-07T07:52:35.148Z",
+        "production_timestamp_utc": "2025-08-08T15:25:51.243Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_40182_006_35TMK_20250807T075235_0713_01/ECOv002_L2T_LSTE_40182_006_35TMK_20250807T075235_0713_01.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_40182_006_35TMK_20250807T075235_0713_01/ECOv002_L2T_LSTE_40182_006_35TMK_20250807T075235_0713_01.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_40182_006_35TMK_20250807T075235_0713_01"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2025_09_01_034719_40569_014_35TMK",
+      "acquired_at_utc": "2025-09-01T03:47:19Z",
+      "orbit_id": 40569,
+      "scene_id": 14,
+      "mgrs_tile": "35TMK",
+      "solar_class": "day",
+      "nasa_list_geolocation_qa": "Good",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_40569_014_35TMK_20250901T034719_0713_01",
+        "producer_filename_suffix": "0713_01",
+        "concept_id": "G4209900778-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2026-06-07T21:01:02.213Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G4209900778-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2025-09-01T03:47:19.817Z",
+        "production_timestamp_utc": "2025-09-03T18:22:39.363Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_40569_014_35TMK_20250901T034719_0713_01/ECOv002_L2T_LSTE_40569_014_35TMK_20250901T034719_0713_01.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_40569_014_35TMK_20250901T034719_0713_01/ECOv002_L2T_LSTE_40569_014_35TMK_20250901T034719_0713_01.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_40569_014_35TMK_20250901T034719_0713_01"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2025_09_24_175919_40937_012_35TMK",
+      "acquired_at_utc": "2025-09-24T17:59:19Z",
+      "orbit_id": 40937,
+      "scene_id": 12,
+      "mgrs_tile": "35TMK",
+      "solar_class": "night",
+      "nasa_list_geolocation_qa": "Good",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_40937_012_35TMK_20250924T175919_0713_01",
+        "producer_filename_suffix": "0713_01",
+        "concept_id": "G3768547957-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2025-09-26T11:26:57.814Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G3768547957-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2025-09-24T17:59:19.364Z",
+        "production_timestamp_utc": "2025-09-25T12:30:42.307Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_40937_012_35TMK_20250924T175919_0713_01/ECOv002_L2T_LSTE_40937_012_35TMK_20250924T175919_0713_01.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_40937_012_35TMK_20250924T175919_0713_01/ECOv002_L2T_LSTE_40937_012_35TMK_20250924T175919_0713_01.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_40937_012_35TMK_20250924T175919_0713_01"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2025_09_28_113034_40995_006_35TMK",
+      "acquired_at_utc": "2025-09-28T11:30:34Z",
+      "orbit_id": 40995,
+      "scene_id": 6,
+      "mgrs_tile": "35TMK",
+      "solar_class": "day",
+      "nasa_list_geolocation_qa": "Best",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_40995_006_35TMK_20250928T113034_0713_01",
+        "producer_filename_suffix": "0713_01",
+        "concept_id": "G3778302005-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2025-09-29T06:16:56.110Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G3778302005-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2025-09-28T11:30:34.721Z",
+        "production_timestamp_utc": "2025-09-29T05:32:53.252Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_40995_006_35TMK_20250928T113034_0713_01/ECOv002_L2T_LSTE_40995_006_35TMK_20250928T113034_0713_01.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_40995_006_35TMK_20250928T113034_0713_01/ECOv002_L2T_LSTE_40995_006_35TMK_20250928T113034_0713_01.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_40995_006_35TMK_20250928T113034_0713_01"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2025_10_01_104349_41041_007_35TMK",
+      "acquired_at_utc": "2025-10-01T10:43:49Z",
+      "orbit_id": 41041,
+      "scene_id": 7,
+      "mgrs_tile": "35TMK",
+      "solar_class": "day",
+      "nasa_list_geolocation_qa": "Best",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_41041_007_35TMK_20251001T104349_0713_01",
+        "producer_filename_suffix": "0713_01",
+        "concept_id": "G3786348939-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2025-10-02T22:33:56.278Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G3786348939-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2025-10-01T10:43:49.992Z",
+        "production_timestamp_utc": "2025-10-02T19:20:52.534Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_41041_007_35TMK_20251001T104349_0713_01/ECOv002_L2T_LSTE_41041_007_35TMK_20251001T104349_0713_01.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_41041_007_35TMK_20251001T104349_0713_01/ECOv002_L2T_LSTE_41041_007_35TMK_20251001T104349_0713_01.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_41041_007_35TMK_20251001T104349_0713_01"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2025_10_14_095916_41242_013_35TMK",
+      "acquired_at_utc": "2025-10-14T09:59:16Z",
+      "orbit_id": 41242,
+      "scene_id": 13,
+      "mgrs_tile": "35TMK",
+      "solar_class": "day",
+      "nasa_list_geolocation_qa": "Best",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_41242_013_35TMK_20251014T095916_0713_02",
+        "producer_filename_suffix": "0713_02",
+        "concept_id": "G3814960741-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2025-10-15T16:30:56.435Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G3814960741-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2025-10-14T09:59:16.205Z",
+        "production_timestamp_utc": "2025-10-15T15:32:33.834Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_41242_013_35TMK_20251014T095916_0713_02/ECOv002_L2T_LSTE_41242_013_35TMK_20251014T095916_0713_02.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_41242_013_35TMK_20251014T095916_0713_02/ECOv002_L2T_LSTE_41242_013_35TMK_20251014T095916_0713_02.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_41242_013_35TMK_20251014T095916_0713_02"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2025_11_09_003142_41639_011_35TMK",
+      "acquired_at_utc": "2025-11-09T00:31:42Z",
+      "orbit_id": 41639,
+      "scene_id": 11,
+      "mgrs_tile": "35TMK",
+      "solar_class": "night",
+      "nasa_list_geolocation_qa": "Good",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_41639_011_35TMK_20251109T003142_0713_02",
+        "producer_filename_suffix": "0713_02",
+        "concept_id": "G3855661348-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2025-11-10T14:54:56.614Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G3855661348-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2025-11-09T00:31:42.597Z",
+        "production_timestamp_utc": "2025-11-10T14:16:22.331Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_41639_011_35TMK_20251109T003142_0713_02/ECOv002_L2T_LSTE_41639_011_35TMK_20251109T003142_0713_02.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_41639_011_35TMK_20251109T003142_0713_02/ECOv002_L2T_LSTE_41639_011_35TMK_20251109T003142_0713_02.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_41639_011_35TMK_20251109T003142_0713_02"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2025_11_24_181257_41883_012_35TMK",
+      "acquired_at_utc": "2025-11-24T18:12:57Z",
+      "orbit_id": 41883,
+      "scene_id": 12,
+      "mgrs_tile": "35TMK",
+      "solar_class": "night",
+      "nasa_list_geolocation_qa": "Best",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_41883_012_35TMK_20251124T181257_0713_01",
+        "producer_filename_suffix": "0713_01",
+        "concept_id": "G3888814907-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2025-11-30T13:01:54.939Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G3888814907-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2025-11-24T18:12:57.566Z",
+        "production_timestamp_utc": "2025-11-27T04:54:44.242Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_41883_012_35TMK_20251124T181257_0713_01/ECOv002_L2T_LSTE_41883_012_35TMK_20251124T181257_0713_01.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_41883_012_35TMK_20251124T181257_0713_01/ECOv002_L2T_LSTE_41883_012_35TMK_20251124T181257_0713_01.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_41883_012_35TMK_20251124T181257_0713_01"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2025_12_07_075206_42079_007_35TMK",
+      "acquired_at_utc": "2025-12-07T07:52:06Z",
+      "orbit_id": 42079,
+      "scene_id": 7,
+      "mgrs_tile": "35TMK",
+      "solar_class": "day",
+      "nasa_list_geolocation_qa": "Good",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_42079_007_35TMK_20251207T075206_0713_01",
+        "producer_filename_suffix": "0713_01",
+        "concept_id": "G3903012124-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2025-12-08T11:05:58.551Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G3903012124-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2025-12-07T07:52:06.587Z",
+        "production_timestamp_utc": "2025-12-08T10:22:37.538Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_42079_007_35TMK_20251207T075206_0713_01/ECOv002_L2T_LSTE_42079_007_35TMK_20251207T075206_0713_01.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_42079_007_35TMK_20251207T075206_0713_01/ECOv002_L2T_LSTE_42079_007_35TMK_20251207T075206_0713_01.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_42079_007_35TMK_20251207T075206_0713_01"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2026_07_16_161959_45523_007_35TMK",
+      "acquired_at_utc": "2026-07-16T16:19:59Z",
+      "orbit_id": 45523,
+      "scene_id": 7,
+      "mgrs_tile": "35TMK",
+      "solar_class": "day",
+      "nasa_list_geolocation_qa": "Best",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_45523_007_35TMK_20260716T161959_0713_02",
+        "producer_filename_suffix": "0713_02",
+        "concept_id": "G4250547103-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2026-07-17T12:51:52.454Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G4250547103-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2026-07-16T16:19:59.729Z",
+        "production_timestamp_utc": "2026-07-17T11:32:39.221Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_45523_007_35TMK_20260716T161959_0713_02/ECOv002_L2T_LSTE_45523_007_35TMK_20260716T161959_0713_02.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_45523_007_35TMK_20260716T161959_0713_02/ECOv002_L2T_LSTE_45523_007_35TMK_20260716T161959_0713_02.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_45523_007_35TMK_20260716T161959_0713_02"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2026_07_27_171937_45695_011_35TMK",
+      "acquired_at_utc": "2026-07-27T17:19:37Z",
+      "orbit_id": 45695,
+      "scene_id": 11,
+      "mgrs_tile": "35TMK",
+      "solar_class": "day",
+      "nasa_list_geolocation_qa": "Best",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_45695_011_35TMK_20260727T171937_0713_02",
+        "producer_filename_suffix": "0713_02",
+        "concept_id": "G4263038653-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2026-07-28T14:44:26.415Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G4263038653-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2026-07-27T17:19:37.392Z",
+        "production_timestamp_utc": "2026-07-28T13:37:25.416Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_45695_011_35TMK_20260727T171937_0713_02/ECOv002_L2T_LSTE_45695_011_35TMK_20260727T171937_0713_02.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_45695_011_35TMK_20260727T171937_0713_02/ECOv002_L2T_LSTE_45695_011_35TMK_20260727T171937_0713_02.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_45695_011_35TMK_20260727T171937_0713_02"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2026_07_31_154520_45756_013_35TMK",
+      "acquired_at_utc": "2026-07-31T15:45:20Z",
+      "orbit_id": 45756,
+      "scene_id": 13,
+      "mgrs_tile": "35TMK",
+      "solar_class": "day",
+      "nasa_list_geolocation_qa": "Best",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_45756_013_35TMK_20260731T154520_0713_02",
+        "producer_filename_suffix": "0713_02",
+        "concept_id": "G4267402439-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2026-08-01T12:20:23.432Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G4267402439-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2026-07-31T15:45:20.687Z",
+        "production_timestamp_utc": "2026-08-01T11:20:30.571Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_45756_013_35TMK_20260731T154520_0713_02/ECOv002_L2T_LSTE_45756_013_35TMK_20260731T154520_0713_02.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_45756_013_35TMK_20260731T154520_0713_02/ECOv002_L2T_LSTE_45756_013_35TMK_20260731T154520_0713_02.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_45756_013_35TMK_20260731T154520_0713_02"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2026_08_04_141107_45817_013_35TMK",
+      "acquired_at_utc": "2026-08-04T14:11:07Z",
+      "orbit_id": 45817,
+      "scene_id": 13,
+      "mgrs_tile": "35TMK",
+      "solar_class": "day",
+      "nasa_list_geolocation_qa": "Best",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_45817_013_35TMK_20260804T141107_0713_01",
+        "producer_filename_suffix": "0713_01",
+        "concept_id": "G4271041278-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2026-08-05T11:35:23.900Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G4271041278-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2026-08-04T14:11:07.766Z",
+        "production_timestamp_utc": "2026-08-05T09:45:26.293Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_45817_013_35TMK_20260804T141107_0713_01/ECOv002_L2T_LSTE_45817_013_35TMK_20260804T141107_0713_01.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_45817_013_35TMK_20260804T141107_0713_01/ECOv002_L2T_LSTE_45817_013_35TMK_20260804T141107_0713_01.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_45817_013_35TMK_20260804T141107_0713_01"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2026_08_05_083139_45829_008_35TMK",
+      "acquired_at_utc": "2026-08-05T08:31:39Z",
+      "orbit_id": 45829,
+      "scene_id": 8,
+      "mgrs_tile": "35TMK",
+      "solar_class": "day",
+      "nasa_list_geolocation_qa": "Best",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_45829_008_35TMK_20260805T083139_0713_01",
+        "producer_filename_suffix": "0713_01",
+        "concept_id": "G4271818979-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2026-08-06T05:31:25.059Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G4271818979-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2026-08-05T08:31:39.706Z",
+        "production_timestamp_utc": "2026-08-06T04:33:04.750Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_45829_008_35TMK_20260805T083139_0713_01/ECOv002_L2T_LSTE_45829_008_35TMK_20260805T083139_0713_01.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_45829_008_35TMK_20260805T083139_0713_01/ECOv002_L2T_LSTE_45829_008_35TMK_20260805T083139_0713_01.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_45829_008_35TMK_20260805T083139_0713_01"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2026_08_05_132324_45832_014_35TMK",
+      "acquired_at_utc": "2026-08-05T13:23:24Z",
+      "orbit_id": 45832,
+      "scene_id": 14,
+      "mgrs_tile": "35TMK",
+      "solar_class": "day",
+      "nasa_list_geolocation_qa": "Best",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_45832_014_35TMK_20260805T132324_0713_01",
+        "producer_filename_suffix": "0713_01",
+        "concept_id": "G4271992309-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2026-08-06T09:55:25.483Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G4271992309-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2026-08-05T13:23:24.070Z",
+        "production_timestamp_utc": "2026-08-06T08:52:30.381Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_45832_014_35TMK_20260805T132324_0713_01/ECOv002_L2T_LSTE_45832_014_35TMK_20260805T132324_0713_01.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_45832_014_35TMK_20260805T132324_0713_01/ECOv002_L2T_LSTE_45832_014_35TMK_20260805T132324_0713_01.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_45832_014_35TMK_20260805T132324_0713_01"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2026_08_12_110214_45939_013_35TMK",
+      "acquired_at_utc": "2026-08-12T11:02:14Z",
+      "orbit_id": 45939,
+      "scene_id": 13,
+      "mgrs_tile": "35TMK",
+      "solar_class": "day",
+      "nasa_list_geolocation_qa": "Best",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_45939_013_35TMK_20260812T110214_0713_01",
+        "producer_filename_suffix": "0713_01",
+        "concept_id": "G4295675104-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2026-09-02T03:43:16.186Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G4295675104-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2026-08-12T11:02:14.661Z",
+        "production_timestamp_utc": "2026-08-13T05:37:01.054Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_45939_013_35TMK_20260812T110214_0713_01/ECOv002_L2T_LSTE_45939_013_35TMK_20260812T110214_0713_01.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_45939_013_35TMK_20260812T110214_0713_01/ECOv002_L2T_LSTE_45939_013_35TMK_20260812T110214_0713_01.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_45939_013_35TMK_20260812T110214_0713_01"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2026_08_24_061738_46123_013_35TMK",
+      "acquired_at_utc": "2026-08-24T06:17:38Z",
+      "orbit_id": 46123,
+      "scene_id": 13,
+      "mgrs_tile": "35TMK",
+      "solar_class": "day",
+      "nasa_list_geolocation_qa": "Best",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_46123_013_35TMK_20260824T061738_0713_01",
+        "producer_filename_suffix": "0713_01",
+        "concept_id": "G4287790071-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2026-08-25T15:14:55.264Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G4287790071-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2026-08-24T06:17:38.589Z",
+        "production_timestamp_utc": "2026-08-25T14:10:43.195Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_46123_013_35TMK_20260824T061738_0713_01/ECOv002_L2T_LSTE_46123_013_35TMK_20260824T061738_0713_01.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_46123_013_35TMK_20260824T061738_0713_01/ECOv002_L2T_LSTE_46123_013_35TMK_20260824T061738_0713_01.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_46123_013_35TMK_20260824T061738_0713_01"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2026_09_04_204524_46304_006_35TMK",
+      "acquired_at_utc": "2026-09-04T20:45:24Z",
+      "orbit_id": 46304,
+      "scene_id": 6,
+      "mgrs_tile": "35TMK",
+      "solar_class": "night",
+      "nasa_list_geolocation_qa": "Best",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_46304_006_35TMK_20260904T204524_0713_01",
+        "producer_filename_suffix": "0713_01",
+        "concept_id": "G4299349853-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2026-09-05T16:56:59.738Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G4299349853-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2026-09-04T20:45:24.812Z",
+        "production_timestamp_utc": "2026-09-05T15:38:08.271Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_46304_006_35TMK_20260904T204524_0713_01/ECOv002_L2T_LSTE_46304_006_35TMK_20260904T204524_0713_01.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_46304_006_35TMK_20260904T204524_0713_01/ECOv002_L2T_LSTE_46304_006_35TMK_20260904T204524_0713_01.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_46304_006_35TMK_20260904T204524_0713_01"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2026_09_25_121016_46626_007_35TMK",
+      "acquired_at_utc": "2026-09-25T12:10:16Z",
+      "orbit_id": 46626,
+      "scene_id": 7,
+      "mgrs_tile": "35TMK",
+      "solar_class": "day",
+      "nasa_list_geolocation_qa": "Best",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_46626_007_35TMK_20260925T121016_0713_01",
+        "producer_filename_suffix": "0713_01",
+        "concept_id": "G4324342590-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2026-09-26T08:21:01.339Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G4324342590-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2026-09-25T12:10:16.662Z",
+        "production_timestamp_utc": "2026-09-26T07:22:22.969Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_46626_007_35TMK_20260925T121016_0713_01/ECOv002_L2T_LSTE_46626_007_35TMK_20260925T121016_0713_01.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_46626_007_35TMK_20260925T121016_0713_01/ECOv002_L2T_LSTE_46626_007_35TMK_20260925T121016_0713_01.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_46626_007_35TMK_20260925T121016_0713_01"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2026_10_06_082156_46796_007_35TMK",
+      "acquired_at_utc": "2026-10-06T08:21:56Z",
+      "orbit_id": 46796,
+      "scene_id": 7,
+      "mgrs_tile": "35TMK",
+      "solar_class": "day",
+      "nasa_list_geolocation_qa": "Best",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_46796_007_35TMK_20261006T082156_0713_02",
+        "producer_filename_suffix": "0713_02",
+        "concept_id": "G4347676842-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2026-10-07T17:16:02.368Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G4347676842-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2026-10-06T08:21:56.798Z",
+        "production_timestamp_utc": "2026-10-07T16:00:22.147Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_46796_007_35TMK_20261006T082156_0713_02/ECOv002_L2T_LSTE_46796_007_35TMK_20261006T082156_0713_02.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_46796_007_35TMK_20261006T082156_0713_02/ECOv002_L2T_LSTE_46796_007_35TMK_20261006T082156_0713_02.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_46796_007_35TMK_20261006T082156_0713_02"
+      ],
+      "match_status": "matched"
+    },
+    {
+      "gee_image_id": "2026_10_10_064956_46857_008_35TMK",
+      "acquired_at_utc": "2026-10-10T06:49:56Z",
+      "orbit_id": 46857,
+      "scene_id": 8,
+      "mgrs_tile": "35TMK",
+      "solar_class": "day",
+      "nasa_list_geolocation_qa": "Best",
+      "nasa_list_obstruction_status": "unknown",
+      "cmr_granule": {
+        "producer_granule_id": "ECOv002_L2T_LSTE_46857_008_35TMK_20261010T064956_0713_02",
+        "producer_filename_suffix": "0713_02",
+        "concept_id": "G4357935294-LPCLOUD",
+        "metadata_revision_id": 1,
+        "metadata_revision_at_utc": "2026-10-11T15:28:00.210Z",
+        "umm_url": "https://cmr.earthdata.nasa.gov/search/concepts/G4357935294-LPCLOUD/1.umm_json",
+        "acquisition_start_utc": "2026-10-10T06:49:56.363Z",
+        "production_timestamp_utc": "2026-10-11T14:17:05.598Z",
+        "pge_version": "v1.14.1",
+        "input_granules": null,
+        "reprocessing_history": null,
+        "GeolocationAccuracyQA": null,
+        "FieldOfViewObstruction": null,
+        "metadata_sidecars": {
+          "product_json": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_46857_008_35TMK_20261010T064956_0713_02/ECOv002_L2T_LSTE_46857_008_35TMK_20261010T064956_0713_02.json",
+          "cmr_xml": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/ECOv002_L2T_LSTE_46857_008_35TMK_20261010T064956_0713_02/ECOv002_L2T_LSTE_46857_008_35TMK_20261010T064956_0713_02.cmr.xml"
+        }
+      },
+      "gee_product_revision_link": "unverified",
+      "candidate_granule_urs": [
+        "ECOv002_L2T_LSTE_46857_008_35TMK_20261010T064956_0713_02"
+      ],
+      "match_status": "matched"
+    }
+  ]
+}

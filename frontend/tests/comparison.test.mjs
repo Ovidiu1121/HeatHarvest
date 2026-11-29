@@ -7,7 +7,6 @@ import {
     adaptComparisonResponse,
     ComparisonApiError,
     fetchComparison,
-    formatAvailability,
     formatCategories,
     formatKm,
     formatPriority,
@@ -73,6 +72,24 @@ test('adapts the comparison and keeps missing values as missing', () => {
     assert.throws(() => adaptComparisonResponse({}), /Invalid comparison response/)
 })
 
+test('uses inventory coverage to distinguish genuine zeros, missing counts and absent categories', () => {
+    const adapt = (status, consumers) => adaptComparisonResponse(fictionalResponse([
+        fictionalRow('fixture', { consumer_inventory_status: status, consumers }),
+    ])).facilities[0].consumers
+    const zeros = { total: 0, nearest_distance_km: null, verified: 0, by_category: [] }
+    for (const status of ['complete', 'incomplete']) {
+        assert.deepEqual(adapt(status, zeros), { total: 0, nearestKm: null, verified: 0, byCategory: [] })
+        assert.deepEqual(adapt(status, { total: -1, verified: 0.5 }), {
+            total: null, nearestKm: null, verified: null, byCategory: null,
+        })
+        assert.equal(adapt(status, { by_category: [{ value: 'hospital', count: null }] }).byCategory, null)
+    }
+    for (const status of ['unavailable', undefined]) {
+        assert.deepEqual(adapt(status, zeros), { total: null, nearestKm: null, verified: null, byCategory: null })
+    }
+    assert.equal(formatCategories(null), 'Categories not available')
+})
+
 test('formats indicators in plain words without inventing values', () => {
     assert.equal(formatPriority(76.0613), '76.1 / 100')
     assert.equal(formatPriority(null), 'Not available')
@@ -86,8 +103,6 @@ test('formats indicators in plain words without inventing values', () => {
     assert.equal(formatSites(missing.sites), 'Not available')
     assert.equal(formatThermal(one.thermal), '147 observations, low confidence')
     assert.equal(formatThermal(missing.thermal), 'No published observations')
-    assert.equal(formatAvailability('complete'), 'Available')
-    assert.equal(formatAvailability('missing'), 'Not available')
 })
 
 test('finds the gaps every facility shares', () => {
@@ -140,7 +155,7 @@ test('renders the comparison table and the audit cards', async () => {
         const card = renderToStaticMarkup(createElement(AuditCard, { facility: comparison.facilities[0] }))
         assert.match(card, /id="audit-one"/)
         assert.match(card, /Landsat<\/dt><dd class="available">Available · 2023-03-18 to 2026-11-13/)
-        assert.match(card, /ECOSTRESS<\/dt><dd class="missing">Not available/)
+        assert.match(card, /ECOSTRESS<\/dt><dd class="missing">Not published yet/)
         assert.match(card, /Public report \(2022\)/)
         assert.match(card, /<li>ECOSTRESS: No approved publication\.<\/li>/)
         const empty = renderToStaticMarkup(createElement(AuditCard, { facility: comparison.facilities[1] }))

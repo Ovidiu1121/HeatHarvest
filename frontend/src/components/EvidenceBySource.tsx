@@ -7,9 +7,9 @@ import {
     formatPeriod,
     formatSourceStatus,
     formatValueClass,
-    sourceLimitations,
+    formatSourceName,
 } from '../evidence'
-import type { FacilityEvidence, SourceEvidence, ValueClass } from '../evidence'
+import type { EvidenceCohort, FacilityEvidence, SourceEvidence, ValueClass } from '../evidence'
 import './EvidenceBySource.css'
 
 // Reported figures come from the facility record (GET /facilities), not from a satellite.
@@ -39,67 +39,90 @@ function StatusTag({ available, label }: { available: boolean, label: string }) 
     return <span className={`evidence-status${available ? ' available' : ''}`}>{label}</span>
 }
 
-export function SourceCard({ source }: { source: SourceEvidence }) {
-    const limitations = sourceLimitations(source)
-    const first = source.values[0]
-    const attributions = [...new Set(source.values.flatMap((item) => item.attribution ?? []))]
-    const hasValues = source.values.length > 0
+function cohortLabel(time: string | null): string {
+    switch (time) {
+        case 'day': return 'Daytime'
+        case 'night': return 'Nighttime'
+        case 'twilight': return 'Twilight'
+        default: return 'Unknown time of day'
+    }
+}
 
+function Cohort({ cohort, sourceId }: { cohort: EvidenceCohort, sourceId: string }) {
+    const { metadata, values } = cohort
+    const time = metadata.timeClass ?? 'Unknown'
+    const label = cohortLabel(metadata.timeClass)
     return (
-        <article className="evidence-card" aria-label={`${source.name} evidence`}>
-            <header>
-                <h4>{source.name}</h4>
-                {/* A source without displayable values is never labelled as available. */}
-                <StatusTag
-                    available={hasValues}
-                    label={formatSourceStatus(!hasValues && source.availability === 'complete' ? 'unavailable' : source.availability)}
-                />
-            </header>
-            {source.product && <p className="evidence-product">{source.product}</p>}
-
-            {hasValues ? (
-                <>
-                    <dl className="evidence-values">
-                        {source.values.map((item) => (
-                            <div key={item.id}>
-                                <dt>{formatIndicator(item)}</dt>
-                                <dd>
-                                    <strong>{formatEvidenceValue(item)}</strong>
-                                    <ValueClassTag valueClass={item.valueClass} />
-                                </dd>
-                            </div>
-                        ))}
-                    </dl>
-                    <dl className="evidence-meta">
-                        <div><dt>Observation period</dt><dd>{formatPeriod(first)}</dd></div>
-                        {first.observationCount !== null && (
-                            <div><dt>Usable observations</dt><dd>{first.observationCount.toLocaleString('en')}</dd></div>
-                        )}
-                        {first.timeClass && <div><dt>Time of day</dt><dd>{first.timeClass}</dd></div>}
-                        <div><dt>Data confidence</dt><dd>{first.confidence ?? 'Not stated'}</dd></div>
-                        {first.nominalResolutionM !== null && (
-                            <div><dt>Thermal resolution</dt><dd>about {first.nominalResolutionM.toLocaleString('en')} m</dd></div>
-                        )}
-                    </dl>
-                    {limitations.length > 0 && (
-                        <details>
-                            <summary>Quality limitations ({limitations.length})</summary>
-                            <ul>{limitations.map((note) => <li key={note}>{note}</li>)}</ul>
-                        </details>
-                    )}
-                </>
-            ) : (
-                <p className="evidence-missing">
-                    {source.reason ?? 'No published values are available from this source for this facility.'}
-                </p>
+        <section className="evidence-cohort" aria-label={`${formatSourceName(sourceId)} · ${label}`}>
+            {sourceId === 'ecostress' && <h5>{label}</h5>}
+            {(metadata.sourceName || metadata.product) && (
+                <p className="evidence-product">{[metadata.sourceName, metadata.product].filter(Boolean).join(' · ')}</p>
             )}
-
-            {(source.url || attributions.length > 0) && (
+            <dl className="evidence-values">
+                {values.map((item) => (
+                    <div key={item.id} data-evidence-id={item.id}>
+                        <dt>{formatIndicator(item)}</dt>
+                        <dd>
+                            <strong>{formatEvidenceValue(item)}</strong>
+                            {item.value !== null && <ValueClassTag valueClass={item.valueClass} />}
+                        </dd>
+                        {item.reason && <dd className="evidence-description">{item.reason}</dd>}
+                        {item.definition && <dd className="evidence-description">{item.definition}</dd>}
+                    </div>
+                ))}
+            </dl>
+            <dl className="evidence-meta">
+                <div><dt>Observation period</dt><dd>{formatPeriod(metadata)}</dd></div>
+                <div><dt>Usable observations</dt><dd>{metadata.observationCount?.toLocaleString('en') ?? 'Not stated'}</dd></div>
+                {sourceId !== 'ecostress' && <div><dt>Time of day</dt><dd>{time}</dd></div>}
+                <div><dt>Data confidence</dt><dd>{metadata.confidence ?? 'Not stated'}</dd></div>
+                {metadata.validation && <div><dt>Scientific validation</dt><dd>{metadata.validation.replaceAll('_', ' ')}</dd></div>}
+                {metadata.nominalResolutionM !== null && (
+                    <div><dt>Nominal thermal resolution</dt><dd>about {metadata.nominalResolutionM.toLocaleString('en')} m</dd></div>
+                )}
+                {metadata.gridSpacingM !== null && (
+                    <div><dt>Product grid spacing</dt><dd>{metadata.gridSpacingM.toLocaleString('en')} m</dd></div>
+                )}
+                {metadata.support && <div><dt>Spatial support</dt><dd>{metadata.support.replaceAll('_', ' ')}</dd></div>}
+                {metadata.reference && <div><dt>Reference area</dt><dd>{metadata.reference}</dd></div>}
+            </dl>
+            {metadata.limitations.length > 0 && (
+                <details>
+                    <summary>Quality limitations ({metadata.limitations.length})</summary>
+                    <ul>{metadata.limitations.map((note, i) => <li key={i}>{note}</li>)}</ul>
+                </details>
+            )}
+            {(metadata.url || metadata.attribution) && (
                 <footer>
-                    {source.url && <a href={source.url} target="_blank" rel="noopener noreferrer">About this source</a>}
-                    {attributions.map((attribution) => <small key={attribution}>{attribution}</small>)}
+                    {metadata.url && <a href={metadata.url} target="_blank" rel="noopener noreferrer">About this source</a>}
+                    {metadata.attribution && <small>{metadata.attribution}</small>}
                 </footer>
             )}
+        </section>
+    )
+}
+
+export function SourceCard({ source }: { source: SourceEvidence }) {
+    const name = formatSourceName(source.id)
+    const hasValues = source.cohorts.some((cohort) => cohort.values.some((item) => item.value !== null))
+    const empty = !source.invalid && source.availability === 'complete' && source.cohorts.length === 0
+    return (
+        <article className="evidence-card" aria-label={`${name} evidence`}>
+            <header>
+                <h4>{name}</h4>
+                <StatusTag
+                    available={!source.invalid && source.availability === 'complete'}
+                    label={source.invalid ? 'Publication data error' : empty ? 'Complete · zero results' : formatSourceStatus(source.availability)}
+                />
+            </header>
+            {source.reason && <p className="evidence-missing">{source.reason}</p>}
+            {source.invalid && <p className="evidence-missing">The evidence response contains invalid publication data.</p>}
+            {empty && <p>No results were reported within the evaluated scope.</p>}
+            {source.coverage && (empty || source.availability === 'incomplete') && <p>Coverage: {source.coverage}</p>}
+            {!source.invalid && source.availability === 'incomplete' && !hasValues && (
+                <p className="evidence-missing">No usable values were published.</p>
+            )}
+            {source.cohorts.map((cohort) => <Cohort key={cohort.values[0].id} cohort={cohort} sourceId={source.id} />)}
         </article>
     )
 }
@@ -164,7 +187,9 @@ function EvidenceBySource({ apiUrl, facilityId, reported }: Props) {
         if (!facilityId) return
         const controller = new AbortController()
         fetchFacilityEvidence(apiUrl, facilityId, controller.signal)
-            .then((evidence) => setSearch({ facilityId, state: { kind: 'result', evidence } }))
+            .then((evidence) => {
+                if (!controller.signal.aborted) setSearch({ facilityId, state: { kind: 'result', evidence } })
+            })
             .catch((cause) => {
                 if (controller.signal.aborted) return
                 setSearch({

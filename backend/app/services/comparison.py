@@ -74,7 +74,7 @@ def _data_gaps(facility: Facility, comparison: FacilityComparison) -> list[str]:
     if industrial.reported_electricity_mwh_per_year is None and industrial.reported_heat_mwh_per_year is None:
         gaps.append("No reported energy figures in the public data used by the pilot.")
     if not comparison.thermal.published:
-        gaps.append("No published satellite observations.")
+        gaps.append("No published Landsat observations.")
     if comparison.development_sites.availability == "unavailable":
         gaps.append("Development site data is unavailable.")
     elif comparison.development_sites.availability == "partial":

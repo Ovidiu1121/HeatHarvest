@@ -2,17 +2,16 @@ import { useEffect, useState } from 'react'
 import {
     ComparisonApiError,
     fetchComparison,
-    formatAvailability,
     formatCategories,
     formatEnergy,
     formatKm,
     formatPriority,
     formatSites,
-    formatSourceName,
     formatThermal,
     sharedGaps,
 } from '../comparison'
 import type { Comparison, FacilityComparison } from '../comparison'
+import { formatSourceName, formatSourceStatus } from '../evidence'
 import './CompareAudit.css'
 
 type Props = {
@@ -24,6 +23,21 @@ type State = { kind: 'loading' } | { kind: 'error', message: string } | { kind: 
 
 function plural(count: number, word: string): string {
     return `${count} ${word}${count === 1 ? '' : 's'}`
+}
+
+function ConsumerCounts({ facility }: { facility: FacilityComparison }) {
+    const { consumers, inventoryStatus } = facility
+    if (inventoryStatus !== 'incomplete' && inventoryStatus !== 'complete') {
+        return inventoryStatus === 'unavailable' ? 'Inventory unavailable' : 'Inventory status unknown'
+    }
+    return (
+        <>
+            {inventoryStatus === 'incomplete' && <small>Identified in partial inventory</small>}
+            <strong>{consumers.total ?? 'Total not available'}</strong>
+            {' '}({consumers.verified === null ? 'verified count not available' : `${consumers.verified} verified`})
+            <small>{formatCategories(consumers.byCategory)}</small>
+        </>
+    )
 }
 
 export function ComparisonTable({ comparison, onOpenFacility }: { comparison: Comparison, onOpenFacility: Props['onOpenFacility'] }) {
@@ -67,16 +81,15 @@ export function ComparisonTable({ comparison, onOpenFacility }: { comparison: Co
                                 {formatKm(facility.consumers.nearestKm)}
                             </td>
                             <td>
-                                <strong>{facility.consumers.total}</strong>
-                                {' '}({facility.consumers.verified} verified)
-                                <small>{formatCategories(facility.consumers.byCategory)}</small>
+                                <ConsumerCounts facility={facility} />
                             </td>
                             <td className={facility.sites.availability === 'unavailable' ? 'missing' : undefined}>
                                 {formatSites(facility.sites)}
                                 {facility.sites.availability === 'partial' && <small>Partial data</small>}
                             </td>
-                            <td className={facility.thermal.published ? undefined : 'missing'}>
-                                {formatThermal(facility.thermal)}
+                            <td>
+                                <span>Landsat: {formatThermal(facility.thermal)}</span>
+                                <small>ECOSTRESS: {formatSourceStatus(facility.sources.find((source) => source.id === 'ecostress')?.availability)}</small>
                             </td>
                             <td>
                                 <span className={facility.reported.electricityMwhYear === null ? 'missing' : undefined}>
@@ -109,8 +122,8 @@ export function AuditCard({ facility, shared = [] }: { facility: FacilityCompari
                 {facility.sources.map((source) => (
                     <div key={source.id}>
                         <dt>{formatSourceName(source.id)}</dt>
-                        <dd className={source.availability === 'complete' ? 'available' : 'missing'}>
-                            {formatAvailability(source.availability)}
+                        <dd className={source.availability === 'complete' ? 'available' : source.availability === 'incomplete' ? undefined : 'missing'}>
+                            {formatSourceStatus(source.availability)}
                             {source.id === 'landsat' && thermal.startDate && thermal.endDate && ` · ${thermal.startDate} to ${thermal.endDate}`}
                         </dd>
                     </div>

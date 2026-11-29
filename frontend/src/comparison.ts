@@ -16,10 +16,10 @@ export type FacilityComparison = {
     confidenceScore: number | null
     inventoryStatus: string
     consumers: {
-        total: number
+        total: number | null
         nearestKm: number | null
-        verified: number
-        byCategory: CategoryCount[]
+        verified: number | null
+        byCategory: CategoryCount[] | null
     }
     sites: {
         availability: 'available' | 'partial' | 'unavailable'
@@ -30,7 +30,7 @@ export type FacilityComparison = {
     }
     thermal: {
         published: boolean
-        validObservations: number
+        validObservations: number | null
         dataConfidence: string | null
         sensor: string | null
         startDate: string | null
@@ -96,6 +96,19 @@ function position(value: unknown): Position | null {
     return latitude === null || longitude === null ? null : [latitude, longitude]
 }
 
+function categoryCounts(raw: unknown): CategoryCount[] | null {
+    if (!Array.isArray(raw)) return null
+    const categories: CategoryCount[] = []
+    for (const item of raw) {
+        const entry = record(item)
+        const category = text(entry?.value)
+        const total = count(entry?.count)
+        if (!category || total === null) return null
+        categories.push({ category, count: total })
+    }
+    return categories
+}
+
 function facilityFrom(value: unknown): FacilityComparison | null {
     const row = record(value)
     const id = text(row?.facility_id)
@@ -103,14 +116,15 @@ function facilityFrom(value: unknown): FacilityComparison | null {
     if (!row || !id || !name) return null
 
     const ranking = record(row.ranking)
-    const consumers = record(row.consumers)
+    const inventoryStatus = text(row.consumer_inventory_status) ?? 'unknown'
+    const consumers = inventoryStatus === 'complete' || inventoryStatus === 'incomplete' ? record(row.consumers) : undefined
     const sites = record(row.development_sites)
     const thermal = record(row.thermal)
     const industrial = record(row.public_industrial_data)
     const availability = sites?.availability
     const confidence = text(thermal?.data_confidence)
     const reportYear = count(industrial?.report_year)
-    const validObservations = count(thermal?.valid_observations) ?? 0
+    const validObservations = count(thermal?.valid_observations)
 
     return {
         id,
@@ -120,19 +134,12 @@ function facilityFrom(value: unknown): FacilityComparison | null {
         position: position(row.coordinates),
         opportunityScore: number(ranking?.opportunity_score, 0, 100),
         confidenceScore: number(ranking?.confidence_score, 0, 100),
-        inventoryStatus: text(row.consumer_inventory_status) ?? 'unknown',
+        inventoryStatus,
         consumers: {
-            total: count(consumers?.total) ?? 0,
+            total: count(consumers?.total),
             nearestKm: number(consumers?.nearest_distance_km),
-            verified: count(consumers?.verified) ?? 0,
-            byCategory: Array.isArray(consumers?.by_category)
-                ? consumers.by_category.flatMap((item) => {
-                    const option = record(item)
-                    const category = text(option?.value)
-                    const total = count(option?.count)
-                    return category && total !== null ? [{ category, count: total }] : []
-                })
-                : [],
+            verified: count(consumers?.verified),
+            byCategory: categoryCounts(consumers?.by_category),
         },
         sites: {
             availability: availability === 'available' || availability === 'partial' ? availability : 'unavailable',
@@ -142,7 +149,7 @@ function facilityFrom(value: unknown): FacilityComparison | null {
             reason: text(sites?.reason),
         },
         thermal: {
-            published: thermal?.published === true && validObservations > 0,
+            published: thermal?.published === true,
             validObservations,
             dataConfidence: confidence === 'unknown' ? null : confidence,
             sensor: text(thermal?.sensor),
@@ -212,7 +219,8 @@ export function formatKm(distance: number | null): string {
     return distance === null ? NOT_AVAILABLE : `${distance.toLocaleString('en', { maximumFractionDigits: 2 })} km`
 }
 
-export function formatCategories(categories: CategoryCount[]): string {
+export function formatCategories(categories: CategoryCount[] | null): string {
+    if (categories === null) return 'Categories not available'
     return categories.length === 0
         ? 'None'
         : [...categories]
@@ -228,22 +236,10 @@ export function formatSites(sites: FacilityComparison['sites']): string {
 
 export function formatThermal(thermal: FacilityComparison['thermal']): string {
     if (!thermal.published) return 'No published observations'
-    const observations = `${thermal.validObservations.toLocaleString('en')} observations`
+    const observations = thermal.validObservations === null ? 'Observation count not stated' : `${thermal.validObservations.toLocaleString('en')} observations`
     return thermal.dataConfidence ? `${observations}, ${thermal.dataConfidence} confidence` : observations
 }
 
 export function formatEnergy(value: number | null): string {
     return value === null ? 'Not reported' : `${value.toLocaleString('en', { maximumFractionDigits: 0 })} MWh/year`
-}
-
-export function formatSourceName(sourceId: string): string {
-    if (sourceId === 'landsat') return 'Landsat'
-    if (sourceId === 'ecostress') return 'ECOSTRESS'
-    return sourceId
-}
-
-export function formatAvailability(availability: string): string {
-    if (availability === 'complete') return 'Available'
-    if (availability === 'missing') return 'Not available'
-    return availability.charAt(0).toUpperCase() + availability.slice(1).replaceAll('_', ' ')
 }

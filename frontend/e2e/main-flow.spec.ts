@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import type { APIRequestContext, Page } from '@playwright/test'
-import { TEST_API_URL as API_URL, useTestBackend } from './testBackend'
+import { TEST_API_URL as API_URL, useTestBackend, collapseHeroVisualization } from './testBackend'
 
 // Expected values come from the running backend, which reads data/pilot, so data updates don't break tests.
 const PILOT_IDS = ['plo_001', 'plo_002', 'plo_003', 'plo_004', 'plo_005']
@@ -49,6 +49,7 @@ type Observations = { observations: { anomaly_p99_c: number | null }[] }
 let browserErrors: string[] = []
 
 test.beforeEach(async ({ page }) => {
+    await collapseHeroVisualization(page)
     browserErrors = []
     await useTestBackend(page)
     page.on('pageerror', (error) => browserErrors.push(error.message))
@@ -210,7 +211,7 @@ for (const facilityId of PILOT_IDS) {
             await profile.getByRole('tab', { name: 'Overview' }).click()
             await profile.getByRole('button', { name: 'See Thermal Evidence' }).click()
             await expect(page.getByRole('heading', { level: 2, name: 'Opportunity Analysis' })).toBeVisible()
-            await expect(page.getByLabel('Industrial facility')).toHaveValue(facilityId)
+            await expect(page.locator('.thermal-selector').getByLabel('Industrial facility')).toHaveValue(facilityId)
             if (observations > 0) {
                 await expect(page.locator('.thermal-cards').getByRole('article').filter({ hasText: 'Valid observations' }).locator('strong'))
                     .toHaveText(String(observations))
@@ -219,7 +220,8 @@ for (const facilityId of PILOT_IDS) {
             // Going back keeps the selected facility.
             await page.getByRole('button', { name: 'Explore' }).click()
             await expect(page.getByLabel('Industrial facility')).toHaveValue(facilityId)
-            await expect(page.getByRole('region', { name: `Facility profile for ${facility.name}` })).toBeVisible()
+            // The map stays mounted between pages, so the panel is still on the plant's details.
+            await expect(page.getByRole('region', { name: `Facility details for ${facility.name}` })).toBeVisible()
         })
 
         test('explore: downloads the opportunity report with and without a scenario', async ({ page, request }) => {
@@ -264,13 +266,13 @@ for (const facilityId of PILOT_IDS) {
             await page.goto('/')
             await page.getByRole('button', { name: 'Opportunity Analysis' }).click()
             await expect(page.getByRole('heading', { level: 2, name: 'Opportunity Analysis' })).toBeVisible()
-            const select = page.getByLabel('Industrial facility')
+            const select = page.locator('.thermal-selector').getByLabel('Industrial facility')
             await expect(select.locator('option')).toHaveText(facilities.map((item) => item.name))
             await select.selectOption(facilityId)
 
             const analysis = facility.satellite_analysis
             if (analysis.valid_observations === 0) {
-                await expect(page.getByText('No published thermal analysis is available for this facility.')).toBeVisible()
+                await expect(page.getByText('No published Landsat thermal analysis is available for this facility.')).toBeVisible()
                 await expect(page.getByRole('heading', { name: 'Thermal Anomaly Timeline' })).toHaveCount(0)
                 return
             }
