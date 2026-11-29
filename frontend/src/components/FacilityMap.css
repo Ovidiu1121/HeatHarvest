@@ -647,7 +647,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(320px, 32%, 420px);
     gap: 16px;
-    height: clamp(480px, calc(100vh - 160px), 780px);
+    height: clamp(440px, calc(100vh - 240px), 680px);
 }
 
 .explore-map {
