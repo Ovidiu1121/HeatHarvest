@@ -83,107 +83,6 @@
   max-width: 650px;
 }
 
-.compare-empty {
-  display: grid;
-  gap: 18px;
-  padding: 24px;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  background: var(--bg-panel);
-}
-
-.compare-empty-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 12px;
-}
-
-.compare-empty-header h3 {
-  margin: 0;
-  font-size: 18px;
-  color: var(--text-heading);
-}
-
-.compare-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 10px;
-  border: 1px solid var(--border-active);
-  border-radius: var(--radius-pill);
-  background: var(--bg-active);
-  color: var(--accent-eco);
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: 0.02em;
-}
-
-.compare-empty > p {
-  margin: 0;
-}
-
-.compare-preview-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.compare-preview-card {
-  padding: 16px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
-}
-
-.compare-preview-card h4 {
-  margin: 0 0 6px;
-  font-size: 15px;
-  color: var(--text-primary);
-}
-
-.compare-preview-card p {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--text-subtle);
-}
-
-.compare-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.compare-action-primary,
-.compare-action-secondary {
-  padding: 9px 16px;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: background 0.2s, border-color 0.2s, color 0.2s;
-}
-
-.compare-action-primary {
-  border: 1px solid var(--border-active);
-  background: var(--bg-active);
-  color: var(--accent-eco);
-}
-
-.compare-action-primary:hover {
-  background: var(--bg-eco-action);
-  color: #ffffff;
-}
-
-.compare-action-secondary {
-  border: 1px solid var(--border-default);
-  background: transparent;
-  color: var(--text-primary);
-}
-
-.compare-action-secondary:hover {
-  background: var(--bg-hover);
-  color: #ffffff;
-}
-
 @media (max-width: 700px) {
   .header {
     padding: 24px 18px;
@@ -206,9 +105,5 @@
 
   .content h2 {
     font-size: 24px;
-  }
-
-  .compare-preview-grid {
-    grid-template-columns: 1fr;
   }
 }
