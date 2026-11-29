@@ -115,7 +115,8 @@ test('the embedded controls and credits fit on mobile with reduced motion', asyn
     await frame.getByRole('button', { name: /Scale/ }).click()
     const credits = frame.getByText('Map sources', { exact: true })
     await credits.click()
-    const earthCredit = frame.getByRole('link', { name: 'Earth texture' })
+    // The globe texture is credited as "Blue Marble imagery" in the visualization's map sources.
+    const earthCredit = frame.getByRole('link', { name: 'Blue Marble imagery' })
     await expect.poll(() => earthCredit.evaluate((link) => {
         const root = link.ownerDocument.documentElement
         return [root.scrollWidth - root.clientWidth, root.scrollHeight - root.clientHeight]

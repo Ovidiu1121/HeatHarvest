@@ -18,6 +18,8 @@ if (!existsSync(python)) {
 export default defineConfig({
     testDir: './e2e',
     fullyParallel: true,
+    // The backend does more work per request since RH-30/RH-31; more parallel browsers made it fall behind.
+    workers: 3,
     retries: 0,
     reporter: [['list'], ['html', { open: 'never' }]],
     use: {
