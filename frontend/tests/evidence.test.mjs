@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { createServer } from 'vite'
 import {
     adaptEvidenceResponse,
     EvidenceApiError,
@@ -122,4 +125,46 @@ test('requests the facility evidence and reports API errors', async (t) => {
     await assert.rejects(fetchFacilityEvidence('http://api.test', 'x'), /Could not load the evidence/)
     t.mock.method(globalThis, 'fetch', async () => { throw new TypeError('offline') })
     await assert.rejects(fetchFacilityEvidence('http://api.test', 'x'), /Could not reach/)
+})
+
+test('renders source cards, missing sources and reported data', async () => {
+    const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' })
+    try {
+        const { SourceCard, ReportedCard } = await server.ssrLoadModule('/src/components/EvidenceBySource.tsx')
+        const [landsat, ecostress] = adaptEvidenceResponse(fictionalResponse()).sources
+        const render = (component, props) => renderToStaticMarkup(createElement(component, props))
+
+        const card = render(SourceCard, { source: landsat })
+        assert.match(card, /aria-label="Fixture Landsat evidence"/)
+        assert.match(card, /class="evidence-status available">Available/)
+        assert.match(card, /Mean surface temperature contrast<\/dt><dd><strong>\+0\.29 °C<\/strong><span class="evidence-tag satellite_derived">Satellite-derived/)
+        assert.match(card, /24\.5%/)
+        assert.match(card, /2023-03-18 to 2026-11-13/)
+        assert.match(card, /Usable observations<\/dt><dd>147/)
+        assert.match(card, /about 100 m/)
+        assert.match(card, /Quality limitations \(3\)/)
+        assert.match(card, /href="https:\/\/example\.test\/landsat"/)
+        assert.match(card, /Fixture attribution\./)
+        assert.doesNotMatch(card, /draft_indicator|Draft/)
+
+        const missing = render(SourceCard, { source: ecostress })
+        assert.match(missing, /class="evidence-status">Not published yet/)
+        assert.match(missing, /No approved publication\./)
+        // A complete source whose values were all filtered out is not shown as available.
+        const empty = render(SourceCard, { source: { ...landsat, values: [] } })
+        assert.match(empty, /class="evidence-status">Unavailable/)
+
+        const reported = render(ReportedCard, { reported: {
+            electricityMwhYear: 5010000, heatMwhYear: null, reportYear: 2022, sourceUrl: 'https://example.test/report' } })
+        assert.match(reported, /5,010,000 MWh\/year<\/strong><span class="evidence-tag reported">Reported/)
+        assert.match(reported, /Heat<\/dt><dd><span class="evidence-not-reported">Not reported/)
+        assert.match(reported, /Reporting year<\/dt><dd>2022/)
+        assert.match(reported, /not the same as recoverable waste heat/)
+        const none = render(ReportedCard, { reported: { electricityMwhYear: null, heatMwhYear: null, reportYear: null, sourceUrl: null } })
+        assert.match(none, /Not reported<\/span>/)
+        assert.match(none, /No reported energy figures/)
+        assert.match(render(ReportedCard, { reported: null }), /No reported energy figures/)
+    } finally {
+        await server.close()
+    }
 })

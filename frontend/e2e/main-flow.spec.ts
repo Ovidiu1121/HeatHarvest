@@ -194,7 +194,7 @@ for (const facilityId of PILOT_IDS) {
             await expect(page.getByRole('heading', { level: 2, name: 'Opportunity Analysis' })).toBeVisible()
             await expect(page.getByLabel('Industrial facility')).toHaveValue(facilityId)
             if (observations > 0) {
-                await expect(page.getByRole('article').filter({ hasText: 'Valid observations' }).locator('strong'))
+                await expect(page.locator('.thermal-cards').getByRole('article').filter({ hasText: 'Valid observations' }).locator('strong'))
                     .toHaveText(String(observations))
             }
 
@@ -255,7 +255,8 @@ for (const facilityId of PILOT_IDS) {
                 return
             }
 
-            const card = (title: string) => page.getByRole('article').filter({ hasText: title }).locator('strong')
+            // Only the Landsat summary cards; the evidence-by-source cards (RH-34) also mention data confidence.
+            const card = (title: string) => page.locator('.thermal-cards').getByRole('article').filter({ hasText: title }).locator('strong')
             const mean = analysis.mean_anomaly_c as number
             await expect(card('Mean thermal anomaly')).toHaveText(`${mean > 0 ? '+' : ''}${mean.toFixed(2)}°C`)
             await expect(card('Valid observations')).toHaveText(String(analysis.valid_observations))

@@ -1,0 +1,197 @@
+/* RH-34: evidence by source on the Opportunity Analysis page. Uses the design tokens from index.css. */
+.evidence-by-source {
+    display: grid;
+    gap: 14px;
+}
+
+.evidence-by-source h3 {
+    margin: 0;
+    color: var(--text-heading);
+}
+
+.evidence-by-source > p {
+    margin: 0;
+}
+
+.evidence-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text-subtle);
+    font-size: 0.82rem;
+}
+
+.evidence-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+    align-items: start;
+}
+
+.evidence-card {
+    display: grid;
+    gap: 10px;
+    padding: 18px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--bg-panel);
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+.evidence-card header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+}
+
+.evidence-card h4 {
+    margin: 0;
+    color: var(--text-heading);
+    font-size: 1rem;
+}
+
+.evidence-product {
+    margin: -4px 0 0;
+    color: var(--text-subtle);
+    font-size: 0.82rem;
+}
+
+.evidence-status,
+.evidence-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    color: var(--text-subtle);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.evidence-status.available {
+    border-color: var(--border-active);
+    background: var(--bg-active);
+    color: var(--accent-eco);
+}
+
+.evidence-tag.satellite_derived,
+.evidence-tag.measured {
+    border-color: var(--border-heat);
+    color: var(--accent-heat-soft);
+}
+
+.evidence-tag.reported {
+    border-color: var(--border-eco);
+    color: var(--accent-link);
+}
+
+.evidence-tag.assumption_based,
+.evidence-tag.modeled,
+.evidence-tag.reanalysis {
+    border-color: var(--accent-review);
+    color: var(--accent-review);
+}
+
+.evidence-values,
+.evidence-meta {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+}
+
+.evidence-values div,
+.evidence-meta div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+}
+
+.evidence-values dt,
+.evidence-meta dt {
+    color: var(--text-muted);
+}
+
+.evidence-values dd,
+.evidence-meta dd {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    margin: 0;
+    text-align: right;
+}
+
+.evidence-values strong {
+    color: var(--text-heading);
+    font-size: 1.05rem;
+}
+
+.evidence-meta {
+    padding-top: 10px;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 0.85rem;
+}
+
+.evidence-missing,
+.evidence-not-reported {
+    margin: 0;
+    color: var(--text-subtle);
+    font-style: italic;
+}
+
+.evidence-note {
+    margin: 0;
+    color: var(--text-subtle);
+    font-size: 0.8rem;
+}
+
+.evidence-card details {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.evidence-card summary {
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.evidence-card details ul {
+    margin: 8px 0 0;
+    padding-left: 1.1rem;
+}
+
+.evidence-card details li + li {
+    margin-top: 4px;
+}
+
+.evidence-card footer {
+    display: grid;
+    gap: 4px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.evidence-card footer a {
+    color: var(--accent-link);
+}
+
+.evidence-card footer small {
+    color: var(--text-subtle);
+    font-size: 0.75rem;
+}
+
+.evidence-card a:focus-visible,
+.evidence-card summary:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}

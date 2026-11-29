@@ -2,12 +2,38 @@
 import { useEffect, useState } from 'react'
 import './ThermalDashboard.css'
 import ThermalAnomalyChart from './ThermalAnomalyChart'
+import EvidenceBySource from './EvidenceBySource'
+import type { ReportedEnergy } from './EvidenceBySource'
 
 type Facility = {
     facility_id: string
     name: string
     satellite_analysis: {
         valid_observations: number
+    }
+    public_industrial_data?: {
+        reported_electricity_mwh_per_year: number | null
+        reported_heat_mwh_per_year: number | null
+        report_year: number | null
+        source_url: string | null
+    }
+}
+
+function nonnegative(value: unknown): number | null {
+    return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null
+}
+
+// RH-34: reported figures from the facility record, kept apart from satellite evidence.
+function reportedEnergy(facility: Facility | undefined): ReportedEnergy | null {
+    const data = facility?.public_industrial_data
+    if (!data) return null
+    const year = nonnegative(data.report_year)
+    const url = typeof data.source_url === 'string' && /^https?:\/\//i.test(data.source_url) ? data.source_url : null
+    return {
+        electricityMwhYear: nonnegative(data.reported_electricity_mwh_per_year),
+        heatMwhYear: nonnegative(data.reported_heat_mwh_per_year),
+        reportYear: year !== null && Number.isInteger(year) ? year : null,
+        sourceUrl: url,
     }
 }
 
@@ -212,6 +238,14 @@ function ThermalDashboard({ facilityId = '', onSelectFacility }: Props) {
                         </ul>
                     </div>
                 </>
+            )}
+
+            {selectedId && facilities.length > 0 && (
+                <EvidenceBySource
+                    apiUrl={API_URL}
+                    facilityId={selectedId}
+                    reported={reportedEnergy(facilities.find((facility) => facility.facility_id === selectedId))}
+                />
             )}
 
             <p className="thermal-disclaimer">
