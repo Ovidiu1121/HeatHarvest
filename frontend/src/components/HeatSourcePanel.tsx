@@ -1,6 +1,7 @@
 import { formatConsumerCategory, formatConsumerCertainty, formatConsumerDistance, formatCoordinates, formatReportedEnergy, SEARCH_RADIUS_KM } from '../consumerMatching'
 import type { Consumer } from '../consumerMatching'
 import { formatThermalStatus } from '../heatSources'
+import { screeningNote } from '../screeningCopy'
 import Collapsible from './Collapsible'
 import type { HeatSourceSearch } from '../heatSources'
 
@@ -30,15 +31,15 @@ function HeatSourcePanel({ consumer, point, state, onSelectFacility, radiusKm = 
                         {formatConsumerCategory(consumer.category)} · {formatConsumerCertainty(consumer.certainty)}
                     </p>
                     {/* Only safe http(s) links become links; anything else is shown as plain text. */}
-                    <p className="heat-source-consumer-source">{consumer.sourceUrl
+                    <p className="heat-source-consumer-source"><span>Source · </span>{consumer.sourceUrl
                         ? <a href={consumer.sourceUrl} target="_blank" rel="noopener noreferrer">{consumer.sourceName ?? 'Consumer source'}</a>
                         : <span>{consumer.sourceName ?? 'Source unavailable'}</span>}</p>
-                    {consumer.notes && <Collapsible title="Site notes"><p>{consumer.notes}</p></Collapsible>}
+
                 </>
             )}
-            <p>{formatCoordinates(consumer?.position ?? point ?? null)}</p>
+            <p className="source-coordinates">{formatCoordinates(consumer?.position ?? point ?? null)}</p>
 
-            <h4>Potential heat sources within {radius}{state.kind === 'result' && ` (${sources.length})`}</h4>
+            <h3>Potential heat sources within {radius}{state.kind === 'result' && ` (${sources.length})`}</h3>
             {state.kind === 'loading' && <p role="status">Searching for nearby industrial facilities…</p>}
             {state.kind === 'error' && <p role="alert">{state.message}</p>}
             {state.kind === 'result' && sources.length === 0 && (
@@ -61,14 +62,17 @@ function HeatSourcePanel({ consumer, point, state, onSelectFacility, radiusKm = 
                                 <span>Reported heat: {formatReportedEnergy(source.reported.heatMwhYear)}
                                     {source.reported.reportYear !== null && ` (${source.reported.reportYear})`}</span>
                             )}
-                            <span>{formatThermalStatus(source.thermal)}</span>
+                            <span className="source-satellite">Satellite evidence · {formatThermalStatus(source.thermal)}</span>
                         </li>
                     ))}
                 </ol>
             )}
-            {state.kind === 'result' && state.search.notes.map((note) => (
-                <p className="heat-source-note" key={note}>{note}</p>
-            ))}
+            {consumer?.notes && <Collapsible title="Site notes"><p>{screeningNote(consumer.notes)}</p></Collapsible>}
+            {state.kind === 'result' && state.search.notes.length > 0 && (
+                <Collapsible title="Distance and screening notes">
+                    {state.search.notes.map((note) => <p className="heat-source-note" key={note}>{screeningNote(note)}</p>)}
+                </Collapsible>
+            )}
         </div>
     )
 }

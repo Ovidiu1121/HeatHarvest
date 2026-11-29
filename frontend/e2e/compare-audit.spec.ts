@@ -1,6 +1,7 @@
+import { screeningNote } from '../src/screeningCopy'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { APP_API_URL, TEST_API_URL as API, useTestBackend, collapseHeroVisualization } from './testBackend'
+import { APP_API_URL, TEST_API_URL as API, selectedMarker, useTestBackend, omitIllustration } from './testBackend'
 
 // RH-46: every value on the page must come from the running backend (GET /comparison and the existing endpoints).
 const EMPTY_TILE = Buffer.from(
@@ -31,7 +32,7 @@ let comparison: Comparison
 let browserErrors: string[] = []
 
 test.beforeEach(async ({ page, request }) => {
-    await collapseHeroVisualization(page)
+    await omitIllustration(page)
     browserErrors = []
     page.on('pageerror', (error) => browserErrors.push(error.message))
     page.on('console', (message) => {
@@ -82,7 +83,7 @@ test('compares every pilot facility with the values from the backend', async ({ 
             await expect(cells.nth(2)).toHaveText('Inventory unavailable')
         } else {
             await expect(cells.nth(2)).toContainText(`${row.consumers.total} (${row.consumers.verified} verified)`)
-            if (row.consumer_inventory_status === 'incomplete') await expect(cells.nth(2)).toContainText('partial inventory')
+            if (row.consumer_inventory_status === 'incomplete') await expect(cells.nth(2)).toContainText('Partial inventory')
         }
         if (row.development_sites.availability !== 'unavailable') {
             await expect(cells.nth(3)).toContainText(`${row.development_sites.priority} priority · ${row.development_sites.review} to review`)
@@ -100,7 +101,7 @@ test('compares every pilot facility with the values from the backend', async ({ 
 
     const notes = page.getByText('How to read this comparison')
     await notes.click()
-    await expect(page.locator('.compare-notes')).toContainText('not combined into a new score')
+    await expect(page.locator('.compare-notes')).toContainText('nearest identified consumer')
 })
 
 test('lists the data gaps: shared ones once, the rest per facility', async ({ page }) => {
@@ -108,20 +109,25 @@ test('lists the data gaps: shared ones once, the rest per facility', async ({ pa
     const [first, ...others] = comparison.facilities
     const shared = first.data_gaps.filter((gap) => others.every((row) => row.data_gaps.includes(gap)))
     const sharedBox = page.getByRole('note', { name: 'Gaps for all facilities' })
-    if (shared.length > 0) await expect(sharedBox.getByRole('listitem')).toHaveText(shared)
+    if (shared.length > 0) await expect(sharedBox.getByRole('listitem')).toHaveText(shared.map(screeningNote))
     else await expect(sharedBox).toHaveCount(0)
 
     for (const row of comparison.facilities) {
         const card = page.getByRole('article', { name: `Sources and data gaps for ${row.name}` })
+        await card.locator('summary').click()
         const own = row.data_gaps.filter((gap) => !shared.includes(gap))
-        if (own.length > 0) await expect(card.getByRole('listitem')).toHaveText(own)
+        if (own.length > 0) await expect(card.getByRole('listitem')).toHaveText(own.map(screeningNote))
         else await expect(card).toContainText('No further gaps for this facility.')
         await expect(card).toContainText('Landsat')
     }
 
     // The gap count in the table jumps to the facility's card.
     const target = comparison.facilities.at(-1)!
+    const targetCard = page.getByRole('article', { name: `Sources and data gaps for ${target.name}` })
+    await targetCard.locator('summary').click()
+    await expect(targetCard.locator('dl')).toBeHidden()
     await rowOf(page, target.name).getByRole('link').click()
+    await expect(targetCard.locator('dl')).toBeVisible()
     await expect(page).toHaveURL(new RegExp(`#audit-${target.facility_id}$`))
     await expect(page.getByRole('article', { name: `Sources and data gaps for ${target.name}` })).toBeInViewport()
     await expect(page.getByRole('heading', { name: 'Compare & Audit' })).toBeVisible()
@@ -134,9 +140,9 @@ test('opens a facility on the map from its name or its row', async ({ page }) =>
 
     const nav = page.getByRole('navigation', { name: 'Main navigation' })
     await expect(nav.getByRole('button', { name: 'Explore' })).toHaveAttribute('aria-current', 'page')
-    await expect(page.getByLabel('Industrial facility')).toHaveValue(first.facility_id)
+    await expect(selectedMarker(page)).toHaveAttribute('data-facility-id', first.facility_id)
     // The map is centred on the facility: its marker sits in the middle of the map.
-    const facilityIndex = (await page.getByLabel('Industrial facility').locator('option').allTextContents()).indexOf(first.name) - 1
+    const facilityIndex = comparison.facilities.findIndex((facility) => facility.facility_id === first.facility_id)
     const offset = await page.locator('.facility-map').evaluate((map, index) => {
         const area = map.getBoundingClientRect()
         const marker = map.querySelectorAll('.facility-map-marker')[index].getBoundingClientRect()
@@ -147,7 +153,7 @@ test('opens a facility on the map from its name or its row', async ({ page }) =>
     // A click anywhere on the row works too.
     await nav.getByRole('button', { name: 'Compare & Audit' }).click()
     await rowOf(page, second.name).getByRole('cell').first().click()
-    await expect(page.getByLabel('Industrial facility')).toHaveValue(second.facility_id)
+    await expect(selectedMarker(page)).toHaveAttribute('data-facility-id', second.facility_id)
 })
 
 test('shows a clear message when the comparison cannot be loaded', async ({ page }) => {
@@ -183,8 +189,8 @@ test('distinguishes inventory coverage and shows each sensor independently', asy
         if (i === 0) await expect(inventory).toHaveText('Inventory unavailable')
         else {
             await expect(inventory).toContainText('0 (0 verified)')
-            await expect(inventory).toContainText('None')
-            if (i === 1) await expect(inventory).toContainText('Identified in partial inventory')
+            await expect(page.locator(`#audit-${facility.facility_id}`)).toContainText('None')
+            if (i === 1) await expect(inventory).toContainText('Partial inventory')
             else await expect(inventory).not.toContainText('partial')
         }
         const status = ['Available', 'Partly available', 'Unavailable'][i]
@@ -192,6 +198,7 @@ test('distinguishes inventory coverage and shows each sensor independently', asy
         await expect(cells.nth(4).locator('span')).toHaveText(i === 1
             ? 'Landsat: 8 observations, low confidence' : 'Landsat: No published observations')
         const audit = page.getByRole('article', { name: `Sources and data gaps for ${facility.name}` })
+        await audit.locator('summary').click()
         await expect(audit.locator('dl div').filter({ has: page.getByText('ECOSTRESS', { exact: true }) }).locator('dd')).toHaveText(status)
     }
 })

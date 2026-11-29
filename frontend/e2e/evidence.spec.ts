@@ -1,7 +1,8 @@
+import { screeningNote } from '../src/screeningCopy'
 import { expect, test } from '@playwright/test'
 import { syntheticEcostress } from '../tests/fixtures/ecostress'
 import type { APIRequestContext, Page } from '@playwright/test'
-import { APP_API_URL, TEST_API_URL as API, useTestBackend, collapseHeroVisualization } from './testBackend'
+import { APP_API_URL, TEST_API_URL as API, useTestBackend, omitIllustration } from './testBackend'
 
 // RH-34: the evidence cards must show exactly what the backend publishes, one card per source.
 type EvidenceRecord = {
@@ -38,7 +39,7 @@ const EMPTY_TILE = Buffer.from(
 let browserErrors: string[] = []
 
 test.beforeEach(async ({ page }) => {
-    await collapseHeroVisualization(page)
+    await omitIllustration(page)
     browserErrors = []
     page.on('pageerror', (error) => browserErrors.push(error.message))
     page.on('console', (message) => {
@@ -63,7 +64,7 @@ async function openAnalysis(page: Page, facilityId: string) {
     await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Opportunity Analysis' }).click()
     await page.locator('.thermal-selector').getByLabel('Industrial facility').selectOption(facilityId)
     const section = page.getByRole('region', { name: 'Evidence by source' })
-    await expect(section.getByRole('article', { name: 'Reported industrial data' })).toBeVisible()
+    await expect(section.getByRole('article', { name: 'Reported energy data' })).toBeVisible()
     return section
 }
 
@@ -83,7 +84,8 @@ test('shows every source of every facility as the backend publishes it', async (
             const status = { complete: source.records.length ? 'Available' : 'Complete · zero results',
                 missing: 'Not published yet', unavailable: 'Unavailable', incomplete: 'Partly available' }[source.availability]
             await expect(card.locator('.evidence-status')).toHaveText(status)
-            if (source.reason) await expect(card).toContainText(source.reason)
+            if (source.reason) await expect(card).toContainText(screeningNote(source.reason))
+            for (const summary of await card.locator('.source-method > summary').all()) await summary.click()
             for (const item of shown) {
                 const value = card.locator(`[data-evidence-id="${item.evidence_id}"]`)
                 const cohort = card.getByRole('region').filter({ has: page.locator(`[data-evidence-id="${item.evidence_id}"]`) })
@@ -95,15 +97,15 @@ test('shows every source of every facility as the backend publishes it', async (
                     await expect(cohort).toContainText(`Usable observations${item.valid_observation_count.toLocaleString('en')}`)
                 }
                 if (item.quality?.limitations.length) {
-                    await expect(cohort.getByText(`Quality limitations (${item.quality.limitations.length})`)).toBeVisible()
+                    await expect(cohort.getByText(`Measurement limits (${item.quality.limitations.length})`)).toBeVisible()
                 }
             }
         }
 
-        const reported = section.getByRole('article', { name: 'Reported industrial data' })
+        const reported = section.getByRole('article', { name: 'Reported energy data' })
         const data = facility.public_industrial_data
         if (data.reported_electricity_mwh_per_year === null && data.reported_heat_mwh_per_year === null) {
-            await expect(reported).toContainText('No reported energy figures')
+            await expect(reported).toContainText('No public energy figures')
         } else {
             if (data.reported_electricity_mwh_per_year !== null) {
                 await expect(reported).toContainText(
@@ -117,10 +119,11 @@ test('shows every source of every facility as the backend publishes it', async (
 
 test('explains value types and keeps sources apart', async ({ page }) => {
     const section = await openAnalysis(page, 'plo_001')
-    await expect(section).toContainText('not averaged or compared directly')
-    await expect(section.getByRole('list', { name: 'Value types' }).getByRole('listitem')).toHaveCount(3)
-    const landsat = section.locator('article.evidence-card').first()
-    await landsat.getByText(/Quality limitations/).click()
+    await expect(section.getByRole('article', { name: 'Reported energy data' })).toBeVisible()
+    const landsat = section.getByRole('article', { name: 'Landsat evidence' })
+    await expect(landsat.locator('.evidence-values')).toBeHidden()
+    await landsat.getByText('Observation details').click()
+    await landsat.getByText(/Measurement limits/).click()
     await expect(landsat.locator('details li').first()).toBeVisible()
     // The existing Landsat dashboard stays above the new section.
     await expect(page.locator('.thermal-cards')).toBeVisible()
@@ -146,12 +149,13 @@ test('shows each published ECOSTRESS cohort with its own values, method, quality
     const section = await openAnalysis(page, 'plo_001')
     const card = section.getByRole('article', { name: 'ECOSTRESS evidence' })
     await expect(card.locator('.evidence-status')).toHaveText('Partly available')
-    await expect(card).toContainText(source.reason)
+    await expect(card).toContainText(screeningNote(source.reason))
     await expect(card.getByRole('region')).toHaveCount(3)
     for (const [index, label] of ['Daytime', 'Nighttime', 'Twilight'].entries()) {
         const record = source.records[index]
         const cohort = card.getByRole('region', { name: `ECOSTRESS · ${label}`, exact: true })
         await expect(cohort.getByRole('heading')).toHaveText(label)
+        await cohort.getByText('Observation details').click()
         await expect(cohort.locator('.evidence-values dt')).toHaveText('Median of scene-median surface temperature contrasts')
         await expect(cohort.locator('strong')).toHaveText(['+2.4 °C', '-0.8 °C', '+0.3 °C'][index])
         const meta = (name: string) => cohort.locator('.evidence-meta div').filter({ has: page.getByText(name, { exact: true }) }).locator('dd')
@@ -162,7 +166,7 @@ test('shows each published ECOSTRESS cohort with its own values, method, quality
         await expect(meta('Nominal thermal resolution')).toHaveText('about 70 m')
         await expect(meta('Product grid spacing')).toHaveText('70 m')
         await expect(cohort).toContainText(record.processing.definition)
-        await cohort.getByText('Quality limitations (1)').click()
+        await cohort.getByText('Measurement limits (1)').click()
         await expect(cohort.getByRole('listitem')).toHaveText(record.quality.limitations)
         await expect(cohort.getByRole('link')).toHaveAttribute('href', record.source.url)
         await expect(cohort).toContainText(record.provenance.attribution)
@@ -192,11 +196,12 @@ test('a late evidence response cannot replace the selected facility', async ({ p
     const evidence = page.getByRole('region', { name: 'Evidence by source' })
     const id = (await getJson<Evidence>(request, `/facilities/${second.facility_id}/evidence`)).sources[0].records[0].evidence_id
     const selected = evidence.locator(`[data-evidence-id="${id}"]`)
-    await expect(selected).toBeVisible()
+    await expect(selected).toBeAttached()
     await page.evaluate(async () => {
         window.dispatchEvent(new Event('release-evidence'))
         await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
     })
     await expect(selector).toHaveValue(second.facility_id)
+    await evidence.getByText('Observation details').first().click()
     await expect(selected).toBeVisible()
 })

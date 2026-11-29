@@ -10,28 +10,7 @@ if(window.parent!==window&&new URLSearchParams(location.search).get('embed')==='
   document.documentElement.classList.add('embedded');
 }
 </script>
-<style>
-:root{color-scheme:dark;--bg:#090f17;--panel:#101923;--border:#26333e;--muted:#9baab8;--green:#6deeb8;--amber:#ffc478;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 12%,#101c25 0,transparent 52%),var(--bg);color:#edf3f6;font:15px/1.45 "Inter","Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--green);outline-offset:4px}.shell{width:min(1480px,92%);margin:auto}header{border-bottom:1px solid #24313a;background:#0a1119d9}.mast{height:64px;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:10px;font-size:23px;letter-spacing:-1.2px;font-weight:650}.brand svg{width:35px;height:34px;color:var(--green)}.status,.eyebrow,.micro,.scene-count,.fig,.legend,.hint,.compass,.tag,.cardnum{font-family:var(--mono)}.status{display:flex;align-items:center;gap:9px;color:#becbd4;font-size:10px;text-transform:uppercase;letter-spacing:1.4px;border:1px solid #2c3b45;border-radius:20px;padding:7px 12px}.dot{display:inline-block;width:6px;height:6px;border-radius:100%;background:var(--green);box-shadow:0 0 9px #6deeb844}.intro{padding:35px 0 27px;display:flex;align-items:flex-end;justify-content:space-between;gap:30px}.eyebrow{font-size:10px;letter-spacing:2.3px;color:var(--green);text-transform:uppercase;display:flex;align-items:center;gap:10px;margin-bottom:12px}.eyebrow:before{content:"";width:24px;height:1px;background:var(--green)}h1{font-weight:510;letter-spacing:-.055em;font-size:clamp(40px,4.05vw,70px);line-height:1.04;margin:0}h1 span{color:#98e5c7}h1 .phrase{color:inherit;white-space:nowrap}.intro p{max-width:325px;color:#a8b6c2;margin:0 2px 4px 0;font-size:clamp(14px,1.1vw,17px);line-height:1.65}
-.scene{position:relative;isolation:isolate;overflow:hidden;border:1px solid #2c3b46;border-radius:14px;height:clamp(396px,33vw,530px);background:radial-gradient(ellipse at 48% 57%,#1b333c 0,#12232e 38%,#0e1822 72%,#101923);box-shadow:0 14px 45px #0002}.scene:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#95bec12d .7px,transparent .95px);background-size:16px 16px;opacity:.55;pointer-events:none}.scene:after{content:"";position:absolute;left:10%;right:10%;bottom:12%;height:18%;background:#03090d;filter:blur(22px);opacity:.65;border-radius:50%;z-index:-1}.viewport{position:absolute;inset:0}.viewport canvas{display:block;width:100%;height:100%}.webgl{position:absolute;inset:0;touch-action:none;cursor:grab}.webgl:active{cursor:grabbing}.sceneinfo,.tools,.hud,.tag,.compass{position:absolute;z-index:2}.sceneinfo{top:22px;left:24px;pointer-events:none}.scene-count{color:#96a8b6;font-size:10px;letter-spacing:1.6px;display:flex;align-items:center;gap:9px}.scene-count:before{content:"";width:7px;height:7px;border-radius:2px;background:var(--amber);box-shadow:0 0 8px #ffbd6744}.scene[data-step="1"] .scene-count:before,.scene[data-step="2"] .scene-count:before{background:var(--green)}.sceneinfo h2{font-size:21px;font-weight:500;letter-spacing:-.7px;margin:4px 0}.tools{display:flex;top:21px;right:21px;gap:7px}.tool{display:grid;place-items:center;border:1px solid #34434f;background:#111e29df;border-radius:7px;width:34px;height:34px;transition:background .2s}.tool:hover{background:#263945}.tool svg{width:16px;height:16px}.hud{bottom:16px;left:23px;display:flex;gap:12px;align-items:center;pointer-events:none}.hint,.legend{font-size:10px;letter-spacing:.25px;color:#a0aeb9;display:flex;align-items:center;gap:7px}.hint svg{width:14px;height:14px}.legend{border-left:1px solid #35444e;padding-left:12px}.legend i{display:inline-block;width:23px;height:4px;background:linear-gradient(90deg,#784733,#fcc37e);border-radius:2px}.compass{bottom:14px;right:22px;color:#b5c9d1;font-size:9px;display:flex;align-items:center;gap:7px}.compass svg{height:22px;width:17px}.tag{--tint:#92efbc;transform:translate(-50%,-100%);white-space:nowrap;display:flex;align-items:center;gap:7px;border:1px solid #50656ae6;background:#101c24ed;border-radius:5px;padding:5px 8px;color:#e2edee;letter-spacing:.1px;font-size:10px;pointer-events:none;box-shadow:0 4px 10px #0004}.tag:before{content:"";width:5px;height:5px;background:var(--tint);border-radius:50%}.tag:after{content:"";position:absolute;left:50%;height:13px;width:1px;background:linear-gradient(#93a7ad99,#93a7ad15);top:100%}.tag.source{--tint:#ffb465}.tag.orbit{--tint:#a8c9e9}.narrative{display:flex;gap:14px;align-items:center;padding:14px 22px;border:1px solid #293640;border-top:0;background:#111b24;border-radius:0 0 13px 13px;color:#b6c2cb;font-size:13px}.scene{border-radius:13px 13px 0 0}.narrative svg{color:var(--green);width:16px;height:16px;flex:none}.narrative p{margin:0}.stages{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.stage{text-align:left;display:grid;grid-template-columns:41px 1fr 16px;align-items:center;gap:13px;padding:17px 18px;background:#101821;border:1px solid #293540;border-radius:10px;position:relative;transition:border-color .2s,background .2s}.stage:hover{background:#15232c;border-color:#49616a}.stage[aria-pressed=true]{background:linear-gradient(115deg,#142b28,#11221f);border-color:#548e75}.stage-icon{display:grid;place-items:center;width:41px;height:41px;background:#1a2530;border:1px solid #34414d;border-radius:9px;color:#a2b4c0}.stage-icon svg{width:22px;height:22px}.stage[aria-pressed=true] .stage-icon{color:var(--green);background:#1a3730;border-color:#35664f}.stage strong{font-size:18px;font-weight:550;letter-spacing:-.55px}.cardnum{color:#8d9daa;font-size:11px;vertical-align:3px;margin-right:7px;letter-spacing:.3px}.stage[aria-pressed=true] .cardnum,.stage[aria-pressed=true] .arrow{color:var(--green)}.stage small{display:block;color:#a9b6bf;font-size:12px;margin-top:2px}.arrow{width:15px;height:15px;color:#71818d}footer{display:flex;align-items:center;gap:8px;color:#8495a1;font-size:11px;margin:0 0 22px}footer svg{width:13px;height:13px;flex:none}svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.icons{display:none}
-@media(min-width:1600px){.intro{padding-top:49px;padding-bottom:38px}.stage{padding-block:22px}}
-@media(max-width:900px){.intro p{max-width:240px}.stage{padding:13px 12px;gap:10px;grid-template-columns:34px 1fr}.stage-icon{width:34px;height:36px}.arrow{display:none}.stage small{font-size:11px}.scene{height:410px}}
-@media(max-width:650px){.shell{width:92%}.mast{height:57px}.brand{font-size:21px}.brand svg{width:30px}.status{font-size:8px;letter-spacing:1px;padding:6px 8px}.intro{display:block;padding:24px 0 20px}.eyebrow{font-size:9px;letter-spacing:1.8px;margin-bottom:12px}h1{font-size:clamp(33px,7.2vw,45px)}.intro p{font-size:13px;line-height:1.5;max-width:370px;margin:12px 0 0}.scene{height:clamp(300px,77vw,400px)}.sceneinfo{top:14px;left:14px}.scene-count{font-size:8px}.sceneinfo h2{font-size:17px}.tools{top:13px;right:13px;gap:5px}.tool{width:29px;height:29px}.tag{font-size:8px;padding:3px 5px;gap:4px}.tag.orbit{display:none}.hud{left:12px;bottom:11px;gap:7px}.hint,.legend{font-size:8px}.legend{padding-left:7px}.compass{bottom:9px;right:12px}.narrative{font-size:12px;gap:9px;padding:11px 13px}.stages{gap:6px;margin:11px 0}.stage{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:10px 8px}.stage-icon{width:27px;height:27px;border-radius:6px}.stage-icon svg{width:16px;height:16px}.stage strong{font-size:15px}.cardnum{font-size:9px;margin-right:4px;vertical-align:1px}.stage small{font-size:10px;line-height:1.35}footer{font-size:10px;align-items:flex-start}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}[hidden]{display:none!important}
-.shell{width:min(1480px,94%)}.intro{padding:23px 0 18px}.scene{height:clamp(395px,31vw,510px);border-radius:0;border:0;background:#101b21}.atlas{border:1px solid #31414a;border-radius:12px 12px 0 0;overflow:hidden;background:#0e171e}.atlasbar{height:40px;border-bottom:1px solid #34414a;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#142028;font:11px var(--mono);color:#b1c2c6}.atlasbar span{display:flex;align-items:center;gap:9px}.atlasbar strong{font:600 12px "Inter","Segoe UI",sans-serif;color:#e0e9e7}.atlasbar svg{width:15px;height:15px;color:#9ed1b9}.atlasbar .coords{font-size:10px;letter-spacing:.65px;color:#a2b7b7}.atlasbody{display:grid;grid-template-columns:minmax(0,1fr) 196px}.rail{padding:22px 17px;background:linear-gradient(125deg,#17242b,#101a22);border-left:1px solid #34424a;display:flex;flex-direction:column;gap:13px}.rail h3,.rail h4{margin:0;font-size:14px;font-weight:550;letter-spacing:-.25px}.rail h4{font:10px var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:#a6b9bf}.rail .rule{border:0;border-top:1px solid #334248;margin:5px 0}.legendrows{display:grid;gap:12px;font-size:11px;color:#bdcbd0}.legendrows span{display:flex;align-items:center;gap:9px}.key{height:12px;width:16px;border:1px solid #aac9b261;border-radius:2px;display:inline-block}.terrainkey{background:repeating-linear-gradient(147deg,#384e40 0 2px,#7e8770 3px,#384e40 5px)}.waterkey{background:#49707a}.industrykey{background:repeating-linear-gradient(90deg,#a2a698 0 3px,#75776e 3px 5px)}.heatkey{background:linear-gradient(90deg,#774c36,#f7aa5f)}.pilotmetrics{display:grid;gap:9px;margin:0}.pilotmetrics>div{display:grid;grid-template-columns:36px 1fr;align-items:baseline;gap:5px}.pilotmetrics dt{grid-column:2;grid-row:1;font-size:11px;line-height:1.35;color:#c0cbd0}.pilotmetrics dd{grid-column:1;grid-row:1;margin:0;color:#b5e5cb;font:500 20px/1.1 var(--mono);letter-spacing:-1.55px}.smallnote{font-size:10px;line-height:1.45;color:#9badaf;margin:0}.sceneinfo{top:16px;left:17px;text-shadow:0 2px 9px #000}.sceneinfo h2{font-size:20px}.scene-count{color:#d8e6e1}.tools{top:16px;right:16px}.scene:before{display:none}.scene:after{inset:0;z-index:1;height:auto;border-radius:0;filter:none;opacity:1;pointer-events:none;background:linear-gradient(180deg,#0b171de8,transparent 25%,transparent 74%,#071319cd)}.hint,.legend,.compass{color:#e2e8e2;text-shadow:0 1px 5px #000}.tag{background:#112324e6}.narrative{border-color:#31414a}.stages{grid-template-columns:repeat(4,minmax(0,1fr))}.stage{grid-template-columns:34px 1fr 13px;gap:10px;padding:15px 13px}.stage-icon{width:34px;height:36px}.stage strong{font-size:17px}.stage small{line-height:1.3}.scene[data-step="3"] .scene-count:before{background:var(--green)}.scene[data-step="3"] .compass,.scene[data-step="3"] #sourceTag,.scene[data-step="3"] #siteTag,.scene[data-step="3"] #satTag{display:none}.progress{position:absolute;left:0;right:0;bottom:0;height:2px;z-index:3;background:#68807344}.progress i{display:block;height:100%;background:#84deae;transform-origin:left}.back{margin:0 auto 0 0;border:1px solid #435b58;color:#cde5d9;background:#162b26;border-radius:5px;font:11px var(--mono);padding:6px 9px;white-space:nowrap}.narrative .back{margin:0 0 0 auto}.credits{margin-left:auto}.credits summary{cursor:pointer;color:#a9b9bb}.credits p{max-width:320px}.credits a{color:#acdfc7}footer{justify-content:space-between;align-items:flex-start;gap:15px}footer>span{display:flex;align-items:flex-start;gap:7px}footer svg{margin-top:2px}.atlas .viewport{background:linear-gradient(#283d40,#4b5a4e 60%,#3d4d45)}.scene[data-step="3"] .viewport{background:#0b151e}.scene[data-step="3"]:not([data-space="true"]) .viewport,.atlas .viewport{background:linear-gradient(#a2b5bc,#b9c7c2 45%,#7d8e7a)}.phaseTitle{max-width:calc(100% - 135px)}.sceneinfo{max-width:calc(100% - 140px)}.stage strong,.cardnum{white-space:nowrap}.tool:hover,.back:hover{border-color:#82bc9f}
-@media(max-width:1050px){.atlasbody{grid-template-columns:minmax(0,1fr) 174px}.rail{padding:17px 12px}.stage{grid-template-columns:28px 1fr}.stage-icon{width:28px;height:31px}.stage .arrow{display:none}}
-@media(max-width:760px){.atlasbody{display:block}.rail{display:none}.scene{height:clamp(320px,62vw,435px)}.stages{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{display:grid;grid-template-columns:30px 1fr;align-items:center;padding:11px 12px}.stage-icon{height:32px;width:29px}.intro{padding:23px 0 19px}.atlasbar{height:33px;padding:0 12px}.atlasbar .coords{font-size:8px}.atlas:has(.scene[data-step="3"][data-final="true"]) .rail{display:block;border-left:0;border-top:1px solid #334248;padding:12px}.atlas:has(.scene[data-step="3"][data-final="true"]) .rail>:not(.pilotmetrics):not(.pilottitle){display:none}.pilotmetrics{grid-template-columns:repeat(3,1fr);margin-top:9px}.pilotmetrics>div{display:flex;flex-direction:column-reverse;gap:2px}.pilotmetrics dt{font-size:10px}.sceneinfo{max-width:calc(100% - 125px)}.sceneinfo h2{font-size:16px}.hud{left:12px;bottom:12px}.tools{right:10px;top:12px}.sceneinfo{top:12px;left:12px}footer{flex-wrap:wrap;gap:6px}.credits{margin:0}.narrative{align-items:flex-start}.narrative svg{margin-top:2px}}
-@media(max-width:400px){.atlasbar .coords{display:none}.narrative{flex-wrap:wrap}.narrative p{flex:1;min-width:170px}.stages{gap:6px}.stage{padding:9px 7px;gap:6px}}
-
-.scene[data-static="true"] #replay,.scene[data-static="true"] .progress{display:none}.scene #pilotTag{--tint:#ffd197;z-index:2}.scene[data-step="3"]:not([data-final="true"]) .viewport{transition:background-color 1s} @media(prefers-reduced-motion:reduce){.scene .viewport{transition:none}}
-@media(max-width:760px){.pilotmetrics>div{display:grid;grid-template-columns:1fr;grid-template-rows:auto 1fr;align-content:start;align-items:start}.pilotmetrics dd{grid-column:1;grid-row:1}.pilotmetrics dt{grid-column:1;grid-row:2}}
-.embedded{overflow:hidden}
-.embedded body>header{display:none}
-.embedded main{display:flow-root}
-@media(max-width:400px){
-  .embedded .stage .cardnum{display:none}
-  .embedded .stage small{overflow-wrap:anywhere}
-}
-</style>
+<link rel="stylesheet" href="./scene.css">
 </head>
 <body>
 <svg class="icons" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -47,32 +26,29 @@ if(window.parent!==window&&new URLSearchParams(location.search).get('embed')==='
 </defs></svg>
 <header><div class="shell mast"><div class="brand"><svg viewBox="0 0 36 34" aria-hidden="true" stroke-width="2.7"><path d="m2 22 8-4 6-12 6-3m-19 24 10-5 6-12 8-4M7 31l10-5 6-12 9-4m-12 19 7-4 4-8 3-1"/></svg>HeatHarvest</div><span class="status"><i class="dot"></i>Platform preview</span></div></header>
 <main class="shell">
-<section class="intro"><div><div class="eyebrow">Geospatial intelligence</div><h1>Turning industrial <span class="phrase">waste heat</span><br><span>into opportunity.</span></h1></div><p>Satellite intelligence and geospatial analytics for smarter industrial heat recovery decisions.</p></section>
-<section aria-label="Interactive heat recovery landscape">
-<div class="atlas"><div class="atlasbar"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0z"/><circle cx="12" cy="10" r="2.4"/></svg><strong>Ploiești–Brazi</strong> / Romania</span><span class="coords">44.91° N · 26.00° E</span></div>
-<div class="atlasbody"><div class="scene" id="scene" data-step="0">
+<section class="atlas" aria-label="Interactive heat recovery landscape">
+<div class="atlasbody">
+<div class="scene-summary">
+  <div class="model-label"><svg aria-hidden="true"><use href="#layers"/></svg>Illustrative 3D model</div>
+  <div class="scene-copy"><h1 id="viewTitle">Thermal detection</h1>
+  <p id="explain" aria-live="polite">Satellite observations highlight unusually warm industrial surfaces for further investigation.</p></div>
+  <nav class="stages" aria-label="Visualization stages">
+<button class="stage" aria-pressed="true" data-stage="0"><svg aria-hidden="true"><use href="#radar"/></svg>Detect</button>
+<button class="stage" aria-pressed="false" data-stage="1"><svg aria-hidden="true"><use href="#layers"/></svg>Identify</button>
+<button class="stage" aria-pressed="false" data-stage="2"><svg aria-hidden="true"><use href="#network"/></svg>Connect</button>
+<button class="stage" aria-pressed="false" data-stage="3"><svg aria-hidden="true"><use href="#orbit"/></svg>Scale</button>
+  </nav>
+</div>
+<div class="scene" id="scene" data-step="0">
 <div id="viewport" class="viewport" role="img" aria-label="Architectural diorama of a refinery, observation satellite, river, residential neighborhood and candidate development parcels"><canvas id="still"></canvas></div>
-<div class="sceneinfo"><div class="scene-count" id="count">STAGE 01 / 04</div><h2 id="viewTitle">Thermal detection</h2></div>
-<div class="tools"><button hidden class="tool" id="replay" aria-label="Replay Scale animation" title="Replay Scale animation"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/><path d="m11 9 4 3-4 3z"/></svg></button><button class="tool" id="resetView" aria-label="Reset camera" title="Reset camera"><svg><use href="#reset"/></svg></button><button class="tool" id="motion" aria-label="Pause animation" title="Pause animation" aria-pressed="false"><svg><use href="#pause"/></svg></button></div>
+<div class="tools"><button class="tool" id="motion" aria-label="Pause animation" title="Pause animation"><svg aria-hidden="true"><use href="#pause"/></svg></button></div>
 <div class="tag source" id="pilotTag" hidden>Ploiești–Brazi</div><div class="tag source" id="sourceTag">Industrial heat source</div><div class="tag orbit" id="satTag">Earth observation</div><div class="tag" id="siteTag">Candidate parcels</div>
 <div class="hud"><span class="hint"><svg><use href="#orbit"/></svg><span id="hint">Scene overview</span></span><span class="legend"><i id="swatch"></i><span id="layer">Thermal evidence</span></span></div>
 <div class="compass"><svg viewBox="0 0 18 24" aria-hidden="true" id="north"><path d="m9 2 6 17-6-4-6 4z" fill="#7e969e" stroke="none"/><path d="m9 2 0 13-6 4z" fill="#deeaeb" stroke="none"/></svg>N</div>
 <div class="progress" id="progress" hidden><i id="progressFill"></i></div></div>
-<aside class="rail" aria-label="Map legend and pilot results">
-<h3>Map legend</h3><div class="legendrows"><span><i class="key terrainkey"></i>Terrain &amp; vegetation</span><span><i class="key waterkey"></i>Hydrography</span><span><i class="key industrykey"></i><span id="contextKey">Built environment</span></span><span><i class="key heatkey"></i><span id="overlayKey">Thermal evidence</span></span></div>
-<hr class="rule"><h4 class="pilottitle">Ploiești–Brazi pilot</h4><dl class="pilotmetrics">
-<div><dt>industrial facilities</dt><dd>5</dd></div><div><dt>land candidates screened</dt><dd>184</dd></div><div><dt>preliminary priority development sites</dt><dd>13</dd></div>
-</dl></aside></div></div>
-<div class="narrative"><svg aria-hidden="true"><use href="#layers"/></svg><p id="explain" aria-live="polite">Illustrative thermal signatures flag industrial sites for investigation. Recoverable heat requires on-site assessment.</p><button id="back" class="back" hidden>Back to pilot</button></div>
-<nav class="stages" aria-label="Visualization stages">
-<button class="stage" aria-pressed="true" data-stage="0"><span class="stage-icon"><svg><use href="#radar"/></svg></span><span><span class="cardnum">01</span><strong>Detect</strong><small>Satellite Thermal Intelligence</small></span><svg class="arrow"><use href="#arrow"/></svg></button>
-<button class="stage" aria-pressed="false" data-stage="1"><span class="stage-icon"><svg><use href="#layers"/></svg></span><span><span class="cardnum">02</span><strong>Identify</strong><small>Geographic Opportunity Screening</small></span><svg class="arrow"><use href="#arrow"/></svg></button>
-<button class="stage" aria-pressed="false" data-stage="2"><span class="stage-icon"><svg><use href="#network"/></svg></span><span><span class="cardnum">03</span><strong>Connect</strong><small>Potential Heat Recovery Scenarios</small></span><svg class="arrow"><use href="#arrow"/></svg></button>
-<button class="stage" aria-pressed="false" data-stage="3"><span class="stage-icon"><svg><use href="#orbit"/></svg></span><span><span class="cardnum">04</span><strong>Scale</strong><small>From Local to Global</small></span><svg class="arrow"><use href="#arrow"/></svg></button>
-</nav></section>
-<footer><span><svg aria-hidden="true"><use href="#info"/></svg><span>Global expansion concept — current implementation covers the Ploiești–Brazi pilot.<br>Illustrative infrastructure and conceptual satellite flight.</span></span>
-<details class="credits">
-  <summary>Map sources</summary>
+</div></section>
+<footer><details class="credits">
+  <summary>Imagery credits</summary>
   <p>Contains modified Copernicus Sentinel data 2024. The pilot and foothills imagery use a <a href="https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_35TMK_20240812_0_L2A">Sentinel-2B scene from 12 August 2024</a>. City blocks and local relief are illustrative.</p>
   <p>National relief uses <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen/Tilezen Terrain Tiles</a> at zoom 6. Land elevation is from <a href="https://www.usgs.gov/coastal-changes-and-impacts/gmted2010">GMTED2010, courtesy of the U.S. Geological Survey and National Geospatial-Intelligence Agency</a>. Ocean elevations in the source tiles are from <a href="https://www.ncei.noaa.gov/products/etopo-global-relief-model">ETOPO1, NOAA National Geophysical Data Center (now NCEI)</a>.</p>
   <p>Boundaries are generalized from <a href="https://www.naturalearthdata.com/">Natural Earth</a> 1:50m Admin 0 Countries. The globe uses recolored <a href="https://svs.gsfc.nasa.gov/2915/">Blue Marble imagery</a> from NASA/Goddard Space Flight Center Scientific Visualization Studio, with Blue Marble data courtesy of Reto Stöckli (NASA/GSFC) and NASA’s Earth Observatory.</p>
@@ -240,9 +216,9 @@ for(let route of routes){for(let i=1;i<route.length;i++){let s=faces.length;tube
 for(let [x,z,w,d] of [[19,12.5,15.8,10],[41,12.9,15.6,10.7],[42,-2.5,18.8,9.3]])outline(x,z,w,d,.49,'#9ef6b2');
 group='markers';for(let [x,z] of [[17.3,-1.3],[41.2,13.2],[45,-3.3]]){let p=ring(x,.37,z,1.05,24);line([...p,p[0]],'#a1f8c6');tube([x,.36,z],[x,1.84,z],.045,'#9beab8');cyl(x,1.84,z,.28,.25,'#aef6c9',8)}
 const steps=[
-{title:'Thermal detection',layer:'Thermal evidence',text:'Illustrative thermal signatures flag industrial sites for investigation. Recoverable heat requires on-site assessment.',angle:-.20,elev:.29,target:[0,5.6,0],zoom:1},
-{title:'Opportunity screening',layer:'Candidate parcels',text:'Parcel boundaries, roads and nearby consumers guide preliminary screening. Land availability and permissions require verification.',angle:-.16,elev:.66,target:[3,1.8,0],zoom:1.04},
-{title:'Heat recovery scenario',layer:'Hypothetical network',text:'A hypothetical network links the facility to greenhouses, a local business and homes. Feasibility depends on heat supply, demand and engineering studies.',angle:-.24,elev:.43,target:[1,4,0],zoom:1.025}];
+{title:'Thermal detection',layer:'Thermal evidence',text:'Satellite observations highlight unusually warm industrial surfaces for further investigation.',angle:-.20,elev:.29,target:[0,5.6,0],zoom:1},
+{title:'Opportunity screening',layer:'Candidate parcels',text:'Screen nearby parcels using land cover, access and distance to industrial facilities.',angle:-.16,elev:.66,target:[3,1.8,0],zoom:1.04},
+{title:'Heat recovery scenario',layer:'Hypothetical network',text:'Explore a hypothetical heat network. Supply, demand and engineering feasibility require on-site assessment.',angle:-.24,elev:.43,target:[1,4,0],zoom:1.025}];
 const basePose=i=>({...steps[i],target:[...steps[i].target]});
 const embedded=document.documentElement.classList.contains('embedded');
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
@@ -251,7 +227,7 @@ let stage=0,pose=basePose(0),reduced=motionPreference.matches,paused=reduced,liv
 if(embedded){
   try{
     const saved=sessionStorage.getItem(pauseKey);
-    if(saved!==null)paused=saved==='true';
+    if(!reduced&&saved!==null)paused=saved==='true';
   }catch{}
   document.querySelectorAll('.credits a').forEach(link=>{link.target='_blank';link.rel='noopener noreferrer'});
 }
@@ -277,7 +253,7 @@ if(typeof imagery!=='undefined'&&imagery.pilot.complete&&imagery.pilot.naturalWi
  ctx.save();ctx.transform((x[0]-o[0])/1400,(x[1]-o[1])/1400,(z[0]-o[0])/1400,(z[1]-o[1])/1400,o[0],o[1]);
  ctx.drawImage(imagery.pilot,0,0,1400,1400);ctx.restore();
 }faces.forEach(f=>add(f,false));lines.forEach(f=>add(f,true));items.sort((a,b)=>a.k-b.k||a.depth-b.depth);ctx.lineJoin='round';for(let f of items){ctx.beginPath();ctx.moveTo(f.p[0][0],f.p[0][1]);for(let i=1;i<f.p.length;i++)ctx.lineTo(f.p[i][0],f.p[i][1]);ctx.globalAlpha=f.a;if(f.stroke){ctx.strokeStyle=f.c;ctx.lineWidth=.72;ctx.stroke()}else{ctx.closePath();ctx.fillStyle=f.c;ctx.fill();if(f.a>.97){ctx.strokeStyle=f.c;ctx.lineWidth=.42;ctx.stroke()}}}ctx.globalAlpha=1;placeTags(projectFast)}
-function setMotion(){let b=$('motion');b.setAttribute('aria-pressed',String(paused));b.title=b.ariaLabel=paused?'Resume animation':'Pause animation';b.querySelector('use').setAttribute('href',paused?'#play':'#pause')}
+function setMotion(){let b=$('motion');b.title=b.ariaLabel=paused?'Resume animation':'Pause animation';b.querySelector('use').setAttribute('href',paused?'#play':'#pause')}
 function staticState(){if(!canRender())return;if(stage===3){staticScale();return}pose=basePose(stage);for(let g of groups)weights[g]=opacity(g,stage);drawStill()}
 const scaleText = [
   ['From a single industrial opportunity...', 'Local heat recovery', steps[2].text],
@@ -297,20 +273,20 @@ function caption(i){
   $('hint').textContent=i===4?(live?'Drag to explore':'Static view'):'Following satellite';
   sceneEl.dataset.final=String(i===4);
   sceneEl.dataset.space=String(i>=3);
-  $('contextKey').textContent=i>=2?'National boundaries':'Built environment';
+
   $('viewport').ariaLabel=title+' '+description;
-  $('overlayKey').textContent=['Heat network','Screening areas','Pilot & prospects','Pilot location','Satellite orbit'][i];
+
 }
 function select(n,replay=false){
   $('pilotTag').hidden=true;
   if(n===stage&&!replay&&n===3)return;
   stage=n;captionIndex=-1;sceneEl.dataset.step=n;sceneEl.dataset.final='false';
-  $('count').textContent='STAGE 0'+(n+1)+' / 04';
-  $('replay').hidden=n!==3;$('back').hidden=n!==3;$('progress').hidden=n!==3;
+
+  $('progress').hidden=n!==3;
   $('siteTag').textContent=n===2?'Greenhouse cluster':'Candidate parcels';
   if(n===3){caption(0)}else{
-    $('contextKey').textContent='Built environment';const d=steps[n];$('viewTitle').textContent=d.title;$('layer').textContent=d.layer;
-    $('overlayKey').textContent=d.layer;$('explain').textContent=d.text;
+    const d=steps[n];$('viewTitle').textContent=d.title;$('layer').textContent=d.layer;
+    $('explain').textContent=d.text;
     $('viewport').ariaLabel='Architectural diorama. '+d.title+'. '+d.text;
     $('hint').textContent=live?'Drag to orbit':'Static view';
   }
@@ -319,8 +295,8 @@ function select(n,replay=false){
   if(live)live.move(replay);else staticState();
 }
 document.querySelectorAll('.stage').forEach(b=>b.addEventListener('click',()=>select(Number(b.dataset.stage))));
-$('replay').onclick=()=>select(3,true);$('back').onclick=()=>select(2);
-$('resetView').onclick=()=>live?live.reset():staticState();
+
+
 $('motion').onclick=()=>{setPaused(!paused);if(live)live.wake()};
 motionPreference.addEventListener('change',e=>{
   reduced=e.matches;setPaused(reduced);if(live)live.preference();
@@ -912,12 +888,12 @@ function preference(){
 }
 live={resize,move,wake,reset,preference,visibilityChanged};
 $('viewport').append(probe);still.hidden=true;$('hint').textContent='Drag to orbit';
-$('resetView').hidden=false;$('motion').hidden=false;localScene();updateWeights();
+$('motion').hidden=false;localScene();updateWeights();
 if(stage===3)move();resize();
 
 probe.addEventListener('webglcontextlost',e=>{e.preventDefault();disposing=true;cancelAnimationFrame(raf);controls.dispose();probe.remove();fallback()},{once:true});
 }
-function fallback(){live=null;still.hidden=false;sceneEl.dataset.static='true';$('hint').textContent='Static view';$('motion').hidden=true;$('resetView').hidden=true;staticState()}
+function fallback(){live=null;still.hidden=false;sceneEl.dataset.static='true';$('hint').textContent='Static view';$('motion').hidden=true;staticState()}
 imagery.world.addEventListener('load',()=>{if(!live&&stage===3)staticState()});
 start3D().catch(error=>{if(error.message!=='WebGL unavailable')console.warn('3D view unavailable',error);fallback()});
 })();

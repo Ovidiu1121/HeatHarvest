@@ -1,11 +1,13 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
 import './App.css'
+import Icon from './components/Icon'
 import FacilityMap from './components/FacilityMap'
 import type { FacilityMapTarget } from './components/FacilityMap'
 import HeroExperience from './components/HeroExperience'
-import ThermalDashboard from './components/ThermalDashboard'
-import CompareAudit from './components/CompareAudit'
 import type { FacilityComparison } from './comparison'
+
+const ThermalDashboard = lazy(() => import('./components/ThermalDashboard'))
+const CompareAudit = lazy(() => import('./components/CompareAudit'))
 
 const API_URL = 'http://127.0.0.1:8000'
 // Zoom used when a facility is opened from the comparison table.
@@ -20,20 +22,20 @@ function App() {
   const [mapTarget, setMapTarget] = useState<FacilityMapTarget | null>(null)
   const mapSection = useRef<HTMLElement>(null)
   const pendingMapScroll = useRef(false)
+  const mainRef = useRef<HTMLElement>(null)
+  const pendingAnalysisFocus = useRef(false)
 
   useLayoutEffect(() => {
+    if (activePage === 'Opportunity Analysis' && pendingAnalysisFocus.current) {
+      pendingAnalysisFocus.current = false
+      mainRef.current?.focus({ preventScroll: true })
+    }
     if (activePage === 'Explore' && pendingMapScroll.current) {
       pendingMapScroll.current = false
       mapSection.current?.focus({ preventScroll: true })
       mapSection.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
     }
   }, [activePage])
-
-  function scrollToMap() {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    mapSection.current?.focus({ preventScroll: true })
-    mapSection.current?.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'instant' : 'smooth' })
-  }
 
   const pages: Page[] = [
     'Explore',
@@ -43,6 +45,7 @@ function App() {
 
   function openThermalEvidence(facilityId: string) {
     setSelectedFacilityId(facilityId)
+    pendingAnalysisFocus.current = true
     setActivePage('Opportunity Analysis')
     window.scrollTo({ top: 0 })
   }
@@ -55,31 +58,32 @@ function App() {
     setActivePage('Explore')
   }
 
+  const icons = { Explore: 'map', 'Opportunity Analysis': 'chart', 'Compare & Audit': 'table' } as const
   return (
     <div className="app">
+      <a className="skip-link" href={activePage === 'Explore' ? '#explore-map' : '#main'}>Skip to workspace</a>
       <header className="header">
-        <h1>HeatHarvest</h1>
-        <p>Industrial Waste Heat Opportunity Platform</p>
+        <div className="header-inner">
+          <span className="wordmark"><Icon name="brand" />HeatHarvest</span>
+          <nav className="navigation" aria-label="Main navigation">
+            {pages.map((page) => (
+              <button
+                key={page}
+                className={activePage === page ? 'active' : ''}
+                onClick={() => setActivePage(page)}
+                aria-current={activePage === page ? 'page' : undefined}
+              >
+                <Icon name={icons[page]} /><span>{page}</span>
+              </button>
+            ))}
+          </nav>
+          <span className="pilot-location"><Icon name="pin" />Ploiești–Brazi <span>pilot</span></span>
+        </div>
       </header>
 
-      <nav className="navigation" aria-label="Main navigation">
-        {pages.map((page) => (
-          <button
-            key={page}
-            className={activePage === page ? 'active' : ''}
-            onClick={() => setActivePage(page)}
-            aria-current={activePage === page ? 'page' : undefined}
-          >
-            {page}
-          </button>
-        ))}
-      </nav>
+      <main ref={mainRef} className="content" id="main" tabIndex={-1}>
 
-      <main className="content">
-        <h2>{activePage}</h2>
-
-
-        {activePage === 'Explore' && <HeroExperience onExplore={scrollToMap} />}
+        {activePage === 'Explore' && <HeroExperience />}
 
         <section ref={mapSection} id="explore-map" aria-label="Opportunity map and filters" tabIndex={-1} hidden={activePage !== 'Explore'}>
           <FacilityMap
@@ -90,14 +94,15 @@ function App() {
           />
         </section>
 
+        <Suspense fallback={<p role="status">Loading workspace…</p>}>
+          {activePage === 'Opportunity Analysis' && (
+            <ThermalDashboard facilityId={selectedFacilityId} onSelectFacility={setSelectedFacilityId} />
+          )}
 
-        {activePage === 'Opportunity Analysis' && (
-          <ThermalDashboard facilityId={selectedFacilityId} onSelectFacility={setSelectedFacilityId} />
-        )}
-
-        {activePage === 'Compare & Audit' && (
-          <CompareAudit apiUrl={API_URL} onOpenFacility={openOnMap} />
-        )}
+          {activePage === 'Compare & Audit' && (
+            <CompareAudit apiUrl={API_URL} onOpenFacility={openOnMap} />
+          )}
+        </Suspense>
       </main>
     </div>
   )

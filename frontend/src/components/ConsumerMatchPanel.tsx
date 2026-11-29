@@ -1,3 +1,4 @@
+import { screeningNote } from '../screeningCopy'
 import type { Facility } from '../consumerMatching'
 
 function formatScore(score: number | null): string {
@@ -22,7 +23,7 @@ function RankingSummary({ facility }: { facility: Facility }) {
             {reasons.length > 0 && (
                 <details>
                     <summary>Ranking details</summary>
-                    <ul>{reasons.map((reason, index) => <li key={index}>{reason}</li>)}</ul>
+                    <ul>{reasons.map((reason, index) => <li key={index}>{screeningNote(reason)}</li>)}</ul>
                 </details>
             )}
         </section>

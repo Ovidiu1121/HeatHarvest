@@ -237,7 +237,7 @@ export function formatSourceStatus(availability: string | undefined): string {
 export function formatIndicator(item: Pick<EvidenceValue, 'indicator' | 'thresholdC'>): string {
     switch (item.indicator) {
         case 'mean_p99_lst_contrast':
-            return 'Mean p99 surface temperature contrast'
+            return 'Mean high-end temperature contrast'
         case 'p99_lst_contrast_frequency':
             return item.thresholdC === null
                 ? 'Share of observations with a clear contrast'

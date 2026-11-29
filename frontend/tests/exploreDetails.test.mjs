@@ -76,10 +76,10 @@ test('site details: associated facilities open, screening folded, caveat always 
         const html = render(DevelopmentSitePanel, { site, facilities: [facility], onSelectFacility: noop })
         assert.match(html, /class="row-badge priority"/)
         assert.match(html, /<button[^>]*class="heat-source-select"[^>]*>Fictional plant<\/button>/)
-        for (const title of ['Automated screening', 'Visual verification', 'Review reasons']) {
+        for (const title of ['Automated screening', 'Review reasons']) {
             assert.match(html, new RegExp(`aria-expanded="false"[^>]*>.*?${title}`))
         }
-        assert.match(html, /Preliminary geographic opportunity\. Legal, engineering and flood clearance are unassessed\./)
+        assert.match(html, /Availability, flood risk and buildability need local verification\./)
     })
 })
 

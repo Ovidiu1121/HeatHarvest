@@ -51,27 +51,14 @@ const homeProps = (overrides = {}) => ({
     ...overrides,
 })
 
-test('plant card: key facts, missing values and the caveat', async () => {
+test('selected facility card names the plant and offers details and deselection', async () => {
     await withModules(({ render, PlantCard }) => {
-        const html = render(PlantCard, { facility: facility(), onDetails: noop, onReport: noop, onClear: noop })
-        assert.match(html, /<section[^>]*aria-label="Facility profile for Fictional power plant"/)
-        assert.match(html, /<h4>Fictional power plant<\/h4>/)
-        assert.match(html, /76\.3 \/ 100/)
-        assert.match(html, /142 observations · low confidence/)
-        assert.match(html, /5,010,000 MWh\/year electricity/)
-        assert.match(html, /Surface temperature is not recoverable heat\. Values are preliminary\./)
+        const html = render(PlantCard, { facility: facility(), onDetails: noop, onClear: noop })
+        assert.match(html, /aria-label="Facility profile for Fictional power plant"/)
+        assert.match(html, /<h3>Fictional power plant<\/h3>/)
         assert.match(html, />Details<\/button>/)
-        assert.match(html, />Report<\/button>/)
         assert.match(html, /aria-label="Clear selected facility"/)
-
-        const empty = render(PlantCard, { facility: facility({
-            industrial_sector: null, ranking: { opportunity_score: null, confidence_score: null, reasons: [] },
-            public_industrial_data: {}, satellite_analysis: { valid_observations: 0, data_confidence: 'unknown' },
-        }), onDetails: noop, onReport: noop, onClear: noop })
-        assert.match(empty, /Geographic priority<\/dt><dd>Unavailable/)
-        assert.match(empty, /No published observations/)
-        assert.match(empty, /No reported figures/)
-        assert.match(empty, /Sector unavailable/)
+        assert.doesNotMatch(html, /MWh|Geographic priority|>Clear</)
     })
 })
 
@@ -98,10 +85,11 @@ test('results lists: the find box filters rows and says when nothing matches', a
     await withModules(({ render, ExploreHome }) => {
         const filtered = render(ExploreHome, homeProps({ query: 'județ' }))
         assert.match(filtered, /Spitalul Județean/)
-        assert.doesNotMatch(filtered, /Unnamed greenhouse|Farmland/)
-        assert.match(filtered, /No matches for this name\./)
+        assert.doesNotMatch(filtered, /Unnamed greenhouse/)
+        assert.match(filtered, /Farmland/)
+        assert.doesNotMatch(filtered, /No matches for this name\./)
         const none = render(ExploreHome, homeProps({ query: '(' }))
-        assert.equal(none.match(/No matches for this name\./g).length, 2)
+        assert.equal(none.match(/No matches for this name\./g).length, 1)
     })
 })
 
@@ -109,7 +97,7 @@ test('results lists: hidden layers are not rendered, the plant card comes first'
     await withModules(({ render, ExploreHome }) => {
         const sitesOnly = render(ExploreHome, homeProps({ consumers: null }))
         assert.match(sitesOnly, /Development sites/)
-        assert.doesNotMatch(sitesOnly, /Consumers \(/)
+        assert.doesNotMatch(sitesOnly, /Consumers \(|Find by name/)
         const withPlant = render(ExploreHome, homeProps({ plant: 'PLANT CARD', sites: null }))
         assert.ok(withPlant.indexOf('PLANT CARD') < withPlant.indexOf('Find by name'))
         assert.doesNotMatch(withPlant, /Development sites/)

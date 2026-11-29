@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import './ThermalDashboard.css'
 import ThermalAnomalyChart from './ThermalAnomalyChart'
 import EvidenceBySource from './EvidenceBySource'
+import Icon from './Icon'
+import { screeningNote } from '../screeningCopy'
 import Collapsible from './Collapsible'
 import type { ReportedEnergy } from './EvidenceBySource'
 
@@ -58,7 +60,7 @@ type Props = {
 }
 
 function ThermalDashboard({ facilityId = '', onSelectFacility }: Props) {
-    const [facilities, setFacilities] = useState<Facility[]>([])
+    const [facilities, setFacilities] = useState<Facility[] | null>(null)
     const [selectedId, setSelectedId] = useState(facilityId)
     const [analysis, setAnalysis] = useState<ThermalAnalysis | null>(null)
     const [loading, setLoading] = useState(false)
@@ -150,33 +152,34 @@ function ThermalDashboard({ facilityId = '', onSelectFacility }: Props) {
 
     return (
         <section className="thermal-dashboard">
-            <p>
-                Explore satellite-derived surface temperature anomalies
-                for selected industrial facilities.
-            </p>
+            <header className="analysis-header">
+                <div><h1 className="page-heading">Opportunity Analysis</h1>
+                    <p className="page-intro">Review the satellite evidence for an industrial facility.</p></div>
 
-            <div className="thermal-selector">
-                <label htmlFor="facility-select">Industrial facility</label>
+                <div className="thermal-selector">
+                    <label htmlFor="facility-select">Industrial facility</label>
 
-                <select
-                    id="facility-select"
-                    value={selectedId}
-                    onChange={(event) => {
-                        setSelectedId(event.target.value)
-                        onSelectFacility?.(event.target.value)
-                    }}
-                >
-                    {facilities.map((facility) => (
-                        <option
-                            key={facility.facility_id}
-                            value={facility.facility_id}
-                        >
-                            {facility.name}
-                        </option>
-                    ))}
-                </select>
-            </div>
-
+                    <select
+                        id="facility-select"
+                        value={selectedId}
+                        onChange={(event) => {
+                            setSelectedId(event.target.value)
+                            onSelectFacility?.(event.target.value)
+                        }}
+                    >
+                        {facilities?.map((facility) => (
+                            <option
+                                key={facility.facility_id}
+                                value={facility.facility_id}
+                            >
+                                {facility.name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+            </header>
+            {facilities === null && !error && <p role="status">Loading facilities…</p>}
+            {facilities?.length === 0 && <p role="status">No pilot facilities are available.</p>}
             {loading && <p role="status">Loading thermal analysis...</p>}
 
             {error && <p role="alert">{error}</p>}
@@ -191,59 +194,52 @@ function ThermalDashboard({ facilityId = '', onSelectFacility }: Props) {
                 <>
                     <div className="thermal-cards">
                         <article className="thermal-card">
-                            <span>Mean thermal anomaly</span>
+                            <span><Icon name="heat" />Mean temperature contrast</span>
                             <strong>
                                 {analysis.mean_anomaly_c! > 0 ? '+' : ''}
                                 {analysis.mean_anomaly_c!.toFixed(2)}°C
                             </strong>
-                            <small>Facility vs. reference surface</small>
+                            <small>High-end surface temperatures</small>
                         </article>
 
                         <article className="thermal-card">
-                            <span>Valid observations</span>
+                            <span><Icon name="satellite" />Valid observations</span>
                             <strong>{analysis.valid_observations}</strong>
                             <small>{analysis.sensor}</small>
                         </article>
 
                         <article className="thermal-card">
-                            <span>Anomaly frequency</span>
+                            <span><Icon name="chart" />Anomaly frequency</span>
                             <strong>
                                 {analysis.anomaly_frequency === null
                                     ? 'N/A'
                                     : `${(analysis.anomaly_frequency * 100).toFixed(1)}%`}
                             </strong>
-                            <small>Based on the documented threshold</small>
+                            <small>Share above the anomaly threshold</small>
                         </article>
 
                         <article className="thermal-card">
-                            <span>Data confidence</span>
-                            <strong>{analysis.data_confidence.toUpperCase()}</strong>
-                            <small>Scientific confidence assessment</small>
+                            <span><Icon name="shield" />Data confidence</span>
+                            <strong>{analysis.data_confidence}</strong>
+                            <small>Landsat evidence quality</small>
                         </article>
                     </div>
 
-                    <ThermalAnomalyChart facilityId={selectedId} />
-
-                    <div className="thermal-details">
-                        <h3>Analysis period</h3>
-                        <p>
-                            {analysis.start_date ?? 'Unknown'} —{' '}
-                            {analysis.end_date ?? 'Unknown'}
-                        </p>
-
-                        {/* RH-51: the long method notes fold away; the key caveat stays visible below the page. */}
-                        <Collapsible title={`Quality notes and limitations (${analysis.quality_notes.length})`}>
-                            <ul>
-                                {analysis.quality_notes.map((note, index) => (
-                                    <li key={index}>{note}</li>
-                                ))}
-                            </ul>
-                        </Collapsible>
+                    <div className="analysis-plot">
+                        <ThermalAnomalyChart facilityId={selectedId} />
+                        <div className="thermal-details">
+                            <p><Icon name="clock" /> Analysis period <strong>{analysis.start_date ?? 'Unknown'} — {analysis.end_date ?? 'Unknown'}</strong></p>
+                            <Collapsible title="Technical details">
+                                <p>High-end temperatures use the 99th percentile of each surface in the same satellite image. Seasonal conditions can affect the contrast.</p>
+                                <ul>{analysis.quality_notes.map((note, index) => <li key={index}>{screeningNote(note)}</li>)}</ul>
+                            </Collapsible>
+                        </div>
                     </div>
                 </>
             )}
 
-            {selectedId && facilities.length > 0 && (
+            <p className="thermal-disclaimer">Satellite observations describe surface temperatures. Recoverable heat requires an on-site assessment.</p>
+            {selectedId && facilities && facilities.length > 0 && (
                 <EvidenceBySource
                     apiUrl={API_URL}
                     facilityId={selectedId}
@@ -251,10 +247,7 @@ function ThermalDashboard({ facilityId = '', onSelectFacility }: Props) {
                 />
             )}
 
-            <p className="thermal-disclaimer">
-                Satellite surface temperature anomalies do not directly
-                measure recoverable industrial heat or energy output.
-            </p>
+
         </section>
     )
 }

@@ -12,6 +12,7 @@ import {
 } from '../comparison'
 import type { Comparison, FacilityComparison } from '../comparison'
 import { formatSourceName, formatSourceStatus } from '../evidence'
+import { screeningNote } from '../screeningCopy'
 import './CompareAudit.css'
 
 type Props = {
@@ -32,10 +33,11 @@ function ConsumerCounts({ facility }: { facility: FacilityComparison }) {
     }
     return (
         <>
-            {inventoryStatus === 'incomplete' && <small>Identified in partial inventory</small>}
+
             <strong>{consumers.total ?? 'Total not available'}</strong>
             {' '}({consumers.verified === null ? 'verified count not available' : `${consumers.verified} verified`})
-            <small>{formatCategories(consumers.byCategory)}</small>
+
+            {inventoryStatus === 'incomplete' && <small>Partial inventory</small>}
         </>
     )
 }
@@ -100,7 +102,11 @@ export function ComparisonTable({ comparison, onOpenFacility }: { comparison: Co
                                 </span>
                             </td>
                             <td>
-                                <a href={`#audit-${facility.id}`} onClick={(event) => event.stopPropagation()}>
+                                <a href={`#audit-${facility.id}`} onClick={(event) => {
+                                    event.stopPropagation()
+                                    const details = document.getElementById(`audit-${facility.id}`)?.querySelector('details')
+                                    if (details) details.open = true
+                                }}>
                                     {facility.dataGaps.length === 0 ? 'None' : plural(facility.dataGaps.length, 'gap')}
                                 </a>
                             </td>
@@ -116,43 +122,48 @@ export function AuditCard({ facility, shared = [] }: { facility: FacilityCompari
     const { thermal, reported } = facility
     const gaps = facility.dataGaps.filter((gap) => !shared.includes(gap))
     return (
-        <article className="audit-card" id={`audit-${facility.id}`} aria-label={`Sources and data gaps for ${facility.name}`}>
-            <h4>{facility.name}</h4>
-            <dl className="audit-sources">
-                {facility.sources.map((source) => (
-                    <div key={source.id}>
-                        <dt>{formatSourceName(source.id)}</dt>
-                        <dd className={source.availability === 'complete' ? 'available' : source.availability === 'incomplete' ? undefined : 'missing'}>
-                            {formatSourceStatus(source.availability)}
-                            {source.id === 'landsat' && thermal.startDate && thermal.endDate && ` · ${thermal.startDate} to ${thermal.endDate}`}
-                        </dd>
-                    </div>
-                ))}
-                <div>
-                    <dt>Reported energy</dt>
-                    <dd className={reported.sourceUrl ? 'available' : 'missing'}>
-                        {reported.sourceUrl ? (
-                            <a href={reported.sourceUrl} target="_blank" rel="noopener noreferrer">
-                                Public report{reported.reportYear !== null && ` (${reported.reportYear})`}
-                            </a>
-                        ) : 'No public source'}
-                    </dd>
+        <article id={`audit-${facility.id}`} className="audit-card" tabIndex={-1} aria-label={`Sources and data gaps for ${facility.name}`}>
+            <details>
+                <summary><span><strong>{facility.name}</strong><small>{facility.sector ?? 'Sector unavailable'}</small></span></summary>
+                <div className="audit-data">
+                    <dl className="audit-sources">
+                        {facility.sources.map((source) => (
+                            <div key={source.id}>
+                                <dt>{formatSourceName(source.id)}</dt>
+                                <dd className={source.availability === 'complete' ? 'available' : source.availability === 'incomplete' ? undefined : 'missing'}>
+                                    {formatSourceStatus(source.availability)}
+                                    {source.id === 'landsat' && thermal.startDate && thermal.endDate && ` · ${thermal.startDate} to ${thermal.endDate}`}
+                                </dd>
+                            </div>
+                        ))}
+                        <div>
+                            <dt>Reported energy</dt>
+                            <dd className={reported.sourceUrl ? 'available' : 'missing'}>
+                                {reported.sourceUrl ? (
+                                    <a href={reported.sourceUrl} target="_blank" rel="noopener noreferrer">
+                                        Public report{reported.reportYear !== null && ` (${reported.reportYear})`}
+                                    </a>
+                                ) : 'No public source'}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Development sites</dt>
+                            <dd className={facility.sites.availability === 'available' ? 'available' : 'missing'}>
+                                {facility.sites.availability === 'available' ? 'Screened'
+                                    : facility.sites.availability === 'partial' ? 'Partially screened'
+                                        : screeningNote(facility.sites.reason ?? 'Not available')}
+                            </dd>
+                        </div>
+                        <div><dt>Consumer categories</dt><dd>{formatCategories(facility.consumers.byCategory)}</dd></div>
+                    </dl>
+                    {gaps.length > 0 ? (
+                        <>
+                            <h3>{shared.length > 0 ? 'Also missing for this facility' : 'Missing or limited data'}</h3>
+                            <ul>{gaps.map((gap) => <li key={gap}>{screeningNote(gap)}</li>)}</ul>
+                        </>
+                    ) : <p>{shared.length > 0 ? 'No further gaps for this facility.' : 'No missing values for the indicators above.'}</p>}
                 </div>
-                <div>
-                    <dt>Development sites</dt>
-                    <dd className={facility.sites.availability === 'available' ? 'available' : 'missing'}>
-                        {facility.sites.availability === 'available' ? 'RH-39 land screening'
-                            : facility.sites.availability === 'partial' ? 'RH-39 land screening (partial)'
-                                : facility.sites.reason ?? 'Not available'}
-                    </dd>
-                </div>
-            </dl>
-            {gaps.length > 0 ? (
-                <>
-                    <h5>{shared.length > 0 ? 'Also missing for this facility' : 'Missing or limited data'}</h5>
-                    <ul>{gaps.map((gap) => <li key={gap}>{gap}</li>)}</ul>
-                </>
-            ) : <p>{shared.length > 0 ? 'No further gaps for this facility.' : 'No missing values for the indicators above.'}</p>}
+            </details>
         </article>
     )
 }
@@ -175,39 +186,45 @@ function CompareAudit({ apiUrl, onOpenFacility }: Props) {
         return () => controller.abort()
     }, [apiUrl])
 
-    if (state.kind === 'loading') return <p role="status">Loading the facility comparison...</p>
-    if (state.kind === 'error') return <p role="alert">{state.message}</p>
-
-    const { comparison } = state
-    if (comparison.facilities.length === 0) return <p>No facilities are available to compare.</p>
-    const shared = sharedGaps(comparison.facilities)
+    const comparison = state.kind === 'result' ? state.comparison : null
+    const shared = comparison ? sharedGaps(comparison.facilities) : []
 
     return (
         <div className="compare-audit">
-            <p>
-                The {comparison.facilities.length} pilot facilities side by side, using the same data as the map.
-                Select a facility to open it on the map.
-            </p>
-            <ComparisonTable comparison={comparison} onOpenFacility={onOpenFacility} />
-            {comparison.notes.length > 0 && (
-                <details className="compare-notes">
-                    <summary>How to read this comparison</summary>
-                    <ul>{comparison.notes.map((note) => <li key={note}>{note}</li>)}</ul>
-                </details>
-            )}
-
-            <section className="audit" aria-labelledby="audit-heading">
-                <h3 id="audit-heading">Sources &amp; data gaps</h3>
-                {shared.length > 0 && (
-                    <div className="audit-shared" role="note" aria-label="Gaps for all facilities">
-                        <h4>Applies to all facilities</h4>
-                        <ul>{shared.map((gap) => <li key={gap}>{gap}</li>)}</ul>
-                    </div>
+            <header className="compare-header"><h1 className="page-heading">Compare &amp; Audit</h1>
+                <p className="page-intro">Compare geographic opportunity and evidence coverage across the pilot.</p>
+            </header>
+            {state.kind === 'loading' && <p role="status">Loading the facility comparison...</p>}
+            {state.kind === 'error' && <p role="alert">{state.message}</p>}
+            {comparison && comparison.facilities.length === 0 && <p>No facilities are available to compare.</p>}
+            {comparison && comparison.facilities.length > 0 && <>
+                <div className="comparison-title"><h2 className="section-title">Facility comparison</h2>
+                    <span>{comparison.facilities.length} {comparison.facilities.length === 1 ? 'facility' : 'facilities'}</span></div>
+                <ComparisonTable comparison={comparison} onOpenFacility={onOpenFacility} />
+                {comparison.notes.length > 0 && (
+                    <details className="compare-notes">
+                        <summary>How to read this comparison</summary>
+                        <ul>
+                            <li>Geographic priority reflects the distance to the nearest identified consumer within {comparison.consumerRadiusKm} km. A higher score indicates a closer match.</li>
+                            <li>Verified consumers have a documented location. Heat demand, parcel availability and pipeline routes need separate checks.</li>
+                            <li>Satellite observations describe surface temperature. Assessing recoverable heat requires facility measurements.</li>
+                        </ul>
+                    </details>
                 )}
-                <div className="audit-grid">
-                    {comparison.facilities.map((facility) => <AuditCard key={facility.id} facility={facility} shared={shared} />)}
-                </div>
-            </section>
+
+                <section className="audit" aria-labelledby="audit-heading">
+                    <h2 className="section-title" id="audit-heading">Sources &amp; data gaps</h2>
+                    {shared.length > 0 && (
+                        <div className="audit-shared" role="note" aria-label="Gaps for all facilities">
+                            <h3>Applies to all facilities</h3>
+                            <ul>{shared.map((gap) => <li key={gap}>{screeningNote(gap)}</li>)}</ul>
+                        </div>
+                    )}
+                    <div className="audit-grid">
+                        {comparison.facilities.map((facility) => <AuditCard key={facility.id} facility={facility} shared={shared} />)}
+                    </div>
+                </section>
+            </>}
         </div>
     )
 }

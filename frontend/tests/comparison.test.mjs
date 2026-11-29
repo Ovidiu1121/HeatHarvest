@@ -144,7 +144,6 @@ test('renders the comparison table and the audit cards', async () => {
         assert.match(table, /<button[^>]*>Fictional facility one<\/button>/)
         assert.match(table, /76\.1 \/ 100/)
         assert.match(table, /<strong>3<\/strong> \(1 verified\)/)
-        assert.match(table, /Hospital 2 · Greenhouse 1/)
         assert.match(table, /4 priority · 2 to review/)
         assert.match(table, /Electricity: 5,010,000 MWh\/year/)
         assert.match(table, /class="missing">Heat: Not reported/)
@@ -153,6 +152,7 @@ test('renders the comparison table and the audit cards', async () => {
         assert.match(table, /Sector not available/)
 
         const card = renderToStaticMarkup(createElement(AuditCard, { facility: comparison.facilities[0] }))
+        assert.match(card, /Hospital 2 · Greenhouse 1/)
         assert.match(card, /id="audit-one"/)
         assert.match(card, /Landsat<\/dt><dd class="available">Available · 2023-03-18 to 2026-11-13/)
         assert.match(card, /ECOSTRESS<\/dt><dd class="missing">Not published yet/)

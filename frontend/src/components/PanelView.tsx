@@ -29,7 +29,7 @@ function PanelView({ viewKey, direction, title, subtitle, back, backRef, heading
                     </button>
                 )}
                 <div className="panel-heading">
-                    <h3 ref={headingRef} tabIndex={-1}>{title}</h3>
+                    <h2 ref={headingRef} tabIndex={-1}>{title}</h2>
                     {subtitle && <p className="panel-subtitle">{subtitle}</p>}
                 </div>
             </header>

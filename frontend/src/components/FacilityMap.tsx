@@ -38,10 +38,12 @@ import DevelopmentSitePanel from './DevelopmentSitePanel'
 import FilterPopover from './FilterPopover'
 import PlantDetails from './PlantDetails'
 import HeatSourcePanel from './HeatSourcePanel'
+import Icon from './Icon'
 import MapLegend from './MapLegend'
 import PanelView from './PanelView'
 import type { PanelDirection } from './PanelView'
 import type { HeatSourceState } from './HeatSourcePanel'
+import FacilityMarkers from './FacilityMarkers'
 import './FacilityMap.css'
 
 const API_URL = 'http://127.0.0.1:8000'
@@ -95,12 +97,19 @@ function MapInteractions({ initialFit, ready, facilities, sites, target, onPick 
 
     useEffect(() => {
         const container = map.getContainer()
+        let frame = 0
         const observer = new ResizeObserver(() => {
+            cancelAnimationFrame(frame)
             // Leaflet adjusts its pane offset for the new size, preserving the geographic center.
-            if (container.clientWidth) map.invalidateSize({ animate: false })
+            frame = requestAnimationFrame(() => {
+                if (container.clientWidth) map.invalidateSize({ animate: false })
+            })
         })
         observer.observe(container)
-        return () => observer.disconnect()
+        return () => {
+            observer.disconnect()
+            cancelAnimationFrame(frame)
+        }
     }, [map])
 
     useEffect(() => {
@@ -130,13 +139,13 @@ function MapInteractions({ initialFit, ready, facilities, sites, target, onPick 
 
 function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target }: Props) {
     const mapRef = useRef<LeafletMap>(null)
-    const facilitySelectRef = useRef<HTMLSelectElement>(null)
-    const consumerSelectRef = useRef<HTMLSelectElement>(null)
     const pointSearchRef = useRef<HTMLButtonElement>(null)
     const findBoxRef = useRef<HTMLInputElement>(null)
     // The list row that opened the current site or consumer, so closing it returns focus there.
     // The results view is drawn again on the way back, so the row is found again by its id.
     const listOpenerRef = useRef<string | null>(null)
+    const [tileError, setTileError] = useState(false)
+    const [retryCount, setRetryCount] = useState(0)
     const [query, setQuery] = useState('')
     // A row hovered or focused in the results list is highlighted on the map.
     const [hoveredId, setHoveredId] = useState<string | null>(null)
@@ -292,7 +301,7 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target }: Pr
         if (selectedConsumer) {
             const row = listRow(selectedConsumer.id)
             setRememberedConsumer(undefined)
-            focusAfterView(() => row() ?? consumerSelectRef.current)
+            focusAfterView(() => row() ?? findBoxRef.current)
         } else if (selectedSite) {
             const row = listRow(selectedSite.properties.candidate_id)
             setRememberedSiteId('')
@@ -302,7 +311,7 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target }: Pr
         } else {
             onSelect('')
             setDetailsFor('')
-            focusAfterView(() => facilitySelectRef.current)
+            focusAfterView(() => mapRef.current?.getContainer().querySelector<HTMLElement>(`[data-facility-id="${CSS.escape(selectedId)}"]`) ?? null)
         }
         setFocus(null)
     }
@@ -357,7 +366,7 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target }: Pr
         }
         void loadFacilities()
         return () => controller.abort()
-    }, [])
+    }, [retryCount])
 
     useEffect(() => {
         if (!showSites || areaError) return
@@ -380,7 +389,7 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target }: Pr
             window.clearTimeout(timer)
             controller.abort()
         }
-    }, [showSites, siteKey, areaError])
+    }, [showSites, siteKey, areaError, retryCount])
 
     const needsInventory = showConsumers && inventory === null
     useEffect(() => {
@@ -460,12 +469,13 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target }: Pr
         { className: 'legend-facility', label: 'Industrial facilities' },
         ...(showConsumers ? [{ className: 'legend-consumer', label: 'Existing consumers' }] : []),
         ...(showSites && siteFilters.screening !== 'review' ? [{ className: 'legend-priority', label: 'Preliminary priority sites' }] : []),
-        ...(showSites && siteFilters.screening !== 'priority' ? [{ className: 'legend-review', label: 'Sites requiring additional review' }] : []),
+        ...(showSites && siteFilters.screening !== 'priority' ? [{ className: 'legend-review', label: 'Sites under review' }] : []),
         ...(siteFootprint ? [{ className: 'legend-site-radius', label: 'Development site search area (approx.)' }] : []),
     ]
 
     // RH-51: every message about the map sits in one slim line under the controls.
     const statusMessages = [
+        tileError && <p key="tiles" role="status">Some basemap tiles could not load. Pilot features are still selectable.</p>,
         !facilityState && <p key="facilities-loading" role="status">Loading industrial facilities…</p>,
         facilityState?.kind === 'error' && <p key="facilities-error" role="alert">{facilityState.message}</p>,
         facilityState?.kind === 'result' && facilities.length === 0 && <p key="facilities-empty" role="status">No industrial facilities are available.</p>,
@@ -507,9 +517,8 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target }: Pr
             )
         }
         if (panelView === 'site' && selectedSite) {
-            const id = selectedSite.properties.candidate_id
-            return (
-                <PanelView {...common} title={siteRowLabel(selectedSite)} subtitle={id} regionLabel={`Development site ${id}`}
+                return (
+                <PanelView {...common} title={siteRowLabel(selectedSite)} regionLabel={`Development site ${siteRowLabel(selectedSite)}`}
                     back={{ label: 'Close development site details', title: backTo, onClick: closeDetails }}>
                     <DevelopmentSitePanel site={selectedSite} facilities={facilities} onSelectFacility={openFacilityDetails} />
                 </PanelView>
@@ -528,11 +537,11 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target }: Pr
         const homeSites = showSites && siteResult ? (selectedId ? sortSitesForFacility(sites, selectedId) : sites) : showSites ? [] : null
         const noneMatch = <p className="result-empty">None match the current filters.</p>
         return (
-            <PanelView {...common} title={selected ? 'Nearby opportunities' : 'Explore the pilot region'} regionLabel="Results">
+            <PanelView {...common} title={selected ? 'Nearby opportunities' : 'Map results'} regionLabel="Results">
                 <ExploreHome
                     plant={selected && (
                         <PlantCard facility={selected} detailsRef={plantDetailsButtonRef}
-                            onDetails={() => openPlantDetails()} onReport={() => openPlantDetails(selectedId, 'report')} onClear={closeDetails} />
+                            onDetails={() => openPlantDetails()} onClear={closeDetails} />
                     )}
                     query={query}
                     onQuery={setQuery}
@@ -559,6 +568,7 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target }: Pr
 
     return (
         <div className={pickingPoint ? 'explore explore-map-picking' : 'explore'}>
+            <h1 className="page-heading map-heading">Opportunity map</h1>
             <div className="explore-toolbar">
                 <div className="map-mode" role="group" aria-label="Opportunity layers">
                     {OPPORTUNITY_LAYERS.map(({ value, label }) => (
@@ -570,29 +580,11 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target }: Pr
                 </div>
 
                 <div className="matching-selector">
-                    <label htmlFor="matching-facility-select">Industrial facility</label>
-                    <select ref={facilitySelectRef} id="matching-facility-select" value={selectedId}
-                        onChange={(event) => selectFacility(event.target.value)}>
-                        <option value="">Select a facility</option>
-                        {facilities.map((facility) => <option key={facility.id} value={facility.id}>{facility.name}</option>)}
-                    </select>
-                    {showConsumers && (
-                        <>
-                            <label htmlFor="consumer-select">Consumer</label>
-                            <select ref={consumerSelectRef} id="consumer-select" value={selectedConsumer?.id ?? ''} onChange={(event) => {
-                                mapRef.current?.closePopup()
-                                selectConsumer(visibleConsumers.find((consumer) => consumer.id === event.target.value))
-                            }}>
-                                <option value="">Select a consumer</option>
-                                {visibleConsumers.map((consumer) => <option key={consumer.id} value={consumer.id}>{consumer.name}</option>)}
-                            </select>
-                        </>
-                    )}
                     <button ref={pointSearchRef} type="button" className="filter-toggle" aria-pressed={pickingPoint} onClick={() => {
                         setAllowInitialFit(false)
                         setPickingPoint(!pickingPoint)
                     }}>
-                        {pickingPoint ? 'Cancel point selection' : 'Search from map point'}
+                        <Icon name="target" />{pickingPoint ? 'Cancel point selection' : 'Search from map point'}
                     </button>
                     {pickingPoint && (
                         <button type="button" className="filter-clear" onClick={() => {
@@ -619,8 +611,8 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target }: Pr
                             counts={selectedId ? consumerResult : inventoryData}
                             showRadius
                             radiusHint={selectedId
-                                ? 'Point-based Haversine distance. The ranking score always uses the full 10 km.'
-                                : 'Point-based Haversine distance. Industrial facilities are searched within this distance of the selected consumer or map point.'}
+                                ? 'Straight-line distance. Geographic priority uses a fixed 10 km radius.'
+                                : 'Search distance from the selected consumer or map point.'}
                             resultText={consumerUpdating ? 'Updating…' : consumerError ?? consumerCount}
                         />
                     )}
@@ -637,11 +629,19 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target }: Pr
             <div className="explore-workspace">
                 <div className="explore-map">
                     {/* Messages float over the map's top edge, so showing one never pushes the map down. */}
-                    {statusMessages.length > 0 && <div className="explore-status">{statusMessages}</div>}
+                    {statusMessages.length > 0 && <div className="explore-status">{statusMessages}
+                        {(facilityState?.kind === 'error' || siteState?.kind === 'error' || inventory?.kind === 'error') && (
+                            <button type="button" className="filter-clear" onClick={() => {
+                                if (inventory?.kind === 'error') setInventory(null)
+                                setRetryCount(count => count + 1)
+                            }}>Retry data</button>
+                        )}
+                    </div>}
                     <MapContainer ref={mapRef} attributionControl={false} center={DEFAULT_VIEW.center}
                         zoom={DEFAULT_VIEW.zoom} scrollWheelZoom className="facility-map">
                         <AttributionControl prefix={externalLeafletPrefix} />
                         <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
+                            eventHandlers={{ loading: () => setTileError(false), tileerror: () => setTileError(true) }}
                             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
                         <MapInteractions initialFit={allowInitialFit} ready={facilityState !== null && siteState !== null}
                             facilities={facilities} sites={sites} target={target} onPick={pickingPoint ? pickPoint : null} />
@@ -660,22 +660,25 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target }: Pr
                         <DevelopmentSiteLayer sites={sites} selectedId={selectedSite?.properties.candidate_id} highlightedId={hoveredId ?? undefined}
                             onSelect={selectSite} />
                         {radiusCenter && (
-                            <Circle center={radiusCenter} radius={consumerRadius * 1000} interactive={false}
-                                pathOptions={{ color: '#337f78', fillOpacity: 0.12, dashArray: '6 5', className: 'search-radius' }} />
+                            <Circle className="search-radius" center={radiusCenter} radius={consumerRadius * 1000} interactive={false}
+                                pathOptions={{ color: '#337f78', fillOpacity: 0.12, dashArray: '6 5' }} />
                         )}
                         {targetPosition && heatSources.kind === 'result' && heatSources.search.sources.map((source) => source.position && (
-                            <Polyline key={source.id} positions={[targetPosition, source.position]} interactive={false}
-                                pathOptions={{ color: '#ffa563', weight: 2, dashArray: '4 6', className: 'heat-source-line' }} />
+                            <Polyline className="heat-source-line" key={source.id} positions={[targetPosition, source.position]} interactive={false}
+                                pathOptions={{ color: '#ffa563', weight: 2, dashArray: '4 6' }} />
                         ))}
                         {showConsumers && visibleConsumers.map((consumer) => {
                             if (!consumer.position) return null
                             const isSelected = consumer.id === selectedConsumer?.id
                             const isHovered = consumer.id === hoveredId
                             return (
-                                <CircleMarker key={consumer.id} center={consumer.position} radius={isSelected ? 9 : 7}
-                                    bubblingMouseEvents={false} eventHandlers={{ click: () => selectConsumer(consumer) }}
+                                <CircleMarker className="consumer-map-marker" key={consumer.id} center={consumer.position} radius={isSelected ? 9 : 7}
+                                    bubblingMouseEvents={false} eventHandlers={{
+                                        add: ({ target: marker }) => marker.getElement()?.setAttribute('data-consumer-id', consumer.id),
+                                        click: () => selectConsumer(consumer),
+                                    }}
                                     pathOptions={{ color: isSelected || isHovered ? '#ffffff' : '#094d43', fillColor: isHovered ? '#8ff0cd' : '#52d0a6', fillOpacity: 1,
-                                    weight: isHovered ? 4 : isSelected ? 3 : 2, className: 'consumer-map-marker' }}>
+                                    weight: isHovered ? 4 : isSelected ? 3 : 2 }}>
                                     <Popup autoPan={false}>
                                         <strong>{consumer.name}</strong>
                                         <p>{formatConsumerCategory(consumer.category)}</p>
@@ -685,40 +688,23 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target }: Pr
                                 </CircleMarker>
                             )
                         })}
-                        {facilities.map((facility) => {
-                            if (!facility.position) return null
-                            const isSelected = facility.id === selectedId
-                            const associated = associatedIds.has(facility.id)
-                            return (
-                                <CircleMarker key={facility.id} center={facility.position} radius={isSelected || associated ? 11 : 9}
-                                className="facility-map-marker"
-                                    bubblingMouseEvents={false} eventHandlers={{ click: () => selectFacility(facility.id, true) }}
-                                    pathOptions={{ color: associated ? '#2b70cd' : isSelected ? '#472d1b' : '#ffffff', fillColor: '#ff9b50', fillOpacity: 0.95,
-                                        weight: associated ? 4 : isSelected ? 3 : 2 }}>
-                                    <Popup autoPan={false}>
-                                        <strong>{facility.name}</strong>
-                                        <p>Sector: {facility.sector ?? 'Unknown'}</p>
-                                        <p>ID: {facility.id}</p>
-                                    </Popup>
-                                </CircleMarker>
-                            )
-                        })}
-                        {point && <CircleMarker center={point} radius={7} interactive={false}
-                            pathOptions={{ color: '#172c43', fillColor: '#fff', fillOpacity: 1, weight: 3, className: 'search-point' }} />}
+                        <FacilityMarkers facilities={facilities} selectedId={selectedId} associatedIds={associatedIds}
+                            onSelect={(id) => selectFacility(id, true)} />
+                        {point && <CircleMarker className="search-point" center={point} radius={7} interactive={false}
+                            pathOptions={{ color: '#172c43', fillColor: '#fff', fillOpacity: 1, weight: 3 }} />}
                     </MapContainer>
                     <MapLegend items={legendItems} />
                 </div>
-                <aside className="explore-panel" aria-label="Details panel">
+                <section className="explore-panel" data-site-id={selectedSite?.properties.candidate_id} data-consumer-id={selectedConsumer?.id} aria-label="Details panel">
                     {panelContent()}
-                </aside>
+                </section>
             </div>
             <details className="opportunity-sources">
-                <summary>Data sources &amp; methodology</summary>
-                <p>Development sites use the saved minimum polygon-to-facility-footprint distance in UTM 35N. The map shades an approximate buffer around the RH-39 footprint using the local Web Mercator scale. A matching polygon can extend beyond the shaded area. Candidate coverage follows the published pilot extent.</p>
-                <p>Consumer and map-point searches use point-based Haversine distance. Geographic proximity leaves pipeline routing and legal, engineering, flood and economic feasibility to separate assessment.</p>
+                <summary>Sources and screening limits</summary>
+                <p>Parcel distances use the nearest facility footprint. Consumer and map-point searches use straight-line distances. Pipeline routes, heat supply and demand require separate studies.</p>
+                <p>Screening does not establish land availability, road access, flood clearance or buildability. The shaded search area is approximate.</p>
                 {sitePublication && (
                     <>
-                        <ul>{sitePublication.notes.map((note) => <li key={note}>{note}</li>)}</ul>
                         <ul>{sitePublication.attribution.map((source) => (
                             <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.name}</a></li>
                         ))}</ul>

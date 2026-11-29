@@ -1,8 +1,9 @@
+import Icon from './Icon'
 import type { ReactNode, Ref } from 'react'
 import { formatConsumerCategory } from '../consumerMatching'
 import type { Consumer } from '../consumerMatching'
 import type { DevelopmentSite } from '../developmentSites'
-import { matchesName, siteDistanceKm, siteRowLabel, siteSearchText } from '../exploreList'
+import { matchesName, siteDistanceKm, siteRowLabel } from '../exploreList'
 
 type Props = {
     plant: ReactNode | null
@@ -33,7 +34,6 @@ const NO_MATCHES = 'No matches for this name.'
 // RH-51: the results view of the Explore panel: plant card, a find box and the visible layers as lists.
 function ExploreHome(props: Props) {
     const { plant, query, onQuery, findRef, sites, consumers, facilityId, onHover } = props
-    const shownSites = sites?.filter((site) => matchesName(siteSearchText(site), query)) ?? null
     const shownConsumers = consumers?.filter((consumer) => matchesName(consumer.name, query)) ?? null
     const hover = (id: string) => ({
         onMouseEnter: () => onHover(id),
@@ -45,16 +45,15 @@ function ExploreHome(props: Props) {
     return (
         <div className="explore-home">
             {plant}
-            <input ref={findRef} type="search" className="find-box" aria-label="Find by name" placeholder="Find by name"
-                value={query} onChange={(event) => onQuery(event.target.value)} />
+            {consumers && <input ref={findRef} type="search" className="find-box" aria-label="Find by name" placeholder="Find a consumer by name"
+                value={query} onChange={(event) => onQuery(event.target.value)} />}
 
-            {sites && shownSites && (
+            {sites && (
                 <section className="result-group">
-                    <h4>Development sites ({sites.length})</h4>
+                    <h3>Development sites ({sites.length})</h3>
                     {props.siteStatus}
-                    {sites.length > 0 && shownSites.length === 0 && <p className="result-empty">{NO_MATCHES}</p>}
                     <ul className="result-list" aria-label="Development sites">
-                        {shownSites.map((site) => {
+                        {sites.map((site) => {
                             const id = site.properties.candidate_id
                             const priority = site.properties.status === 'priority'
                             const distance = facilityId ? km(siteDistanceKm(site, facilityId)) : null
@@ -62,7 +61,7 @@ function ExploreHome(props: Props) {
                                 <li key={id}>
                                     <button type="button" className="result-row" data-result-id={id} aria-pressed={id === props.selectedSiteId}
                                         onClick={() => props.onSelectSite(id)} {...hover(id)}>
-                                        <span className="row-title">{siteRowLabel(site)}</span>
+                                        <Icon name="field" /><span className="row-title">{siteRowLabel(site)}</span>
                                         <span className="row-meta">
                                             <span className={`row-badge ${priority ? 'priority' : 'review'}`}>{priority ? 'Priority' : 'Review'}</span>
                                             {distance && <span>{distance}</span>}
@@ -77,7 +76,7 @@ function ExploreHome(props: Props) {
 
             {consumers && shownConsumers && (
                 <section className="result-group">
-                    <h4>{props.consumerHeader}</h4>
+                    <h3>{props.consumerHeader}</h3>
                     {props.consumerStatus}
                     {props.consumerNotes.length > 0 && <p className="result-note">{props.consumerNotes.join(' ')}</p>}
                     {consumers.length > 0 && shownConsumers.length === 0 && <p className="result-empty">{NO_MATCHES}</p>}
@@ -89,7 +88,7 @@ function ExploreHome(props: Props) {
                                     <button type="button" className="result-row" data-result-id={consumer.id}
                                         aria-pressed={consumer.id === props.selectedConsumerId}
                                         onClick={() => props.onSelectConsumer(consumer)} {...hover(consumer.id)}>
-                                        <span className="row-title">{consumer.name}</span>
+                                        <Icon name="pin" /><span className="row-title">{consumer.name}</span>
                                         <span className="row-meta">
                                             {consumer.certainty === 'confirmed' && <span className="row-badge verified">Verified</span>}
                                             <span>{formatConsumerCategory(consumer.category)}</span>

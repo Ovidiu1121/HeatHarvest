@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import Icon from './Icon'
 import './ExplorePanel.css'
 
 type Props = {
@@ -9,8 +10,7 @@ type Props = {
     children?: ReactNode
 }
 
-// A compact filter button; the filters open in a panel that floats over the map,
-// so the page layout and the map position never change. Closes on outside click or Escape.
+// The filter controls expand in the toolbar, before the map.
 function FilterPopover({ label, activeCount, onReset, children }: Props) {
     const [open, setOpen] = useState(false)
     const container = useRef<HTMLDivElement>(null)
@@ -19,7 +19,7 @@ function FilterPopover({ label, activeCount, onReset, children }: Props) {
 
     useEffect(() => {
         if (!open) return
-        const closeOutside = (event: PointerEvent) => {
+        const closeOutside = (event: MouseEvent) => {
             if (!container.current?.contains(event.target as Node)) setOpen(false)
         }
         const closeOnEscape = (event: KeyboardEvent) => {
@@ -27,10 +27,10 @@ function FilterPopover({ label, activeCount, onReset, children }: Props) {
             setOpen(false)
             button.current?.focus()
         }
-        document.addEventListener('pointerdown', closeOutside)
+        document.addEventListener('click', closeOutside)
         document.addEventListener('keydown', closeOnEscape)
         return () => {
-            document.removeEventListener('pointerdown', closeOutside)
+            document.removeEventListener('click', closeOutside)
             document.removeEventListener('keydown', closeOnEscape)
         }
     }, [open])
@@ -45,23 +45,12 @@ function FilterPopover({ label, activeCount, onReset, children }: Props) {
                 aria-controls={panelId}
                 onClick={() => setOpen(!open)}
             >
-                {label}
-                {/* The badge keeps its place even when empty, so the popover never moves while filters change. */}
-                {activeCount > 0
-                    ? <span className="filter-chip-count" aria-label={`${activeCount} active`}>{activeCount}</span>
-                    : <span className="filter-chip-count placeholder" aria-hidden="true" />}
+                <Icon name="sliders" />{label}
+                {activeCount > 0 && <span className="filter-chip-count" aria-label={`${activeCount} active`}>{activeCount}</span>}
             </button>
-            {/* The quick reset keeps its place too and is only shown while filters are on and the popover is closed,
-                so showing it never reflows the controls or moves the map. */}
-            {onReset && (() => {
-                const shown = activeCount > 0 && !open
-                return (
-                    <button type="button" className={`filter-clear${shown ? '' : ' is-hidden'}`} onClick={onReset}
-                        disabled={!shown} aria-hidden={!shown || undefined} tabIndex={shown ? undefined : -1}>
-                        Reset
-                    </button>
-                )
-            })()}
+            {onReset && activeCount > 0 && !open && (
+                <button type="button" className="filter-clear" onClick={onReset}>Reset</button>
+            )}
             <div id={panelId} className="filter-popover" hidden={!open}>
                 {open && children}
             </div>

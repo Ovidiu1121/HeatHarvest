@@ -32,7 +32,7 @@ test('panel view: back button, focusable heading, direction class and scrolling 
         assert.match(html, /<section[^>]*aria-label="Development site osm_way_1"/)
         assert.match(html, /class="panel-view panel-enter-back"/)
         assert.match(html, /<button[^>]*aria-label="Close development site details"[^>]*title="Back to results"/)
-        assert.match(html, /<h3[^>]*tabindex="-1"[^>]*>Farmland · 11\.5 ha<\/h3>/)
+        assert.match(html, /<h2[^>]*tabindex="-1"[^>]*>Farmland · 11\.5 ha<\/h2>/)
         assert.match(html, /class="panel-body"[^>]*aria-busy="true"[^>]*>Body text/)
 
         const home = render(PanelView, { viewKey: 'home', direction: 'forward', title: 'Results', regionLabel: 'Results' })
@@ -75,10 +75,8 @@ test('collapsible: closed by default, open on request', async () => {
 test('filter popover: badge and quick reset only when filters are active', async () => {
     await withModules(({ FilterPopover }) => {
         const idle = render(FilterPopover, { label: 'Site filters', activeCount: 0, onReset: () => {} }, 'Inputs')
-        // An empty, hidden placeholder keeps the badge's space so the popover never moves.
-        assert.match(idle, /<button[^>]*aria-expanded="false"[^>]*>Site filters<span class="filter-chip-count placeholder" aria-hidden="true"><\/span><\/button>/)
-        assert.doesNotMatch(idle, /active</)
-        assert.match(idle, /<button[^>]*class="filter-clear is-hidden"[^>]*disabled=""[^>]*aria-hidden="true"/)
+        assert.match(idle, /aria-expanded="false"/)
+        assert.doesNotMatch(idle, /filter-chip-count|>Reset</)
         const active = render(FilterPopover, { label: 'Site filters', activeCount: 2, onReset: () => {} }, 'Inputs')
         assert.match(active, /aria-label="2 active"[^>]*>2</)
         assert.match(active, /<button type="button" class="filter-clear">Reset<\/button>/)

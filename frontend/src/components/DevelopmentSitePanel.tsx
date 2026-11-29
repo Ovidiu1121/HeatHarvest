@@ -1,6 +1,5 @@
 import { formatConsumerDistance } from '../consumerMatching'
 import type { Facility } from '../consumerMatching'
-import { SITE_TIER_LABELS } from '../developmentSites'
 import type { DevelopmentSite } from '../developmentSites'
 import Collapsible from './Collapsible'
 
@@ -26,8 +25,6 @@ function detail(...parts: (string | null)[]): string {
 export default function DevelopmentSitePanel({ site, facilities, onSelectFacility }: Props) {
     const p = site.properties
     const s = p.screening
-    const current = p.current_visual_review
-    const historical = p.historical_review
     const landCover = [
         s.worldcover_crop_pct === null ? null : `${measure(s.worldcover_crop_pct, '%')} crops`,
         s.worldcover_grass_pct === null ? null : `${measure(s.worldcover_grass_pct, '%')} grass`,
@@ -47,14 +44,14 @@ export default function DevelopmentSitePanel({ site, facilities, onSelectFacilit
         <div className="facility-profile development-site-panel">
             <p className="site-tier">
                 <span className={`row-badge ${p.status === 'priority' ? 'priority' : 'review'}`}>{p.status === 'priority' ? 'Priority' : 'Review'}</span>
-                {SITE_TIER_LABELS[p.final_preliminary_tier]}
+                Preliminary screening
             </p>
             <dl className="development-site-facts">
                 <dt>Area</dt><dd>{measure(p.area_ha, ' ha') ?? 'Unavailable'}</dd>
                 <dt>Land use</dt><dd>{status(p.land_use)}</dd>
             </dl>
-            <h4>Associated industrial facilities</h4>
-            <p>Minimum polygon-to-facility-footprint distance. Associations describe geographic proximity.</p>
+            <h3>Associated industrial facilities</h3>
+
             {p.associations === null && <p>Facility associations are unavailable.</p>}
             {p.associations?.length === 0 && <p>No facility associations were recorded within the published pilot radius.</p>}
             {!!p.associations?.length && (
@@ -67,7 +64,7 @@ export default function DevelopmentSitePanel({ site, facilities, onSelectFacilit
                                     <button type="button" className="heat-source-select" onClick={() => onSelectFacility(facility.id)}>
                                         {facility.name}
                                     </button>
-                                ) : <strong>{pair.facility_id}</strong>}
+                                ) : <strong>Facility name unavailable</strong>}
                                 <span>{formatConsumerDistance(pair.distance_km)}</span>
                             </li>
                         )
@@ -82,32 +79,12 @@ export default function DevelopmentSitePanel({ site, facilities, onSelectFacilit
                 </dl>
                 <p>Electrical infrastructure screening is not automated.</p>
             </Collapsible>
-            <Collapsible title="Visual verification">
-                <p>{status(p.visual_review_status)}</p>
-                <h5>Recent visual observations</h5>
-                {current ? (
-                    <ul>
-                        <li>Review date: {current.review_date ?? 'Unavailable'}</li>
-                        <li>Sentinel-2: {status(current.sentinel2_status)}</li>
-                        <li>ANAR F100: {status(current.anar_f100_status)} · Layer confirmation: {status(current.anar_f100_layer_confirmation)}</li>
-                        <li>Exact parcel overlay: {current.anar_exact_polygon_overlay ? 'Recorded' : 'Unverified'} · Model coverage: {current.anar_model_coverage_confirmed ? 'Confirmed' : 'Unverified'}</li>
-                    </ul>
-                ) : <p>No recent visual observations recorded.</p>}
-                <h5>Historical reference</h5>
-                {historical ? (
-                    <ul>
-                        <li>Review date: {historical.review_date ?? 'Unavailable'}</li>
-                        <li>Sentinel-2: {status(historical.sentinel2_status)} · ANAR F100: {status(historical.anar_f100_status)}</li>
-                        <li>Geometry overlap (IoU): {measure(historical.geometry_iou_pct, '%') ?? 'Unavailable'}</li>
-                    </ul>
-                ) : <p>No historical reference recorded.</p>}
-            </Collapsible>
             {p.review_reasons.length > 0 && (
                 <Collapsible title="Review reasons">
                     <ul>{p.review_reasons.map((reason) => <li key={reason}>{status(reason)}</li>)}</ul>
                 </Collapsible>
             )}
-            <p className="site-caveat">Preliminary geographic opportunity. Legal, engineering and flood clearance are unassessed. Heat supply, demand and pipeline routing require separate assessment.</p>
+            <p className="site-caveat">Availability, flood risk and buildability need local verification.</p>
         </div>
     )
 }

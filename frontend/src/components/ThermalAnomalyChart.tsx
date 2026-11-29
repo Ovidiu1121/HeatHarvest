@@ -106,11 +106,8 @@ function ThermalAnomalyChart({ facilityId }: Props) {
 
     return (
         <section className="thermal-chart">
-            <h3>Thermal Anomaly Timeline</h3>
-            <p>
-                Difference between the facility and built-up reference
-                surface temperatures (p99), for each valid Landsat scene.
-            </p>
+            <h2 className="section-title">Temperature contrast over time</h2>
+            <p>Each point compares the facility’s high-end surface temperature with nearby built-up land on the same date.</p>
 
             {loading && <p role="status">Loading observations...</p>}
 
@@ -122,17 +119,17 @@ function ThermalAnomalyChart({ facilityId }: Props) {
 
             {!loading && !error && points.length > 0 && (
                 <>
-                    <p>{points.length} valid satellite observations</p>
+                    <p className="chart-key">{points.length} Landsat observations</p>
 
                     <div className="thermal-chart-area">
                         <ResponsiveContainer width="100%" height="100%">
                             <ScatterChart margin={{
                                 top: 15,
-                                right: 25,
+                                right: 12,
                                 bottom: 15,
-                                left: 5,
+                                left: 0,
                             }}>
-                                <CartesianGrid stroke="#33464f" strokeDasharray="3 3" />
+                                <CartesianGrid vertical={false} stroke="#354155" strokeDasharray="3 3" />
 
                                 <XAxis
                                     type="number"
@@ -141,7 +138,7 @@ function ThermalAnomalyChart({ facilityId }: Props) {
                                     tickFormatter={(value: number) =>
                                         new Date(value).toLocaleDateString('en-GB', {
                                             month: 'short',
-                                            year: '2-digit',
+                                            year: '2-digit', timeZone: 'UTC',
                                         })
                                     }
                                     tick={{ fill: '#afbec6', fontSize: 12 }}
@@ -150,12 +147,12 @@ function ThermalAnomalyChart({ facilityId }: Props) {
                                 <YAxis
                                     type="number"
                                     dataKey="anomaly"
-                                    width={65}
+                                    width={44}
                                     unit="°C"
                                     tick={{ fill: '#afbec6', fontSize: 12 }}
                                 />
 
-                                <ReferenceLine y={0} stroke="#91d6a7" />
+                                <ReferenceLine y={0} stroke="#7d8898" />
 
                                 <Tooltip
                                     cursor={{ strokeDasharray: '3 3' }}
@@ -179,7 +176,8 @@ function ThermalAnomalyChart({ facilityId }: Props) {
                                 <Scatter
                                     name="Thermal anomaly"
                                     data={points}
-                                    fill="#ffa563"
+                                    isAnimationActive={false}
+                                    fill="#f2ac6d"
                                 />
                             </ScatterChart>
                         </ResponsiveContainer>

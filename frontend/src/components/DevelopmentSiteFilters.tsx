@@ -33,12 +33,12 @@ export default function DevelopmentSiteFilters({ filters, onChange, scoped, radi
                 <label>
                     Minimum area (ha)
                     <input type="number" min="0" step="any" value={filters.minArea}
-                        aria-invalid={!!areaError} onChange={(event) => onChange({ ...filters, minArea: event.target.value })} />
+                        aria-invalid={!!areaError} aria-describedby={areaError ? 'site-area-error' : undefined} onChange={(event) => onChange({ ...filters, minArea: event.target.value })} />
                 </label>
                 <label>
                     Maximum area (ha)
                     <input type="number" min="0" step="any" value={filters.maxArea}
-                        aria-invalid={!!areaError} onChange={(event) => onChange({ ...filters, maxArea: event.target.value })} />
+                        aria-invalid={!!areaError} aria-describedby={areaError ? 'site-area-error' : undefined} onChange={(event) => onChange({ ...filters, maxArea: event.target.value })} />
                 </label>
                 {scoped && (
                     <label className="site-radius-control" title="Minimum polygon-to-facility-footprint distance">
@@ -50,7 +50,7 @@ export default function DevelopmentSiteFilters({ filters, onChange, scoped, radi
                     </label>
                 )}
             </div>
-            {areaError && <p role="alert">{areaError}</p>}
+            {areaError && <p id="site-area-error" role="alert">{areaError}</p>}
         </fieldset>
     )
 }

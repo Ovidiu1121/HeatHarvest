@@ -86,6 +86,10 @@ function sourceUrlFrom(value: unknown): string | null {
     }
 }
 
+export function consumerDisplayName(name: string): string {
+    return name.replace(/\s*\(osm_(?:node|way|relation)_\d+\)$/i, '')
+}
+
 export function consumerFrom(value: unknown): Consumer | null {
     const consumer = record(value)
     const id = nonemptyText(consumer?.consumer_id)
@@ -97,7 +101,7 @@ export function consumerFrom(value: unknown): Consumer | null {
 
     return {
         id,
-        name,
+        name: consumerDisplayName(name),
         category: nonemptyText(consumer.category),
         position: positionFrom(consumer.coordinates),
         distanceKm,

@@ -1,4 +1,5 @@
 import { formatCoordinates, formatReportedEnergy, openStreetMapUrl, sourceLabel } from '../consumerMatching'
+import { screeningNote } from '../screeningCopy'
 import type { Facility } from '../consumerMatching'
 
 const LANDSAT_SOURCE = 'https://www.usgs.gov/landsat-missions/landsat-collection-2-level-2-science-products'
@@ -41,7 +42,7 @@ export function FacilityEvidenceSection({ facility }: { facility: Facility }) {
     return (
         <div className="facility-profile">
 
-            <h4 className="first">Reported energy information</h4>
+            <h3 className="first">Reported energy information</h3>
             {hasReportedFigures ? (
                 <>
                     <dl className="facility-profile-fields">
@@ -72,7 +73,7 @@ export function FacilityEvidenceSection({ facility }: { facility: Facility }) {
                 <p>No reported energy figures are available in the public data used by the pilot.</p>
             )}
 
-            <h4>Satellite evidence</h4>
+            <h3>Satellite evidence</h3>
             <dl className="facility-profile-fields">
                 <div>
                     <dt>Observation status</dt>
@@ -98,7 +99,7 @@ export function FacilityEvidenceSection({ facility }: { facility: Facility }) {
                 )}
             </dl>
 
-            <h4>Data limitations</h4>
+            <h3>Data limitations</h3>
             <ul className="facility-profile-limitations">
                 <li>Satellite data shows land surface temperature anomalies, not recoverable heat or energy output.</li>
                 <li>Missing values are shown as unavailable. They are not estimated.</li>
@@ -108,11 +109,11 @@ export function FacilityEvidenceSection({ facility }: { facility: Facility }) {
             {satellite.qualityNotes.length > 0 && (
                 <details>
                     <summary>Analysis notes ({satellite.qualityNotes.length})</summary>
-                    <ul>{satellite.qualityNotes.map((note, index) => <li key={index}>{note}</li>)}</ul>
+                    <ul>{satellite.qualityNotes.map((note, index) => <li key={index}>{screeningNote(note)}</li>)}</ul>
                 </details>
             )}
 
-            <h4>Public sources</h4>
+            <h3>Public sources</h3>
             <ul className="facility-profile-sources">
                 {facilitySourceUrl && (
                     <li><ExternalLink href={facilitySourceUrl}>{`Facility identification (${sourceLabel(facilitySourceUrl)})`}</ExternalLink></li>
