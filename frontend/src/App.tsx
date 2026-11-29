@@ -3,6 +3,12 @@ import './App.css'
 import FacilityMap from './components/FacilityMap'
 import type { MapView } from './components/FacilityMap'
 import ThermalDashboard from './components/ThermalDashboard'
+import CompareAudit from './components/CompareAudit'
+import type { FacilityComparison } from './comparison'
+
+const API_URL = 'http://127.0.0.1:8000'
+// Zoom used when a facility is opened from the comparison table.
+const FACILITY_ZOOM = 13
 
 type Page = 'Explore' | 'Opportunity Analysis' | 'Compare & Audit'
 
@@ -22,6 +28,14 @@ function App() {
   function openThermalEvidence(facilityId: string) {
     setSelectedFacilityId(facilityId)
     setActivePage('Opportunity Analysis')
+    window.scrollTo({ top: 0 })
+  }
+
+  // RH-46: open a compared facility on the Explore map, centred on its location.
+  function openOnMap(facility: FacilityComparison) {
+    setSelectedFacilityId(facility.id)
+    if (facility.position) setMapView({ center: facility.position, zoom: FACILITY_ZOOM })
+    setActivePage('Explore')
     window.scrollTo({ top: 0 })
   }
 
@@ -65,31 +79,7 @@ function App() {
         )}
 
         {activePage === 'Compare & Audit' && (
-          <section className="compare-empty" aria-label="Compare and audit preview">
-            <div className="compare-empty-header">
-              <span className="compare-badge">Planned</span>
-              <h3>Side-by-side comparison &amp; audit workspace</h3>
-            </div>
-            <p>Compare opportunities and review supporting data.</p>
-            <div className="compare-preview-grid">
-              <article className="compare-preview-card">
-                <h4>Facility &amp; Site Comparison</h4>
-                <p>Evaluate pilot facilities, nearby consumers, and screened land candidates side by side.</p>
-              </article>
-              <article className="compare-preview-card">
-                <h4>Provenance &amp; Data Audit</h4>
-                <p>Trace reported industrial figures, satellite observation counts, and screening limits in one log.</p>
-              </article>
-            </div>
-            <div className="compare-actions">
-              <button type="button" className="compare-action-primary" onClick={() => setActivePage('Explore')}>
-                Return to Pilot Map
-              </button>
-              <button type="button" className="compare-action-secondary" onClick={() => setActivePage('Opportunity Analysis')}>
-                View Thermal Analysis
-              </button>
-            </div>
-          </section>
+          <CompareAudit apiUrl={API_URL} onOpenFacility={openOnMap} />
         )}
       </main>
     </div>

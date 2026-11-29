@@ -99,6 +99,7 @@ def compare_facilities(facilities: list[Facility], inventory: ConsumerInventory 
             name=facility.name,
             industrial_sector=facility.industrial_sector,
             operator=facility.operator,
+            coordinates=facility.coordinates,
             ranking=matching.ranking,
             consumer_inventory_status=matching.inventory_status,
             consumers=consumers,

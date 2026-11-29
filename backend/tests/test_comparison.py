@@ -49,6 +49,7 @@ class PilotComparisonTests(unittest.TestCase):
                 row = self.rows[facility_id]
                 consumers = facility["nearby_consumers"]
                 self.assertEqual(row["ranking"], facility["ranking"])
+                self.assertEqual(row["coordinates"], facility["coordinates"])
                 self.assertEqual(row["consumer_inventory_status"], facility["consumer_inventory_status"])
                 self.assertEqual(row["consumers"]["total"], len(consumers))
                 self.assertEqual(row["consumers"]["nearest_distance_km"], consumers[0]["distance_km"] if consumers else None)

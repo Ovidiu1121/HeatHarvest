@@ -4,7 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from app.models.consumer_search import FilterOption
-from app.models.facility import ConsumerInventoryStatus, IndustrialData, OpportunityRanking
+from app.models.facility import ConsumerInventoryStatus, Coordinates, IndustrialData, OpportunityRanking
 
 
 class ConsumerSummary(BaseModel):
@@ -46,6 +46,7 @@ class FacilityComparison(BaseModel):
     name: str
     industrial_sector: str | None = None
     operator: str | None = None
+    coordinates: Coordinates
     ranking: OpportunityRanking
     consumer_inventory_status: ConsumerInventoryStatus
     consumers: ConsumerSummary
