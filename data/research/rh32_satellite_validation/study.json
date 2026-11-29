@@ -1,0 +1,1730 @@
+{
+  "purpose": "RH-32 research validation",
+  "input_sha256": {
+    "data/pilot/facilities.json": "306eb327c60cb4a669b32d1343150c20630f172710c054d09b663a9c78fd9af3",
+    "data/pilot/consumers.json": "2b7104a05d676411f3736f90f2944d27870bd1f14dc8cff0dc41b14980f9cc96",
+    "data/pilot/landsat/plo_001_anomalies.csv": "a03946117b4680b011f83bde061b810bf4f7079c182d6cd089dfd1e033aae226",
+    "data/pilot/landsat/plo_001_observations.csv": "26035a46226078fc2c06341825377a7e519262ca53b18674ca906659bcf27a70",
+    "data/pilot/landsat/plo_001_satellite_analysis.json": "ec7c7ee88ee82e2cd2128beef121606b35eedc54034faf9ed24a99b7daf18fc1",
+    "data/pilot/landsat/plo_002_anomalies.csv": "05bc30e4cb9d43f922a4a0d12a41333d698cbde0bfb9cf1d68700b554ec7a2f0",
+    "data/pilot/landsat/plo_002_observations.csv": "811322968bc170108e81c304374ed98ef85ed7384b54f632977e45fb75669394",
+    "data/pilot/landsat/plo_002_satellite_analysis.json": "d47575f14e51ac05b4b575188540e71c8b703b5af4735bce5c6a18f96ce22085",
+    "data/pilot/landsat/plo_003_anomalies.csv": "6600256348c6562627c3e4d3b64ce16a978d7a3bf48e55154a06cff3a1665671",
+    "data/pilot/landsat/plo_003_observations.csv": "587677f66b59e3b46065615194ea3000b100b8e5b2db5660ea1da92676ca8659",
+    "data/pilot/landsat/plo_003_satellite_analysis.json": "17f1564b7e139d258965dc6a305d9599176455fab7682ad3e995f8444e5ae703",
+    "data/pilot/landsat/plo_004_anomalies.csv": "80dcd86d4aac6881c4af55adcb167661b33afe2e7b17740e71ca93795049e9ec",
+    "data/pilot/landsat/plo_004_observations.csv": "b69df91339114358d2b7118a05b1f4533c78250ab4b1728987070f1ef74c9091",
+    "data/pilot/landsat/plo_004_satellite_analysis.json": "751ca39806d5b650d0a90403639e9796278ae55c0fce6b18973381b575a7e8c8",
+    "data/pilot/landsat/plo_005_anomalies.csv": "1129f280e127eed69cf419e797de608e02cdf3376d1e28ba72f1b7109901d42e",
+    "data/pilot/landsat/plo_005_observations.csv": "640c6df1e8f130d25f5a35d3639b700a0459bf6dbda5a8473c6ff2cd17d81758",
+    "data/pilot/landsat/plo_005_satellite_analysis.json": "76e82523a5690df8865af7d266d4638b81c4034d6a88b73c388c7bde0d888667",
+    "data/pilot/landsat/before_after_plo_004_vs_plo_001.json": "40010fcaad5b9fa7ed151e451383c5f1d6848c65aecb4931597ba7fe0eebb579",
+    "data/pilot/landsat/plo_005_anomalies_with_lagoons.csv": "b0a36c8f99f3fad0cd803fbca9995fd7dd1916fd5cf7739a0dde62bfed3802cc",
+    "backend/app/services/ranking.py": "75b9f17065d65da6b9a28f8fafc530186372ba9d420db09f2e63df37d622bb44",
+    "backend/app/main.py": "1e520f341bebb5b7c9f9dcdf7e56f0d78a21e0eaf04725f2b5323e7658887424",
+    "processing/gis/radius_search.py": "92b24af2f8f60aff61d27ad82dedf94cf7ecd902032b1e7bfb98e1e96a7c0c8a"
+  },
+  "geographic_radius_km": 10.0,
+  "geographic_baseline": [
+    {
+      "facility_id": "plo_005",
+      "facility_name": "Vega Refinery",
+      "opportunity_score": 93.14237185886599,
+      "confidence_score": null,
+      "inventory_status": "incomplete",
+      "identified_consumer_count": 55,
+      "nearest_consumer": {
+        "id": "osm_way_74662863",
+        "name": "Complexul „Vega”",
+        "distance_km": 0.6857628141134008,
+        "certainty": "osm_tagged"
+      },
+      "ranking_reasons": [
+        "RH-11 consumer inventory is incomplete for the search area.",
+        "Inventory coverage source: RH-11 published pilot inventory (data/pilot/consumers.json).",
+        "A verified inventory coverage fraction is unavailable.",
+        "Nearest identified consumer: osm_way_74662863 (0.685763 km).",
+        "The geographic priority is provisional because coverage is incomplete."
+      ],
+      "geographic_rank": 1
+    },
+    {
+      "facility_id": "plo_004",
+      "facility_name": "Petrotel-Lukoil Refinery",
+      "opportunity_score": 91.47860026784352,
+      "confidence_score": null,
+      "inventory_status": "incomplete",
+      "identified_consumer_count": 50,
+      "nearest_consumer": {
+        "id": "osm_way_883833058",
+        "name": "S.C. UZTEL S.A.",
+        "distance_km": 0.8521399732156493,
+        "certainty": "confirmed"
+      },
+      "ranking_reasons": [
+        "RH-11 consumer inventory is incomplete for the search area.",
+        "Inventory coverage source: RH-11 published pilot inventory (data/pilot/consumers.json).",
+        "A verified inventory coverage fraction is unavailable.",
+        "Nearest identified consumer: osm_way_883833058 (0.85214 km).",
+        "The geographic priority is provisional because coverage is incomplete."
+      ],
+      "geographic_rank": 2
+    },
+    {
+      "facility_id": "plo_003",
+      "facility_name": "CET Brazi (Termo Ploiesti)",
+      "opportunity_score": 84.88306923556863,
+      "confidence_score": null,
+      "inventory_status": "incomplete",
+      "identified_consumer_count": 48,
+      "nearest_consumer": {
+        "id": "osm_way_555937478",
+        "name": "Grain storage base (Str. Cireșilor / Str. Nuferilor)",
+        "distance_km": 1.511693076443138,
+        "certainty": "osm_tagged"
+      },
+      "ranking_reasons": [
+        "RH-11 consumer inventory is incomplete for the search area.",
+        "Inventory coverage source: RH-11 published pilot inventory (data/pilot/consumers.json).",
+        "A verified inventory coverage fraction is unavailable.",
+        "Nearest identified consumer: osm_way_555937478 (1.51169 km).",
+        "The geographic priority is provisional because coverage is incomplete."
+      ],
+      "geographic_rank": 3
+    },
+    {
+      "facility_id": "plo_002",
+      "facility_name": "Petrom Brazi Combined Cycle Power Plant",
+      "opportunity_score": 76.30387556706762,
+      "confidence_score": null,
+      "inventory_status": "incomplete",
+      "identified_consumer_count": 47,
+      "nearest_consumer": {
+        "id": "osm_way_555937478",
+        "name": "Grain storage base (Str. Cireșilor / Str. Nuferilor)",
+        "distance_km": 2.3696124432932386,
+        "certainty": "osm_tagged"
+      },
+      "ranking_reasons": [
+        "RH-11 consumer inventory is incomplete for the search area.",
+        "Inventory coverage source: RH-11 published pilot inventory (data/pilot/consumers.json).",
+        "A verified inventory coverage fraction is unavailable.",
+        "Nearest identified consumer: osm_way_555937478 (2.36961 km).",
+        "The geographic priority is provisional because coverage is incomplete."
+      ],
+      "geographic_rank": 4
+    },
+    {
+      "facility_id": "plo_001",
+      "facility_name": "Petrobrazi Refinery",
+      "opportunity_score": 76.06129469160281,
+      "confidence_score": null,
+      "inventory_status": "incomplete",
+      "identified_consumer_count": 46,
+      "nearest_consumer": {
+        "id": "osm_way_555937478",
+        "name": "Grain storage base (Str. Cireșilor / Str. Nuferilor)",
+        "distance_km": 2.393870530839719,
+        "certainty": "osm_tagged"
+      },
+      "ranking_reasons": [
+        "RH-11 consumer inventory is incomplete for the search area.",
+        "Inventory coverage source: RH-11 published pilot inventory (data/pilot/consumers.json).",
+        "A verified inventory coverage fraction is unavailable.",
+        "Nearest identified consumer: osm_way_555937478 (2.39387 km).",
+        "The geographic priority is provisional because coverage is incomplete."
+      ],
+      "geographic_rank": 5
+    }
+  ],
+  "landsat_evidence": [
+    {
+      "facility_id": "plo_001",
+      "published_rh10": {
+        "sensor": "Landsat 8/9",
+        "start_date": "2023-03-18",
+        "end_date": "2026-11-13",
+        "valid_observations": 147,
+        "mean_anomaly_c": 0.29,
+        "anomaly_frequency": 0.245,
+        "data_confidence": "low",
+        "quality_notes": [
+          "RH-10 method: anomaly = p99 LST of facility AOI (304.6 ha) minus p99 LST of built-up reference (ring 500-2000 m, 100 m cells >= 50% ESA WorldCover built-up), same Landsat scene.",
+          "Anomalous observation: p99 anomaly >= 1.0 °C. Pilot facilities excluded from reference: ['plo_003'].",
+          "Seasonal mean p99 anomaly: winter +1.29 °C (n=11, freq 0.73); spring +0.38 °C (n=31, freq 0.29); summer +0.47 °C (n=65, freq 0.29); autumn -0.34 °C (n=40, freq 0.00).",
+          "data_confidence 'low': n=147, mean p99 anomaly >= 0.5 °C in only 1 season(s) (winter).",
+          "Signal is clearest in winter (low solar heating); in summer solar heating of industrial surfaces cannot be separated from process heat.",
+          "Thermal resolution ~100 m: small hot units are diluted; p99 covers ~3 thermal pixels.",
+          "Mean USGS ST uncertainty over usable observations: 3.50 K per pixel.",
+          "Surface temperature anomaly only; not recoverable heat (no MW/MWh derived)."
+        ]
+      },
+      "thermal_resolution_m": 100,
+      "product_grid_spacing_m": 30,
+      "underlying_csv_reconciliation": {
+        "observations": 147,
+        "distinct_dates": 147,
+        "counts_by_calendar_month": {
+          "01": 6,
+          "02": 3,
+          "03": 10,
+          "04": 13,
+          "05": 8,
+          "06": 21,
+          "07": 21,
+          "08": 23,
+          "09": 18,
+          "10": 13,
+          "11": 9,
+          "12": 2
+        },
+        "mean_anomaly_p99_c": 0.2925170068027211,
+        "anomalous_observations": 36,
+        "anomaly_frequency": 0.24489795918367346
+      },
+      "seasonal_from_published_period_csv": {
+        "winter": {
+          "observations": 11,
+          "distinct_dates": 11,
+          "counts_by_calendar_month": {
+            "01": 6,
+            "02": 3,
+            "12": 2
+          },
+          "mean_anomaly_p99_c": 1.2927272727272727,
+          "anomalous_observations": 8,
+          "anomaly_frequency": 0.7272727272727273
+        },
+        "spring": {
+          "observations": 31,
+          "distinct_dates": 31,
+          "counts_by_calendar_month": {
+            "03": 10,
+            "04": 13,
+            "05": 8
+          },
+          "mean_anomaly_p99_c": 0.38129032258064516,
+          "anomalous_observations": 9,
+          "anomaly_frequency": 0.2903225806451613
+        },
+        "summer": {
+          "observations": 65,
+          "distinct_dates": 65,
+          "counts_by_calendar_month": {
+            "06": 21,
+            "07": 21,
+            "08": 23
+          },
+          "mean_anomaly_p99_c": 0.46969230769230774,
+          "anomalous_observations": 19,
+          "anomaly_frequency": 0.2923076923076923
+        },
+        "autumn": {
+          "observations": 40,
+          "distinct_dates": 40,
+          "counts_by_calendar_month": {
+            "09": 18,
+            "10": 13,
+            "11": 9
+          },
+          "mean_anomaly_p99_c": -0.33925,
+          "anomalous_observations": 0,
+          "anomaly_frequency": 0.0
+        }
+      },
+      "winter_by_ending_year": {
+        "2024": {
+          "observations": 3,
+          "distinct_dates": 3,
+          "counts_by_calendar_month": {
+            "01": 1,
+            "02": 1,
+            "12": 1
+          },
+          "mean_anomaly_p99_c": 1.47,
+          "anomalous_observations": 3,
+          "anomaly_frequency": 1.0
+        },
+        "2025": {
+          "observations": 6,
+          "distinct_dates": 6,
+          "counts_by_calendar_month": {
+            "01": 4,
+            "02": 2
+          },
+          "mean_anomaly_p99_c": 1.0416666666666667,
+          "anomalous_observations": 3,
+          "anomaly_frequency": 0.5
+        },
+        "2026": {
+          "observations": 2,
+          "distinct_dates": 2,
+          "counts_by_calendar_month": {
+            "01": 1,
+            "12": 1
+          },
+          "mean_anomaly_p99_c": 1.78,
+          "anomalous_observations": 2,
+          "anomaly_frequency": 1.0
+        }
+      }
+    },
+    {
+      "facility_id": "plo_002",
+      "published_rh10": {
+        "sensor": "Landsat 8/9",
+        "start_date": "2023-03-17",
+        "end_date": "2026-11-13",
+        "valid_observations": 142,
+        "mean_anomaly_c": -2.53,
+        "anomaly_frequency": 0.063,
+        "data_confidence": "low",
+        "quality_notes": [
+          "RH-10 method: anomaly = p99 LST of facility AOI (4.4 ha) minus p99 LST of built-up reference (ring 500-2000 m, 100 m cells >= 50% ESA WorldCover built-up), same Landsat scene.",
+          "Anomalous observation: p99 anomaly >= 1.0 °C. Pilot facilities excluded from reference: ['plo_001', 'plo_003'].",
+          "Seasonal mean p99 anomaly: winter +2.24 °C (n=9, freq 0.89); spring -2.66 °C (n=32, freq 0.00); summer -3.18 °C (n=65, freq 0.00); autumn -2.45 °C (n=36, freq 0.03).",
+          "data_confidence 'low': n=142, mean p99 anomaly >= 0.5 °C in only 1 season(s) (winter).",
+          "Signal is clearest in winter (low solar heating); in summer solar heating of industrial surfaces cannot be separated from process heat.",
+          "Thermal resolution ~100 m: small hot units are diluted; p99 covers ~3 thermal pixels.",
+          "Mean USGS ST uncertainty over usable observations: 3.28 K per pixel.",
+          "Surface temperature anomaly only; not recoverable heat (no MW/MWh derived).",
+          "Published 2026-11-25 (RH-41). The analysis area (4.4 ha, ~4 thermal pixels) lies inside the Petrobrazi refinery perimeter; ~100 m thermal pixels also see adjacent refinery units, so the winter signal cannot be attributed to the power plant alone."
+        ]
+      },
+      "thermal_resolution_m": 100,
+      "product_grid_spacing_m": 30,
+      "underlying_csv_reconciliation": {
+        "observations": 142,
+        "distinct_dates": 142,
+        "counts_by_calendar_month": {
+          "01": 5,
+          "02": 1,
+          "03": 12,
+          "04": 12,
+          "05": 8,
+          "06": 22,
+          "07": 21,
+          "08": 22,
+          "09": 18,
+          "10": 11,
+          "11": 7,
+          "12": 3
+        },
+        "mean_anomaly_p99_c": -2.5338028169014084,
+        "anomalous_observations": 9,
+        "anomaly_frequency": 0.06338028169014084
+      },
+      "seasonal_from_published_period_csv": {
+        "winter": {
+          "observations": 9,
+          "distinct_dates": 9,
+          "counts_by_calendar_month": {
+            "01": 5,
+            "02": 1,
+            "12": 3
+          },
+          "mean_anomaly_p99_c": 2.238888888888889,
+          "anomalous_observations": 8,
+          "anomaly_frequency": 0.8888888888888888
+        },
+        "spring": {
+          "observations": 32,
+          "distinct_dates": 32,
+          "counts_by_calendar_month": {
+            "03": 12,
+            "04": 12,
+            "05": 8
+          },
+          "mean_anomaly_p99_c": -2.655625,
+          "anomalous_observations": 0,
+          "anomaly_frequency": 0.0
+        },
+        "summer": {
+          "observations": 65,
+          "distinct_dates": 65,
+          "counts_by_calendar_month": {
+            "06": 22,
+            "07": 21,
+            "08": 22
+          },
+          "mean_anomaly_p99_c": -3.18,
+          "anomalous_observations": 0,
+          "anomaly_frequency": 0.0
+        },
+        "autumn": {
+          "observations": 36,
+          "distinct_dates": 36,
+          "counts_by_calendar_month": {
+            "09": 18,
+            "10": 11,
+            "11": 7
+          },
+          "mean_anomaly_p99_c": -2.4519444444444445,
+          "anomalous_observations": 1,
+          "anomaly_frequency": 0.027777777777777776
+        }
+      },
+      "winter_by_ending_year": {
+        "2024": {
+          "observations": 4,
+          "distinct_dates": 4,
+          "counts_by_calendar_month": {
+            "01": 1,
+            "02": 1,
+            "12": 2
+          },
+          "mean_anomaly_p99_c": 2.22,
+          "anomalous_observations": 3,
+          "anomaly_frequency": 0.75
+        },
+        "2025": {
+          "observations": 3,
+          "distinct_dates": 3,
+          "counts_by_calendar_month": {
+            "01": 3
+          },
+          "mean_anomaly_p99_c": 1.8533333333333333,
+          "anomalous_observations": 3,
+          "anomaly_frequency": 1.0
+        },
+        "2026": {
+          "observations": 2,
+          "distinct_dates": 2,
+          "counts_by_calendar_month": {
+            "01": 1,
+            "12": 1
+          },
+          "mean_anomaly_p99_c": 2.855,
+          "anomalous_observations": 2,
+          "anomaly_frequency": 1.0
+        }
+      }
+    },
+    {
+      "facility_id": "plo_003",
+      "published_rh10": {
+        "sensor": "Landsat 8/9",
+        "start_date": "2023-03-18",
+        "end_date": "2026-10-11",
+        "valid_observations": 137,
+        "mean_anomaly_c": -2.12,
+        "anomaly_frequency": 0.022,
+        "data_confidence": "low",
+        "quality_notes": [
+          "RH-10 method: anomaly = p99 LST of facility AOI (23.2 ha) minus p99 LST of built-up reference (ring 500-2000 m, 100 m cells >= 50% ESA WorldCover built-up), same Landsat scene.",
+          "Anomalous observation: p99 anomaly >= 1.0 °C. Pilot facilities excluded from reference: ['plo_001'].",
+          "Seasonal mean p99 anomaly: winter -0.76 °C (n=9, freq 0.00); spring -1.31 °C (n=30, freq 0.07); summer -2.31 °C (n=66, freq 0.02); autumn -2.85 °C (n=32, freq 0.00).",
+          "data_confidence 'low': n=137, mean p99 anomaly >= 0.5 °C in no season.",
+          "Signal is clearest in winter (low solar heating); in summer solar heating of industrial surfaces cannot be separated from process heat.",
+          "Thermal resolution ~100 m: small hot units are diluted; p99 covers ~3 thermal pixels.",
+          "Mean USGS ST uncertainty over usable observations: 3.40 K per pixel.",
+          "Surface temperature anomaly only; not recoverable heat (no MW/MWh derived).",
+          "Published 2026-11-25 (RH-41). Inconclusive: only 9 usable winter observations, the main operating season of a district-heating CHP. Absence of an anomaly is not evidence of absence of waste heat."
+        ]
+      },
+      "thermal_resolution_m": 100,
+      "product_grid_spacing_m": 30,
+      "underlying_csv_reconciliation": {
+        "observations": 137,
+        "distinct_dates": 137,
+        "counts_by_calendar_month": {
+          "01": 4,
+          "02": 3,
+          "03": 10,
+          "04": 12,
+          "05": 8,
+          "06": 21,
+          "07": 22,
+          "08": 23,
+          "09": 17,
+          "10": 10,
+          "11": 5,
+          "12": 2
+        },
+        "mean_anomaly_p99_c": -2.115109489051095,
+        "anomalous_observations": 3,
+        "anomaly_frequency": 0.021897810218978103
+      },
+      "seasonal_from_published_period_csv": {
+        "winter": {
+          "observations": 9,
+          "distinct_dates": 9,
+          "counts_by_calendar_month": {
+            "01": 4,
+            "02": 3,
+            "12": 2
+          },
+          "mean_anomaly_p99_c": -0.758888888888889,
+          "anomalous_observations": 0,
+          "anomaly_frequency": 0.0
+        },
+        "spring": {
+          "observations": 30,
+          "distinct_dates": 30,
+          "counts_by_calendar_month": {
+            "03": 10,
+            "04": 12,
+            "05": 8
+          },
+          "mean_anomaly_p99_c": -1.3063333333333333,
+          "anomalous_observations": 2,
+          "anomaly_frequency": 0.06666666666666667
+        },
+        "summer": {
+          "observations": 66,
+          "distinct_dates": 66,
+          "counts_by_calendar_month": {
+            "06": 21,
+            "07": 22,
+            "08": 23
+          },
+          "mean_anomaly_p99_c": -2.3113636363636365,
+          "anomalous_observations": 1,
+          "anomaly_frequency": 0.015151515151515152
+        },
+        "autumn": {
+          "observations": 32,
+          "distinct_dates": 32,
+          "counts_by_calendar_month": {
+            "09": 17,
+            "10": 10,
+            "11": 5
+          },
+          "mean_anomaly_p99_c": -2.85,
+          "anomalous_observations": 0,
+          "anomaly_frequency": 0.0
+        }
+      },
+      "winter_by_ending_year": {
+        "2024": {
+          "observations": 2,
+          "distinct_dates": 2,
+          "counts_by_calendar_month": {
+            "02": 1,
+            "12": 1
+          },
+          "mean_anomaly_p99_c": -0.47000000000000003,
+          "anomalous_observations": 0,
+          "anomaly_frequency": 0.0
+        },
+        "2025": {
+          "observations": 5,
+          "distinct_dates": 5,
+          "counts_by_calendar_month": {
+            "01": 3,
+            "02": 2
+          },
+          "mean_anomaly_p99_c": -1.172,
+          "anomalous_observations": 0,
+          "anomaly_frequency": 0.0
+        },
+        "2026": {
+          "observations": 2,
+          "distinct_dates": 2,
+          "counts_by_calendar_month": {
+            "01": 1,
+            "12": 1
+          },
+          "mean_anomaly_p99_c": -0.014999999999999986,
+          "anomalous_observations": 0,
+          "anomaly_frequency": 0.0
+        }
+      }
+    },
+    {
+      "facility_id": "plo_004",
+      "published_rh10": {
+        "sensor": "Landsat 8/9",
+        "start_date": "2023-02-13",
+        "end_date": "2025-09-30",
+        "valid_observations": 102,
+        "mean_anomaly_c": -1.53,
+        "anomaly_frequency": 0.108,
+        "data_confidence": "low",
+        "quality_notes": [
+          "RH-10 method: anomaly = p99 LST of facility AOI (140.7 ha) minus p99 LST of built-up reference (ring 500-2000 m, 100 m cells >= 50% ESA WorldCover built-up), same Landsat scene.",
+          "Anomalous observation: p99 anomaly >= 1.0 °C. Pilot facilities excluded from reference: [].",
+          "Seasonal mean p99 anomaly: winter +1.12 °C (n=15, freq 0.73); spring -2.40 °C (n=20, freq 0.00); summer -2.53 °C (n=43, freq 0.00); autumn -0.67 °C (n=24, freq 0.00).",
+          "data_confidence 'low': n=102, mean p99 anomaly >= 0.5 °C in only 1 season(s) (winter).",
+          "Signal is clearest in winter (low solar heating); in summer solar heating of industrial surfaces cannot be separated from process heat.",
+          "Thermal resolution ~100 m: small hot units are diluted; p99 covers ~3 thermal pixels.",
+          "Mean USGS ST uncertainty over usable observations: 3.01 K per pixel.",
+          "Surface temperature anomaly only; not recoverable heat (no MW/MWh derived).",
+          "Published 2026-11-25 (RH-41) for the operating period only (until 2025-09-30). The refinery was shut down from 17 Oct 2025 to Nov 2026; observations after the shutdown are withheld here but kept in plo_004_anomalies.csv.",
+          "The drop of the anomaly after the shutdown was validated against Petrobrazi as control (net winter change -2.03 °C; before_after_plo_004_vs_plo_001.json).",
+          "A ~28 ha photovoltaic park inside the fence was excluded from the analysis area (RH-33); sun-heated panels would otherwise inflate summer anomalies."
+        ]
+      },
+      "thermal_resolution_m": 100,
+      "product_grid_spacing_m": 30,
+      "underlying_csv_reconciliation": {
+        "observations": 102,
+        "distinct_dates": 102,
+        "counts_by_calendar_month": {
+          "01": 7,
+          "02": 7,
+          "03": 7,
+          "04": 8,
+          "05": 5,
+          "06": 13,
+          "07": 15,
+          "08": 15,
+          "09": 11,
+          "10": 8,
+          "11": 5,
+          "12": 1
+        },
+        "mean_anomaly_p99_c": -1.5292156862745099,
+        "anomalous_observations": 11,
+        "anomaly_frequency": 0.10784313725490197
+      },
+      "seasonal_from_published_period_csv": {
+        "winter": {
+          "observations": 15,
+          "distinct_dates": 15,
+          "counts_by_calendar_month": {
+            "01": 7,
+            "02": 7,
+            "12": 1
+          },
+          "mean_anomaly_p99_c": 1.1206666666666667,
+          "anomalous_observations": 11,
+          "anomaly_frequency": 0.7333333333333333
+        },
+        "spring": {
+          "observations": 20,
+          "distinct_dates": 20,
+          "counts_by_calendar_month": {
+            "03": 7,
+            "04": 8,
+            "05": 5
+          },
+          "mean_anomaly_p99_c": -2.395,
+          "anomalous_observations": 0,
+          "anomaly_frequency": 0.0
+        },
+        "summer": {
+          "observations": 43,
+          "distinct_dates": 43,
+          "counts_by_calendar_month": {
+            "06": 13,
+            "07": 15,
+            "08": 15
+          },
+          "mean_anomaly_p99_c": -2.528372093023256,
+          "anomalous_observations": 0,
+          "anomaly_frequency": 0.0
+        },
+        "autumn": {
+          "observations": 24,
+          "distinct_dates": 24,
+          "counts_by_calendar_month": {
+            "09": 11,
+            "10": 8,
+            "11": 5
+          },
+          "mean_anomaly_p99_c": -0.67375,
+          "anomalous_observations": 0,
+          "anomaly_frequency": 0.0
+        }
+      },
+      "winter_by_ending_year": {
+        "2023": {
+          "observations": 2,
+          "distinct_dates": 2,
+          "counts_by_calendar_month": {
+            "02": 2
+          },
+          "mean_anomaly_p99_c": 1.335,
+          "anomalous_observations": 2,
+          "anomaly_frequency": 1.0
+        },
+        "2024": {
+          "observations": 5,
+          "distinct_dates": 5,
+          "counts_by_calendar_month": {
+            "01": 1,
+            "02": 3,
+            "12": 1
+          },
+          "mean_anomaly_p99_c": 0.244,
+          "anomalous_observations": 2,
+          "anomaly_frequency": 0.4
+        },
+        "2025": {
+          "observations": 8,
+          "distinct_dates": 8,
+          "counts_by_calendar_month": {
+            "01": 6,
+            "02": 2
+          },
+          "mean_anomaly_p99_c": 1.615,
+          "anomalous_observations": 7,
+          "anomaly_frequency": 0.875
+        }
+      }
+    },
+    {
+      "facility_id": "plo_005",
+      "published_rh10": {
+        "sensor": "Landsat 8/9",
+        "start_date": "2023-02-13",
+        "end_date": "2026-11-13",
+        "valid_observations": 150,
+        "mean_anomaly_c": -2.13,
+        "anomaly_frequency": 0.0,
+        "data_confidence": "low",
+        "quality_notes": [
+          "RH-10 method: anomaly = p99 LST of facility AOI (16.7 ha) minus p99 LST of built-up reference (ring 500-2000 m, 100 m cells >= 50% ESA WorldCover built-up), same Landsat scene.",
+          "Anomalous observation: p99 anomaly >= 1.0 °C. Pilot facilities excluded from reference: [].",
+          "Seasonal mean p99 anomaly: winter -1.18 °C (n=20, freq 0.00); spring -2.83 °C (n=31, freq 0.00); summer -2.75 °C (n=59, freq 0.00); autumn -1.14 °C (n=40, freq 0.00).",
+          "data_confidence 'low': n=150, mean p99 anomaly >= 0.5 °C in no season.",
+          "Signal is clearest in winter (low solar heating); in summer solar heating of industrial surfaces cannot be separated from process heat.",
+          "Thermal resolution ~100 m: small hot units are diluted; p99 covers ~3 thermal pixels.",
+          "Mean USGS ST uncertainty over usable observations: 3.11 K per pixel.",
+          "Surface temperature anomaly only; not recoverable heat (no MW/MWh derived).",
+          "Published 2026-11-25 (RH-41). No detectable anomaly in any season. On-site acid-tar lagoons were excluded from the analysis area (RH-33); with them included, sun-heated black surfaces produce a false anomaly in 29% of observations.",
+          "Small analysis area (16.7 ha, ~17 thermal pixels) dominated by tanks and grass; the refinery has processed only semi-finished products since 2004. A small heat source may be undetectable at 100 m thermal resolution."
+        ]
+      },
+      "thermal_resolution_m": 100,
+      "product_grid_spacing_m": 30,
+      "underlying_csv_reconciliation": {
+        "observations": 150,
+        "distinct_dates": 150,
+        "counts_by_calendar_month": {
+          "01": 8,
+          "02": 8,
+          "03": 14,
+          "04": 11,
+          "05": 6,
+          "06": 19,
+          "07": 19,
+          "08": 21,
+          "09": 19,
+          "10": 12,
+          "11": 9,
+          "12": 4
+        },
+        "mean_anomaly_p99_c": -2.1280666666666668,
+        "anomalous_observations": 0,
+        "anomaly_frequency": 0.0
+      },
+      "seasonal_from_published_period_csv": {
+        "winter": {
+          "observations": 20,
+          "distinct_dates": 20,
+          "counts_by_calendar_month": {
+            "01": 8,
+            "02": 8,
+            "12": 4
+          },
+          "mean_anomaly_p99_c": -1.1835,
+          "anomalous_observations": 0,
+          "anomaly_frequency": 0.0
+        },
+        "spring": {
+          "observations": 31,
+          "distinct_dates": 31,
+          "counts_by_calendar_month": {
+            "03": 14,
+            "04": 11,
+            "05": 6
+          },
+          "mean_anomaly_p99_c": -2.8332258064516127,
+          "anomalous_observations": 0,
+          "anomaly_frequency": 0.0
+        },
+        "summer": {
+          "observations": 59,
+          "distinct_dates": 59,
+          "counts_by_calendar_month": {
+            "06": 19,
+            "07": 19,
+            "08": 21
+          },
+          "mean_anomaly_p99_c": -2.7506779661016947,
+          "anomalous_observations": 0,
+          "anomaly_frequency": 0.0
+        },
+        "autumn": {
+          "observations": 40,
+          "distinct_dates": 40,
+          "counts_by_calendar_month": {
+            "09": 19,
+            "10": 12,
+            "11": 9
+          },
+          "mean_anomaly_p99_c": -1.1355,
+          "anomalous_observations": 0,
+          "anomaly_frequency": 0.0
+        }
+      },
+      "winter_by_ending_year": {
+        "2023": {
+          "observations": 2,
+          "distinct_dates": 2,
+          "counts_by_calendar_month": {
+            "02": 2
+          },
+          "mean_anomaly_p99_c": -1.535,
+          "anomalous_observations": 0,
+          "anomaly_frequency": 0.0
+        },
+        "2024": {
+          "observations": 6,
+          "distinct_dates": 6,
+          "counts_by_calendar_month": {
+            "01": 1,
+            "02": 3,
+            "12": 2
+          },
+          "mean_anomaly_p99_c": -1.21,
+          "anomalous_observations": 0,
+          "anomaly_frequency": 0.0
+        },
+        "2025": {
+          "observations": 8,
+          "distinct_dates": 8,
+          "counts_by_calendar_month": {
+            "01": 6,
+            "02": 2
+          },
+          "mean_anomaly_p99_c": -1.18625,
+          "anomalous_observations": 0,
+          "anomaly_frequency": 0.0
+        },
+        "2026": {
+          "observations": 4,
+          "distinct_dates": 4,
+          "counts_by_calendar_month": {
+            "01": 1,
+            "02": 1,
+            "12": 2
+          },
+          "mean_anomaly_p99_c": -0.9625,
+          "anomalous_observations": 0,
+          "anomaly_frequency": 0.0
+        }
+      }
+    }
+  ],
+  "vega_with_lagoons_sensitivity": {
+    "usable_observations": 146,
+    "anomalous_observations": 42
+  },
+  "temporal_case_study": {
+    "test_facility": "plo_004",
+    "regional_control": "plo_001",
+    "before_inclusive": [
+      "2023-01-01",
+      "2025-09-30"
+    ],
+    "after_inclusive": [
+      "2025-12-01",
+      "2026-09-30"
+    ],
+    "minimum_distinct_dates_per_cell_for_net_change": 2,
+    "seasons": {
+      "winter": {
+        "facilities": {
+          "plo_004": {
+            "before": {
+              "observations": 15,
+              "distinct_dates": 15,
+              "counts_by_calendar_month": {
+                "01": 7,
+                "02": 7,
+                "12": 1
+              },
+              "mean_anomaly_p99_c": 1.1206666666666667,
+              "anomalous_observations": 11,
+              "anomaly_frequency": 0.7333333333333333
+            },
+            "after": {
+              "observations": 3,
+              "distinct_dates": 3,
+              "counts_by_calendar_month": {
+                "01": 1,
+                "12": 2
+              },
+              "mean_anomaly_p99_c": -0.31,
+              "anomalous_observations": 0,
+              "anomaly_frequency": 0.0
+            },
+            "change_c": -1.4306666666666668
+          },
+          "plo_001": {
+            "before": {
+              "observations": 9,
+              "distinct_dates": 9,
+              "counts_by_calendar_month": {
+                "01": 5,
+                "02": 3,
+                "12": 1
+              },
+              "mean_anomaly_p99_c": 1.1844444444444444,
+              "anomalous_observations": 6,
+              "anomaly_frequency": 0.6666666666666666
+            },
+            "after": {
+              "observations": 2,
+              "distinct_dates": 2,
+              "counts_by_calendar_month": {
+                "01": 1,
+                "12": 1
+              },
+              "mean_anomaly_p99_c": 1.78,
+              "anomalous_observations": 2,
+              "anomaly_frequency": 1.0
+            },
+            "change_c": 0.5955555555555556
+          }
+        },
+        "descriptive_net_change_c": -2.0262222222222226,
+        "net_change_status": "descriptive_only",
+        "same_scene_sensitivity": {
+          "before": {
+            "scene_pairs": [
+              {
+                "date": "2023-12-31",
+                "scene_id": "LC08_L2SP_182029_20231231_20240109_02_T1",
+                "test_minus_control_c": 0.3400000000000001
+              },
+              {
+                "date": "2024-01-31",
+                "scene_id": "LC09_L2SP_183029_20240131_20240201_02_T1",
+                "test_minus_control_c": -0.48
+              },
+              {
+                "date": "2024-02-01",
+                "scene_id": "LC08_L2SP_182029_20240201_20240208_02_T1",
+                "test_minus_control_c": -0.67
+              },
+              {
+                "date": "2025-01-09",
+                "scene_id": "LC08_L2SP_183029_20250109_20250121_02_T1",
+                "test_minus_control_c": 0.5699999999999998
+              },
+              {
+                "date": "2025-01-17",
+                "scene_id": "LC09_L2SP_183029_20250117_20250122_02_T1",
+                "test_minus_control_c": 0.55
+              },
+              {
+                "date": "2025-01-18",
+                "scene_id": "LC08_L2SP_182029_20250118_20250128_02_T1",
+                "test_minus_control_c": 0.62
+              },
+              {
+                "date": "2025-01-26",
+                "scene_id": "LC09_L2SP_182029_20250126_20250128_02_T1",
+                "test_minus_control_c": 0.5799999999999998
+              },
+              {
+                "date": "2025-02-10",
+                "scene_id": "LC08_L2SP_183029_20250210_20250215_02_T1",
+                "test_minus_control_c": 0.3500000000000001
+              },
+              {
+                "date": "2025-02-11",
+                "scene_id": "LC09_L2SP_182029_20250211_20250212_02_T1",
+                "test_minus_control_c": -0.17000000000000004
+              }
+            ],
+            "distinct_dates": 9,
+            "mean_daily_test_minus_control_c": 0.18777777777777777
+          },
+          "after": {
+            "scene_pairs": [
+              {
+                "date": "2025-12-28",
+                "scene_id": "LC09_L2SP_182029_20251228_20251229_02_T1",
+                "test_minus_control_c": -2.06
+              },
+              {
+                "date": "2026-01-20",
+                "scene_id": "LC09_L2SP_183029_20260120_20260121_02_T1",
+                "test_minus_control_c": -2.21
+              }
+            ],
+            "distinct_dates": 2,
+            "mean_daily_test_minus_control_c": -2.135
+          },
+          "descriptive_net_change_c": -2.3227777777777776,
+          "status": "descriptive_only"
+        },
+        "same_scene_common_month_sensitivity": {
+          "common_calendar_months": [
+            "01",
+            "12"
+          ],
+          "before_dates": 6,
+          "after_dates": 2,
+          "descriptive_net_change_c": -2.498333333333333,
+          "status": "descriptive_only"
+        }
+      },
+      "spring": {
+        "facilities": {
+          "plo_004": {
+            "before": {
+              "observations": 20,
+              "distinct_dates": 20,
+              "counts_by_calendar_month": {
+                "03": 7,
+                "04": 8,
+                "05": 5
+              },
+              "mean_anomaly_p99_c": -2.395,
+              "anomalous_observations": 0,
+              "anomaly_frequency": 0.0
+            },
+            "after": {
+              "observations": 10,
+              "distinct_dates": 10,
+              "counts_by_calendar_month": {
+                "03": 4,
+                "04": 3,
+                "05": 3
+              },
+              "mean_anomaly_p99_c": -2.372,
+              "anomalous_observations": 0,
+              "anomaly_frequency": 0.0
+            },
+            "change_c": 0.02300000000000013
+          },
+          "plo_001": {
+            "before": {
+              "observations": 18,
+              "distinct_dates": 18,
+              "counts_by_calendar_month": {
+                "03": 6,
+                "04": 9,
+                "05": 3
+              },
+              "mean_anomaly_p99_c": -0.05833333333333335,
+              "anomalous_observations": 3,
+              "anomaly_frequency": 0.16666666666666666
+            },
+            "after": {
+              "observations": 11,
+              "distinct_dates": 11,
+              "counts_by_calendar_month": {
+                "03": 4,
+                "04": 4,
+                "05": 3
+              },
+              "mean_anomaly_p99_c": 0.9318181818181818,
+              "anomalous_observations": 5,
+              "anomaly_frequency": 0.45454545454545453
+            },
+            "change_c": 0.9901515151515151
+          }
+        },
+        "descriptive_net_change_c": -0.967151515151515,
+        "net_change_status": "descriptive_only",
+        "same_scene_sensitivity": {
+          "before": {
+            "scene_pairs": [
+              {
+                "date": "2023-03-26",
+                "scene_id": "LC09_L2SP_182029_20230326_20230328_02_T1",
+                "test_minus_control_c": -1.7599999999999998
+              },
+              {
+                "date": "2023-04-10",
+                "scene_id": "LC08_L2SP_183029_20230410_20230420_02_T1",
+                "test_minus_control_c": -2.18
+              },
+              {
+                "date": "2023-04-19",
+                "scene_id": "LC08_L2SP_182029_20230419_20230429_02_T1",
+                "test_minus_control_c": -5.15
+              },
+              {
+                "date": "2024-03-04",
+                "scene_id": "LC08_L2SP_182029_20240304_20240314_02_T1",
+                "test_minus_control_c": -0.30000000000000004
+              },
+              {
+                "date": "2024-03-20",
+                "scene_id": "LC08_L2SP_182029_20240320_20240402_02_T1",
+                "test_minus_control_c": -2.3899999999999997
+              },
+              {
+                "date": "2024-04-12",
+                "scene_id": "LC08_L2SP_183029_20240412_20240419_02_T1",
+                "test_minus_control_c": -1.9
+              },
+              {
+                "date": "2024-04-21",
+                "scene_id": "LC08_L2SP_182029_20240421_20240430_02_T1",
+                "test_minus_control_c": -1.68
+              },
+              {
+                "date": "2024-04-28",
+                "scene_id": "LC08_L2SP_183029_20240428_20240511_02_T1",
+                "test_minus_control_c": -3.8400000000000003
+              },
+              {
+                "date": "2024-05-06",
+                "scene_id": "LC09_L2SP_183029_20240506_20240507_02_T1",
+                "test_minus_control_c": -4.11
+              },
+              {
+                "date": "2024-05-31",
+                "scene_id": "LC09_L2SP_182029_20240531_20240601_02_T1",
+                "test_minus_control_c": -5.56
+              },
+              {
+                "date": "2025-03-06",
+                "scene_id": "LC09_L2SP_183029_20250306_20250308_02_T1",
+                "test_minus_control_c": -0.51
+              },
+              {
+                "date": "2025-03-22",
+                "scene_id": "LC09_L2SP_183029_20250322_20250323_02_T1",
+                "test_minus_control_c": 0.4099999999999999
+              },
+              {
+                "date": "2025-04-08",
+                "scene_id": "LC08_L2SP_182029_20250408_20250416_02_T1",
+                "test_minus_control_c": -1.65
+              },
+              {
+                "date": "2025-04-16",
+                "scene_id": "LC09_L2SP_182029_20250416_20250418_02_T1",
+                "test_minus_control_c": -1.1600000000000001
+              },
+              {
+                "date": "2025-04-24",
+                "scene_id": "LC08_L2SP_182029_20250424_20250429_02_T1",
+                "test_minus_control_c": -2.4800000000000004
+              }
+            ],
+            "distinct_dates": 15,
+            "mean_daily_test_minus_control_c": -2.2840000000000003
+          },
+          "after": {
+            "scene_pairs": [
+              {
+                "date": "2026-03-09",
+                "scene_id": "LC09_L2SP_183029_20260309_20260310_02_T1",
+                "test_minus_control_c": -2.0100000000000002
+              },
+              {
+                "date": "2026-03-10",
+                "scene_id": "LC08_L2SP_182029_20260310_20260314_02_T1",
+                "test_minus_control_c": -1.53
+              },
+              {
+                "date": "2026-03-17",
+                "scene_id": "LC08_L2SP_183029_20260317_20260328_02_T1",
+                "test_minus_control_c": -1.05
+              },
+              {
+                "date": "2026-03-26",
+                "scene_id": "LC08_L2SP_182029_20260326_20260330_02_T1",
+                "test_minus_control_c": -1.15
+              },
+              {
+                "date": "2026-04-19",
+                "scene_id": "LC09_L2SP_182029_20260419_20260420_02_T1",
+                "test_minus_control_c": -6.1000000000000005
+              },
+              {
+                "date": "2026-04-26",
+                "scene_id": "LC09_L2SP_183029_20260426_20260427_02_T1",
+                "test_minus_control_c": -4.48
+              },
+              {
+                "date": "2026-04-27",
+                "scene_id": "LC08_L2SP_182029_20260427_20260506_02_T1",
+                "test_minus_control_c": -2.12
+              },
+              {
+                "date": "2026-05-04",
+                "scene_id": "LC08_L2SP_183029_20260504_20260514_02_T1",
+                "test_minus_control_c": -4.7700000000000005
+              },
+              {
+                "date": "2026-05-05",
+                "scene_id": "LC09_L2SP_182029_20260505_20260507_02_T1",
+                "test_minus_control_c": -4.96
+              },
+              {
+                "date": "2026-05-29",
+                "scene_id": "LC08_L2SP_182029_20260529_20260604_02_T1",
+                "test_minus_control_c": -5.6
+              }
+            ],
+            "distinct_dates": 10,
+            "mean_daily_test_minus_control_c": -3.3770000000000002
+          },
+          "descriptive_net_change_c": -1.093,
+          "status": "descriptive_only"
+        },
+        "same_scene_common_month_sensitivity": {
+          "common_calendar_months": [
+            "03",
+            "04",
+            "05"
+          ],
+          "before_dates": 15,
+          "after_dates": 10,
+          "descriptive_net_change_c": -1.093,
+          "status": "descriptive_only"
+        }
+      },
+      "summer": {
+        "facilities": {
+          "plo_004": {
+            "before": {
+              "observations": 43,
+              "distinct_dates": 43,
+              "counts_by_calendar_month": {
+                "06": 13,
+                "07": 15,
+                "08": 15
+              },
+              "mean_anomaly_p99_c": -2.528372093023256,
+              "anomalous_observations": 0,
+              "anomaly_frequency": 0.0
+            },
+            "after": {
+              "observations": 15,
+              "distinct_dates": 15,
+              "counts_by_calendar_month": {
+                "06": 6,
+                "07": 4,
+                "08": 5
+              },
+              "mean_anomaly_p99_c": -3.840666666666667,
+              "anomalous_observations": 0,
+              "anomaly_frequency": 0.0
+            },
+            "change_c": -1.312294573643411
+          },
+          "plo_001": {
+            "before": {
+              "observations": 41,
+              "distinct_dates": 41,
+              "counts_by_calendar_month": {
+                "06": 12,
+                "07": 12,
+                "08": 17
+              },
+              "mean_anomaly_p99_c": 0.23341463414634148,
+              "anomalous_observations": 12,
+              "anomaly_frequency": 0.2926829268292683
+            },
+            "after": {
+              "observations": 16,
+              "distinct_dates": 16,
+              "counts_by_calendar_month": {
+                "06": 5,
+                "07": 5,
+                "08": 6
+              },
+              "mean_anomaly_p99_c": 0.82875,
+              "anomalous_observations": 6,
+              "anomaly_frequency": 0.375
+            },
+            "change_c": 0.5953353658536585
+          }
+        },
+        "descriptive_net_change_c": -1.9076299394970695,
+        "net_change_status": "descriptive_only",
+        "same_scene_sensitivity": {
+          "before": {
+            "scene_pairs": [
+              {
+                "date": "2023-08-01",
+                "scene_id": "LC09_L2SP_182029_20230801_20230803_02_T1",
+                "test_minus_control_c": -2.17
+              },
+              {
+                "date": "2023-08-17",
+                "scene_id": "LC09_L2SP_182029_20230817_20230822_02_T1",
+                "test_minus_control_c": -3.2199999999999998
+              },
+              {
+                "date": "2023-08-24",
+                "scene_id": "LC09_L2SP_183029_20230824_20230826_02_T1",
+                "test_minus_control_c": -1.06
+              },
+              {
+                "date": "2023-08-25",
+                "scene_id": "LC08_L2SP_182029_20230825_20230905_02_T1",
+                "test_minus_control_c": -2.17
+              },
+              {
+                "date": "2024-06-07",
+                "scene_id": "LC09_L2SP_183029_20240607_20240612_02_T1",
+                "test_minus_control_c": -3.25
+              },
+              {
+                "date": "2024-06-08",
+                "scene_id": "LC08_L2SP_182029_20240608_20240627_02_T1",
+                "test_minus_control_c": -3.6900000000000004
+              },
+              {
+                "date": "2024-06-16",
+                "scene_id": "LC09_L2SP_182029_20240616_20240617_02_T1",
+                "test_minus_control_c": -3.9699999999999998
+              },
+              {
+                "date": "2024-06-23",
+                "scene_id": "LC09_L2SP_183029_20240623_20240624_02_T1",
+                "test_minus_control_c": -3.69
+              },
+              {
+                "date": "2024-07-01",
+                "scene_id": "LC08_L2SP_183029_20240701_20240709_02_T1",
+                "test_minus_control_c": -3.15
+              },
+              {
+                "date": "2024-07-09",
+                "scene_id": "LC09_L2SP_183029_20240709_20240710_02_T1",
+                "test_minus_control_c": -1.91
+              },
+              {
+                "date": "2024-07-10",
+                "scene_id": "LC08_L2SP_182029_20240710_20240718_02_T1",
+                "test_minus_control_c": -2.3
+              },
+              {
+                "date": "2024-07-17",
+                "scene_id": "LC08_L2SP_183029_20240717_20240723_02_T1",
+                "test_minus_control_c": -1.2200000000000002
+              },
+              {
+                "date": "2024-07-18",
+                "scene_id": "LC09_L2SP_182029_20240718_20240719_02_T1",
+                "test_minus_control_c": -0.43999999999999995
+              },
+              {
+                "date": "2024-08-02",
+                "scene_id": "LC08_L2SP_183029_20240802_20240808_02_T1",
+                "test_minus_control_c": -1.66
+              },
+              {
+                "date": "2024-08-11",
+                "scene_id": "LC08_L2SP_182029_20240811_20240815_02_T1",
+                "test_minus_control_c": -2.46
+              },
+              {
+                "date": "2024-08-18",
+                "scene_id": "LC08_L2SP_183029_20240818_20240823_02_T1",
+                "test_minus_control_c": -0.86
+              },
+              {
+                "date": "2024-08-19",
+                "scene_id": "LC09_L2SP_182029_20240819_20240820_02_T1",
+                "test_minus_control_c": -1.62
+              },
+              {
+                "date": "2024-08-26",
+                "scene_id": "LC09_L2SP_183029_20240826_20240827_02_T1",
+                "test_minus_control_c": -0.9600000000000001
+              },
+              {
+                "date": "2025-06-02",
+                "scene_id": "LC08_L2SP_183029_20250602_20250607_02_T1",
+                "test_minus_control_c": -5.92
+              },
+              {
+                "date": "2025-06-03",
+                "scene_id": "LC09_L2SP_182029_20250603_20250604_02_T1",
+                "test_minus_control_c": -6.02
+              },
+              {
+                "date": "2025-06-11",
+                "scene_id": "LC08_L2SP_182029_20250611_20250618_02_T1",
+                "test_minus_control_c": -4.28
+              },
+              {
+                "date": "2025-06-18",
+                "scene_id": "LC08_L2SP_183029_20250618_20250627_02_T1",
+                "test_minus_control_c": -6.28
+              },
+              {
+                "date": "2025-06-19",
+                "scene_id": "LC09_L2SP_182029_20250619_20250621_02_T1",
+                "test_minus_control_c": -3.01
+              },
+              {
+                "date": "2025-06-27",
+                "scene_id": "LC08_L2SP_182029_20250627_20250710_02_T1",
+                "test_minus_control_c": -9.920000000000002
+              },
+              {
+                "date": "2025-07-04",
+                "scene_id": "LC08_L2SP_183029_20250704_20250714_02_T1",
+                "test_minus_control_c": -5.49
+              },
+              {
+                "date": "2025-07-12",
+                "scene_id": "LC09_L2SP_183029_20250712_20250713_02_T1",
+                "test_minus_control_c": -3.05
+              },
+              {
+                "date": "2025-07-13",
+                "scene_id": "LC08_L2SP_182029_20250713_20250725_02_T1",
+                "test_minus_control_c": -1.75
+              },
+              {
+                "date": "2025-07-20",
+                "scene_id": "LC08_L2SP_183029_20250720_20250726_02_T1",
+                "test_minus_control_c": -1.2399999999999998
+              },
+              {
+                "date": "2025-07-21",
+                "scene_id": "LC09_L2SP_182029_20250721_20250725_02_T1",
+                "test_minus_control_c": -3.37
+              },
+              {
+                "date": "2025-08-05",
+                "scene_id": "LC08_L2SP_183029_20250805_20250815_02_T1",
+                "test_minus_control_c": -3.5
+              },
+              {
+                "date": "2025-08-13",
+                "scene_id": "LC09_L2SP_183029_20250813_20250815_02_T1",
+                "test_minus_control_c": -0.76
+              },
+              {
+                "date": "2025-08-14",
+                "scene_id": "LC08_L2SP_182029_20250814_20250821_02_T1",
+                "test_minus_control_c": -1.32
+              },
+              {
+                "date": "2025-08-21",
+                "scene_id": "LC08_L2SP_183029_20250821_20250828_02_T1",
+                "test_minus_control_c": -1.1099999999999999
+              },
+              {
+                "date": "2025-08-29",
+                "scene_id": "LC09_L2SP_183029_20250829_20250830_02_T1",
+                "test_minus_control_c": -0.87
+              },
+              {
+                "date": "2025-08-30",
+                "scene_id": "LC08_L2SP_182029_20250830_20250903_02_T1",
+                "test_minus_control_c": -0.3900000000000001
+              }
+            ],
+            "distinct_dates": 35,
+            "mean_daily_test_minus_control_c": -2.8022857142857145
+          },
+          "after": {
+            "scene_pairs": [
+              {
+                "date": "2026-06-13",
+                "scene_id": "LC09_L2SP_183029_20260613_20260616_02_T1",
+                "test_minus_control_c": -4.62
+              },
+              {
+                "date": "2026-06-21",
+                "scene_id": "LC08_L2SP_183029_20260621_20260627_02_T1",
+                "test_minus_control_c": -5.21
+              },
+              {
+                "date": "2026-06-22",
+                "scene_id": "LC09_L2SP_182029_20260622_20260623_02_T1",
+                "test_minus_control_c": -7.6
+              },
+              {
+                "date": "2026-06-29",
+                "scene_id": "LC09_L2SP_183029_20260629_20260630_02_T1",
+                "test_minus_control_c": -7.02
+              },
+              {
+                "date": "2026-06-30",
+                "scene_id": "LC08_L2SP_182029_20260630_20260707_02_T1",
+                "test_minus_control_c": -5.72
+              },
+              {
+                "date": "2026-07-07",
+                "scene_id": "LC08_L2SP_183029_20260707_20260716_02_T1",
+                "test_minus_control_c": -4.13
+              },
+              {
+                "date": "2026-07-16",
+                "scene_id": "LC08_L2SP_182029_20260716_20260724_02_T1",
+                "test_minus_control_c": -6.130000000000001
+              },
+              {
+                "date": "2026-07-31",
+                "scene_id": "LC09_L2SP_183029_20260731_20260801_02_T1",
+                "test_minus_control_c": -4.79
+              },
+              {
+                "date": "2026-08-01",
+                "scene_id": "LC08_L2SP_182029_20260801_20260811_02_T1",
+                "test_minus_control_c": -5.44
+              },
+              {
+                "date": "2026-08-08",
+                "scene_id": "LC08_L2SP_183029_20260808_20260812_02_T1",
+                "test_minus_control_c": -3.4899999999999998
+              },
+              {
+                "date": "2026-08-09",
+                "scene_id": "LC09_L2SP_182029_20260809_20260810_02_T1",
+                "test_minus_control_c": -2.33
+              },
+              {
+                "date": "2026-08-16",
+                "scene_id": "LC09_L2SP_183029_20260816_20260817_02_T1",
+                "test_minus_control_c": -3.7800000000000002
+              },
+              {
+                "date": "2026-08-17",
+                "scene_id": "LC08_L2SP_182029_20260817_20260823_02_T1",
+                "test_minus_control_c": -3.87
+              }
+            ],
+            "distinct_dates": 13,
+            "mean_daily_test_minus_control_c": -4.933076923076923
+          },
+          "descriptive_net_change_c": -2.1307912087912086,
+          "status": "descriptive_only"
+        },
+        "same_scene_common_month_sensitivity": {
+          "common_calendar_months": [
+            "06",
+            "07",
+            "08"
+          ],
+          "before_dates": 35,
+          "after_dates": 13,
+          "descriptive_net_change_c": -2.1307912087912086,
+          "status": "descriptive_only"
+        }
+      },
+      "autumn": {
+        "facilities": {
+          "plo_004": {
+            "before": {
+              "observations": 24,
+              "distinct_dates": 24,
+              "counts_by_calendar_month": {
+                "09": 11,
+                "10": 8,
+                "11": 5
+              },
+              "mean_anomaly_p99_c": -0.67375,
+              "anomalous_observations": 0,
+              "anomaly_frequency": 0.0
+            },
+            "after": {
+              "observations": 5,
+              "distinct_dates": 5,
+              "counts_by_calendar_month": {
+                "09": 5
+              },
+              "mean_anomaly_p99_c": -2.43,
+              "anomalous_observations": 0,
+              "anomaly_frequency": 0.0
+            },
+            "change_c": -1.75625
+          },
+          "plo_001": {
+            "before": {
+              "observations": 26,
+              "distinct_dates": 26,
+              "counts_by_calendar_month": {
+                "09": 13,
+                "10": 8,
+                "11": 5
+              },
+              "mean_anomaly_p99_c": -0.2496153846153846,
+              "anomalous_observations": 0,
+              "anomaly_frequency": 0.0
+            },
+            "after": {
+              "observations": 5,
+              "distinct_dates": 5,
+              "counts_by_calendar_month": {
+                "09": 5
+              },
+              "mean_anomaly_p99_c": -0.968,
+              "anomalous_observations": 0,
+              "anomaly_frequency": 0.0
+            },
+            "change_c": -0.7183846153846154
+          }
+        },
+        "descriptive_net_change_c": -1.0378653846153847,
+        "net_change_status": "descriptive_only",
+        "same_scene_sensitivity": {
+          "before": {
+            "scene_pairs": [
+              {
+                "date": "2023-09-09",
+                "scene_id": "LC09_L2SP_183029_20230909_20230911_02_T1",
+                "test_minus_control_c": 0.74
+              },
+              {
+                "date": "2023-09-10",
+                "scene_id": "LC08_L2SP_182029_20230910_20230918_02_T1",
+                "test_minus_control_c": 0.19999999999999996
+              },
+              {
+                "date": "2023-09-18",
+                "scene_id": "LC09_L2SP_182029_20230918_20230920_02_T1",
+                "test_minus_control_c": -0.49000000000000005
+              },
+              {
+                "date": "2023-09-26",
+                "scene_id": "LC08_L2SP_182029_20230926_20231002_02_T1",
+                "test_minus_control_c": -0.5800000000000001
+              },
+              {
+                "date": "2023-10-03",
+                "scene_id": "LC08_L2SP_183029_20231003_20231011_02_T1",
+                "test_minus_control_c": -0.24
+              },
+              {
+                "date": "2023-10-04",
+                "scene_id": "LC09_L2SP_182029_20231004_20231005_02_T1",
+                "test_minus_control_c": -0.44
+              },
+              {
+                "date": "2023-10-11",
+                "scene_id": "LC09_L2SP_183029_20231011_20231012_02_T1",
+                "test_minus_control_c": 0.59
+              },
+              {
+                "date": "2023-10-12",
+                "scene_id": "LC08_L2SP_182029_20231012_20231018_02_T1",
+                "test_minus_control_c": -0.35
+              },
+              {
+                "date": "2023-10-19",
+                "scene_id": "LC08_L2SP_183029_20231019_20231103_02_T1",
+                "test_minus_control_c": 0.26
+              },
+              {
+                "date": "2023-10-28",
+                "scene_id": "LC08_L2SP_182029_20231028_20231101_02_T1",
+                "test_minus_control_c": -0.18
+              },
+              {
+                "date": "2023-11-05",
+                "scene_id": "LC09_L2SP_182029_20231105_20231106_02_T1",
+                "test_minus_control_c": -1.74
+              },
+              {
+                "date": "2023-11-12",
+                "scene_id": "LC09_L2SP_183029_20231112_20231114_02_T1",
+                "test_minus_control_c": -1.4100000000000001
+              },
+              {
+                "date": "2023-11-29",
+                "scene_id": "LC08_L2SP_182029_20231129_20231209_02_T1",
+                "test_minus_control_c": -0.07999999999999999
+              },
+              {
+                "date": "2024-09-03",
+                "scene_id": "LC08_L2SP_183029_20240903_20240906_02_T1",
+                "test_minus_control_c": -0.83
+              },
+              {
+                "date": "2024-09-04",
+                "scene_id": "LC09_L2SP_182029_20240904_20240906_02_T1",
+                "test_minus_control_c": -0.98
+              },
+              {
+                "date": "2024-09-27",
+                "scene_id": "LC09_L2SP_183029_20240927_20241001_02_T1",
+                "test_minus_control_c": -1.68
+              },
+              {
+                "date": "2024-10-21",
+                "scene_id": "LC08_L2SP_183029_20241021_20241029_02_T1",
+                "test_minus_control_c": -1.15
+              },
+              {
+                "date": "2024-10-22",
+                "scene_id": "LC09_L2SP_182029_20241022_20241023_02_T1",
+                "test_minus_control_c": 0.47
+              },
+              {
+                "date": "2024-11-06",
+                "scene_id": "LC08_L2SP_183029_20241106_20241113_02_T1",
+                "test_minus_control_c": 0.07
+              },
+              {
+                "date": "2024-11-07",
+                "scene_id": "LC09_L2SP_182029_20241107_20241109_02_T1",
+                "test_minus_control_c": 0.61
+              },
+              {
+                "date": "2025-09-14",
+                "scene_id": "LC09_L2SP_183029_20250914_20250915_02_T1",
+                "test_minus_control_c": -0.4
+              },
+              {
+                "date": "2025-09-22",
+                "scene_id": "LC08_L2SP_183029_20250922_20250930_02_T1",
+                "test_minus_control_c": -1.9500000000000002
+              },
+              {
+                "date": "2025-09-23",
+                "scene_id": "LC09_L2SP_182029_20250923_20250925_02_T1",
+                "test_minus_control_c": -0.65
+              }
+            ],
+            "distinct_dates": 23,
+            "mean_daily_test_minus_control_c": -0.4439130434782609
+          },
+          "after": {
+            "scene_pairs": [
+              {
+                "date": "2026-09-09",
+                "scene_id": "LC08_L2SP_183029_20260909_20260915_02_T1",
+                "test_minus_control_c": -2.7399999999999998
+              },
+              {
+                "date": "2026-09-10",
+                "scene_id": "LC09_L2SP_182029_20260910_20260912_02_T1",
+                "test_minus_control_c": -2.64
+              },
+              {
+                "date": "2026-09-17",
+                "scene_id": "LC09_L2SP_183029_20260917_20260918_02_T1",
+                "test_minus_control_c": -1.8
+              },
+              {
+                "date": "2026-09-18",
+                "scene_id": "LC08_L2SP_182029_20260918_20260925_02_T1",
+                "test_minus_control_c": -1.15
+              },
+              {
+                "date": "2026-09-25",
+                "scene_id": "LC08_L2SP_183029_20260925_20261001_02_T1",
+                "test_minus_control_c": 1.02
+              }
+            ],
+            "distinct_dates": 5,
+            "mean_daily_test_minus_control_c": -1.462
+          },
+          "descriptive_net_change_c": -1.018086956521739,
+          "status": "descriptive_only"
+        },
+        "same_scene_common_month_sensitivity": {
+          "common_calendar_months": [
+            "09"
+          ],
+          "before_dates": 10,
+          "after_dates": 5,
+          "descriptive_net_change_c": -0.7999999999999999,
+          "status": "descriptive_only"
+        }
+      }
+    }
+  }
+}
