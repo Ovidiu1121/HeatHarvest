@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, StringConstraints, TypeAdapter, ValidationError
 
+from app.models.comparison import ComparisonResult
 from app.models.consumer_search import CertaintyFilter, ConsumerSearchResult
 from app.models.development_site import DevelopmentSiteCollection, DevelopmentSiteError, DevelopmentSiteStatus
 from app.models.evidence import EvidenceError, EvidenceResponse
@@ -19,6 +20,7 @@ from app.models.heat_source import HeatSourceSearchResult
 from app.models.scenario import ScenarioRequest
 from app.routes.scenarios import ScenarioRoute
 from app.routes.scenarios import router as scenarios_router
+from app.services.comparison import compare_facilities
 from app.services.consumer_filters import search_consumers
 from app.services.development_sites import (
     MAX_SITE_RADIUS_KM,
@@ -134,6 +136,12 @@ def get_facilities() -> dict[str, list[FacilityResponse]]:
     facilities = _load_facilities()
     inventory = get_consumer_inventory()
     return {"facilities": [_with_consumer_matching(facility, inventory) for facility in facilities]}
+
+
+@app.get("/comparison")
+def get_comparison() -> ComparisonResult:
+    """RH-46: existing indicators for every facility side by side, with missing values listed per facility."""
+    return compare_facilities(_load_facilities(), get_consumer_inventory())
 
 
 @app.get("/heat-sources")
