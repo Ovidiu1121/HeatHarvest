@@ -1,0 +1,2 @@
+# Preserve the authenticated export's bytes and SHA-256 across checkouts.
+RH30_quality_plo_001.csv -text

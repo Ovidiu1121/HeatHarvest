@@ -1,0 +1,536 @@
+{
+  "purpose": "Research-only authenticated GEE exporter validation",
+  "facility_id": "plo_001",
+  "period_start_utc": "2024-06-01",
+  "period_end_utc_exclusive": "2024-09-01",
+  "collection_id": "NASA/ECOSTRESS/L2T_LSTE/V2",
+  "geometry_sha256": "d7bad86b563b5edcb792438b3863801cc5dd4e68f2c5e3b87e6ee0bbee9d86d3",
+  "fresh_csv": {
+    "file": "RH30_quality_plo_001.csv",
+    "sha256": "8859cf9c05a624caf211cc88f61ea8c2c819eae9bffb0f2fb4e563fcb93aea7f"
+  },
+  "archived_csv": {
+    "file": "data/research/rh27_ecostress/exports/RH27_quality_plo_001.csv",
+    "sha256": "462eaba8a0c52effb55140ef2d0e9cee058bc3f6205e63447031895121ba182a"
+  },
+  "comparison": {
+    "key": "image_id",
+    "excluded_export_columns": [
+      "system:index",
+      ".geo"
+    ],
+    "numeric_absolute_tolerance": 1e-08,
+    "populated_numeric_fields_compared": 693,
+    "max_absolute_difference": 0,
+    "solar_labels_matching": 19
+  },
+  "counts": {
+    "input": 19,
+    "pixel_screened": 6,
+    "list_screened": 6,
+    "conservative": 6,
+    "favorable_geolocation_conservative": 0
+  },
+  "cohorts": {
+    "day": {
+      "input": {
+        "observations": 12,
+        "distinct_orbits": 12,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 12,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": "2024-06-02T10:48:03Z",
+        "last_acquired_at": "2024-08-21T08:13:03Z"
+      },
+      "pixel_screened": {
+        "observations": 5,
+        "distinct_orbits": 5,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 5,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": "2024-06-10T07:28:28Z",
+        "last_acquired_at": "2024-08-21T08:13:03Z",
+        "contrast_deg_c": {
+          "median": 0.6557301749258322,
+          "mean": 1.2245488202688528,
+          "minimum": -0.49294508126411074,
+          "maximum": 3.692195957383639
+        }
+      },
+      "list_screened": {
+        "observations": 5,
+        "distinct_orbits": 5,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 5,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": "2024-06-10T07:28:28Z",
+        "last_acquired_at": "2024-08-21T08:13:03Z",
+        "contrast_deg_c": {
+          "median": 0.6557301749258322,
+          "mean": 1.2245488202688528,
+          "minimum": -0.49294508126411074,
+          "maximum": 3.692195957383639
+        }
+      },
+      "conservative": {
+        "observations": 5,
+        "distinct_orbits": 5,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 5,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": "2024-06-10T07:28:28Z",
+        "last_acquired_at": "2024-08-21T08:13:03Z",
+        "contrast_deg_c": {
+          "median": 0.6557301749258322,
+          "mean": 1.2245488202688528,
+          "minimum": -0.49294508126411074,
+          "maximum": 3.692195957383639
+        }
+      },
+      "favorable_geolocation_conservative": {
+        "observations": 0,
+        "distinct_orbits": 0,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 0,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": null,
+        "last_acquired_at": null,
+        "contrast_deg_c": {
+          "median": null,
+          "mean": null,
+          "minimum": null,
+          "maximum": null
+        }
+      }
+    },
+    "night": {
+      "input": {
+        "observations": 6,
+        "distinct_orbits": 6,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 6,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": "2024-06-25T01:51:53Z",
+        "last_acquired_at": "2024-08-29T23:19:59Z"
+      },
+      "pixel_screened": {
+        "observations": 1,
+        "distinct_orbits": 1,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 1,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": "2024-06-29T00:15:53Z",
+        "last_acquired_at": "2024-06-29T00:15:53Z",
+        "contrast_deg_c": {
+          "median": 2.792694285251841,
+          "mean": 2.792694285251841,
+          "minimum": 2.792694285251841,
+          "maximum": 2.792694285251841
+        }
+      },
+      "list_screened": {
+        "observations": 1,
+        "distinct_orbits": 1,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 1,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": "2024-06-29T00:15:53Z",
+        "last_acquired_at": "2024-06-29T00:15:53Z",
+        "contrast_deg_c": {
+          "median": 2.792694285251841,
+          "mean": 2.792694285251841,
+          "minimum": 2.792694285251841,
+          "maximum": 2.792694285251841
+        }
+      },
+      "conservative": {
+        "observations": 1,
+        "distinct_orbits": 1,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 1,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": "2024-06-29T00:15:53Z",
+        "last_acquired_at": "2024-06-29T00:15:53Z",
+        "contrast_deg_c": {
+          "median": 2.792694285251841,
+          "mean": 2.792694285251841,
+          "minimum": 2.792694285251841,
+          "maximum": 2.792694285251841
+        }
+      },
+      "favorable_geolocation_conservative": {
+        "observations": 0,
+        "distinct_orbits": 0,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 0,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": null,
+        "last_acquired_at": null,
+        "contrast_deg_c": {
+          "median": null,
+          "mean": null,
+          "minimum": null,
+          "maximum": null
+        }
+      }
+    },
+    "twilight": {
+      "input": {
+        "observations": 1,
+        "distinct_orbits": 1,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 1,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": "2024-08-21T03:22:04Z",
+        "last_acquired_at": "2024-08-21T03:22:04Z"
+      },
+      "pixel_screened": {
+        "observations": 0,
+        "distinct_orbits": 0,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 0,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": null,
+        "last_acquired_at": null,
+        "contrast_deg_c": {
+          "median": null,
+          "mean": null,
+          "minimum": null,
+          "maximum": null
+        }
+      },
+      "list_screened": {
+        "observations": 0,
+        "distinct_orbits": 0,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 0,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": null,
+        "last_acquired_at": null,
+        "contrast_deg_c": {
+          "median": null,
+          "mean": null,
+          "minimum": null,
+          "maximum": null
+        }
+      },
+      "conservative": {
+        "observations": 0,
+        "distinct_orbits": 0,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 0,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": null,
+        "last_acquired_at": null,
+        "contrast_deg_c": {
+          "median": null,
+          "mean": null,
+          "minimum": null,
+          "maximum": null
+        }
+      },
+      "favorable_geolocation_conservative": {
+        "observations": 0,
+        "distinct_orbits": 0,
+        "orbits_with_multiple_rows": 0,
+        "distinct_acquisitions": 0,
+        "acquisitions_with_multiple_tiles": 0,
+        "first_acquired_at": null,
+        "last_acquired_at": null,
+        "contrast_deg_c": {
+          "median": null,
+          "mean": null,
+          "minimum": null,
+          "maximum": null
+        }
+      }
+    }
+  },
+  "per_image": [
+    {
+      "image_id": "2024_06_02_104803_33491_006_35TMK",
+      "solar_class": "day",
+      "populated_numeric_fields_compared": 23,
+      "max_absolute_difference": 0.0,
+      "screening": {
+        "pixel_screened": false,
+        "list_screened": false,
+        "conservative": false,
+        "favorable_geolocation_conservative": false,
+        "qc0_coverage_pass": false,
+        "coverage_80_percent_pass": false,
+        "error_4k_coverage_pass": false
+      }
+    },
+    {
+      "image_id": "2024_06_09_081742_33598_009_35TMK",
+      "solar_class": "day",
+      "populated_numeric_fields_compared": 55,
+      "max_absolute_difference": 0.0,
+      "screening": {
+        "pixel_screened": false,
+        "list_screened": false,
+        "conservative": false,
+        "favorable_geolocation_conservative": false,
+        "qc0_coverage_pass": false,
+        "coverage_80_percent_pass": false,
+        "error_4k_coverage_pass": false
+      }
+    },
+    {
+      "image_id": "2024_06_10_072828_33613_007_35TMK",
+      "solar_class": "day",
+      "populated_numeric_fields_compared": 55,
+      "max_absolute_difference": 0.0,
+      "screening": {
+        "pixel_screened": true,
+        "list_screened": true,
+        "conservative": true,
+        "favorable_geolocation_conservative": false,
+        "qc0_coverage_pass": true,
+        "coverage_80_percent_pass": true,
+        "error_4k_coverage_pass": true
+      }
+    },
+    {
+      "image_id": "2024_06_12_121905_33647_014_35TMK",
+      "solar_class": "day",
+      "populated_numeric_fields_compared": 23,
+      "max_absolute_difference": 0.0,
+      "screening": {
+        "pixel_screened": false,
+        "list_screened": false,
+        "conservative": false,
+        "favorable_geolocation_conservative": false,
+        "qc0_coverage_pass": false,
+        "coverage_80_percent_pass": false,
+        "error_4k_coverage_pass": false
+      }
+    },
+    {
+      "image_id": "2024_06_13_063843_33659_005_35TMK",
+      "solar_class": "day",
+      "populated_numeric_fields_compared": 55,
+      "max_absolute_difference": 0.0,
+      "screening": {
+        "pixel_screened": true,
+        "list_screened": true,
+        "conservative": true,
+        "favorable_geolocation_conservative": false,
+        "qc0_coverage_pass": true,
+        "coverage_80_percent_pass": true,
+        "error_4k_coverage_pass": true
+      }
+    },
+    {
+      "image_id": "2024_06_14_054948_33674_006_35TMK",
+      "solar_class": "day",
+      "populated_numeric_fields_compared": 23,
+      "max_absolute_difference": 0.0,
+      "screening": {
+        "pixel_screened": false,
+        "list_screened": false,
+        "conservative": false,
+        "favorable_geolocation_conservative": false,
+        "qc0_coverage_pass": false,
+        "coverage_80_percent_pass": false,
+        "error_4k_coverage_pass": false
+      }
+    },
+    {
+      "image_id": "2024_06_16_104133_33708_014_35TMK",
+      "solar_class": "day",
+      "populated_numeric_fields_compared": 23,
+      "max_absolute_difference": 0.0,
+      "screening": {
+        "pixel_screened": false,
+        "list_screened": false,
+        "conservative": false,
+        "favorable_geolocation_conservative": false,
+        "qc0_coverage_pass": false,
+        "coverage_80_percent_pass": false,
+        "error_4k_coverage_pass": false
+      }
+    },
+    {
+      "image_id": "2024_06_20_090646_33769_014_35TMK",
+      "solar_class": "day",
+      "populated_numeric_fields_compared": 55,
+      "max_absolute_difference": 0.0,
+      "screening": {
+        "pixel_screened": true,
+        "list_screened": true,
+        "conservative": true,
+        "favorable_geolocation_conservative": false,
+        "qc0_coverage_pass": true,
+        "coverage_80_percent_pass": true,
+        "error_4k_coverage_pass": true
+      }
+    },
+    {
+      "image_id": "2024_06_25_015153_33842_011_35TMK",
+      "solar_class": "night",
+      "populated_numeric_fields_compared": 23,
+      "max_absolute_difference": 0.0,
+      "screening": {
+        "pixel_screened": false,
+        "list_screened": false,
+        "conservative": false,
+        "favorable_geolocation_conservative": false,
+        "qc0_coverage_pass": false,
+        "coverage_80_percent_pass": false,
+        "error_4k_coverage_pass": false
+      }
+    },
+    {
+      "image_id": "2024_06_26_010355_33857_010_35TMK",
+      "solar_class": "night",
+      "populated_numeric_fields_compared": 23,
+      "max_absolute_difference": 0.0,
+      "screening": {
+        "pixel_screened": false,
+        "list_screened": false,
+        "conservative": false,
+        "favorable_geolocation_conservative": false,
+        "qc0_coverage_pass": false,
+        "coverage_80_percent_pass": false,
+        "error_4k_coverage_pass": false
+      }
+    },
+    {
+      "image_id": "2024_06_29_001553_33903_011_35TMK",
+      "solar_class": "night",
+      "populated_numeric_fields_compared": 55,
+      "max_absolute_difference": 0.0,
+      "screening": {
+        "pixel_screened": true,
+        "list_screened": true,
+        "conservative": true,
+        "favorable_geolocation_conservative": false,
+        "qc0_coverage_pass": true,
+        "coverage_80_percent_pass": true,
+        "error_4k_coverage_pass": true
+      }
+    },
+    {
+      "image_id": "2024_06_29_232816_33918_011_35TMK",
+      "solar_class": "night",
+      "populated_numeric_fields_compared": 23,
+      "max_absolute_difference": 0.0,
+      "screening": {
+        "pixel_screened": false,
+        "list_screened": false,
+        "conservative": false,
+        "favorable_geolocation_conservative": false,
+        "qc0_coverage_pass": false,
+        "coverage_80_percent_pass": false,
+        "error_4k_coverage_pass": false
+      }
+    },
+    {
+      "image_id": "2024_07_03_215233_33979_010_35TMK",
+      "solar_class": "night",
+      "populated_numeric_fields_compared": 23,
+      "max_absolute_difference": 0.0,
+      "screening": {
+        "pixel_screened": false,
+        "list_screened": false,
+        "conservative": false,
+        "favorable_geolocation_conservative": false,
+        "qc0_coverage_pass": false,
+        "coverage_80_percent_pass": false,
+        "error_4k_coverage_pass": false
+      }
+    },
+    {
+      "image_id": "2024_07_14_175343_34147_009_35TMK",
+      "solar_class": "day",
+      "populated_numeric_fields_compared": 23,
+      "max_absolute_difference": 0.0,
+      "screening": {
+        "pixel_screened": false,
+        "list_screened": false,
+        "conservative": false,
+        "favorable_geolocation_conservative": false,
+        "qc0_coverage_pass": false,
+        "coverage_80_percent_pass": false,
+        "error_4k_coverage_pass": false
+      }
+    },
+    {
+      "image_id": "2024_08_01_112425_34422_005_35TMK",
+      "solar_class": "day",
+      "populated_numeric_fields_compared": 55,
+      "max_absolute_difference": 0.0,
+      "screening": {
+        "pixel_screened": true,
+        "list_screened": true,
+        "conservative": true,
+        "favorable_geolocation_conservative": false,
+        "qc0_coverage_pass": true,
+        "coverage_80_percent_pass": true,
+        "error_4k_coverage_pass": true
+      }
+    },
+    {
+      "image_id": "2024_08_02_103615_34437_007_35TMK",
+      "solar_class": "day",
+      "populated_numeric_fields_compared": 23,
+      "max_absolute_difference": 0.0,
+      "screening": {
+        "pixel_screened": false,
+        "list_screened": false,
+        "conservative": false,
+        "favorable_geolocation_conservative": false,
+        "qc0_coverage_pass": false,
+        "coverage_80_percent_pass": false,
+        "error_4k_coverage_pass": false
+      }
+    },
+    {
+      "image_id": "2024_08_21_032204_34727_011_35TMK",
+      "solar_class": "twilight",
+      "populated_numeric_fields_compared": 55,
+      "max_absolute_difference": 0.0,
+      "screening": {
+        "pixel_screened": false,
+        "list_screened": false,
+        "conservative": false,
+        "favorable_geolocation_conservative": false,
+        "qc0_coverage_pass": false,
+        "coverage_80_percent_pass": false,
+        "error_4k_coverage_pass": false
+      }
+    },
+    {
+      "image_id": "2024_08_21_081303_34730_014_35TMK",
+      "solar_class": "day",
+      "populated_numeric_fields_compared": 55,
+      "max_absolute_difference": 0.0,
+      "screening": {
+        "pixel_screened": true,
+        "list_screened": true,
+        "conservative": true,
+        "favorable_geolocation_conservative": false,
+        "qc0_coverage_pass": true,
+        "coverage_80_percent_pass": true,
+        "error_4k_coverage_pass": true
+      }
+    },
+    {
+      "image_id": "2024_08_29_231959_34864_008_35TMK",
+      "solar_class": "night",
+      "populated_numeric_fields_compared": 23,
+      "max_absolute_difference": 0.0,
+      "screening": {
+        "pixel_screened": false,
+        "list_screened": false,
+        "conservative": false,
+        "favorable_geolocation_conservative": false,
+        "qc0_coverage_pass": false,
+        "coverage_80_percent_pass": false,
+        "error_4k_coverage_pass": false
+      }
+    }
+  ]
+}
