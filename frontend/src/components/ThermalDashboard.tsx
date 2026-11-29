@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import './ThermalDashboard.css'
 import ThermalAnomalyChart from './ThermalAnomalyChart'
 import EvidenceBySource from './EvidenceBySource'
+import Collapsible from './Collapsible'
 import type { ReportedEnergy } from './EvidenceBySource'
 
 type Facility = {
@@ -230,12 +231,14 @@ function ThermalDashboard({ facilityId = '', onSelectFacility }: Props) {
                             {analysis.end_date ?? 'Unknown'}
                         </p>
 
-                        <h3>Quality notes and limitations</h3>
-                        <ul>
-                            {analysis.quality_notes.map((note, index) => (
-                                <li key={index}>{note}</li>
-                            ))}
-                        </ul>
+                        {/* RH-51: the long method notes fold away; the key caveat stays visible below the page. */}
+                        <Collapsible title={`Quality notes and limitations (${analysis.quality_notes.length})`}>
+                            <ul>
+                                {analysis.quality_notes.map((note, index) => (
+                                    <li key={index}>{note}</li>
+                                ))}
+                            </ul>
+                        </Collapsible>
                     </div>
                 </>
             )}
