@@ -65,17 +65,8 @@
     margin-inline: 0;
 }
 
-.site-filter-inputs input[type="range"],
-.opportunity-selectors input[type="range"] {
+.site-filter-inputs input[type="range"] {
     accent-color: var(--accent-site);
-}
-
-.opportunity-map-info {
-    margin-bottom: 12px;
-}
-
-.opportunity-map-info p {
-    margin: 4px 0;
 }
 
 .opportunity-legend {
@@ -138,30 +129,6 @@
     cursor: pointer;
 }
 
-.site-choice-list {
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: 4px;
-}
-
-.site-choice-list button {
-    padding: 6px 10px;
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-sm);
-    background: var(--bg-panel);
-    color: var(--text-primary);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-}
-
-.site-choice-list button:hover,
-.site-choice-list button[aria-pressed='true'] {
-    background: var(--bg-hover);
-    border-color: var(--accent-site);
-}
-
 .opportunity-sources a,
 .heat-source-panel a {
     color: var(--accent-link);
@@ -179,13 +146,6 @@
 .matching-selector select {
     min-width: 280px;
     max-width: 100%;
-}
-
-.matching-layout-selected {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
-    align-items: start;
-    gap: 16px;
 }
 
 .consumer-match-panel {
@@ -223,71 +183,6 @@
     margin-bottom: 16px;
 }
 
-.consumer-match-list {
-    margin: 0;
-    padding-left: 1.5rem;
-    max-height: 28rem;
-    overflow-y: auto;
-}
-
-.consumer-match-list li {
-    padding: 8px 0;
-    border-bottom: 1px solid var(--border-subtle);
-}
-
-.consumer-match-list li > * {
-    display: block;
-}
-
-.consumer-match-list a {
-    color: var(--accent-link);
-}
-
-.consumer-match-list details {
-    margin: 4px 0 0;
-}
-
-@media (max-width: 900px) {
-    .matching-layout-selected {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
-
-.facility-side-panel {
-    position: relative;
-    display: grid;
-    gap: 16px;
-    min-width: 0;
-}
-
-.facility-side-panel > :is(.facility-profile, .heat-source-panel) > h3 {
-    padding-right: 36px;
-}
-
-.details-close {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-sm);
-    background: var(--bg-panel);
-    color: var(--text-primary);
-    font: inherit;
-    font-size: 1.4rem;
-    cursor: pointer;
-}
-
-.details-close:hover {
-    background: var(--bg-hover);
-}
-
-.details-close:focus-visible,
-.site-choice-list button:focus-visible,
 .opportunity-sources summary:focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
@@ -700,3 +595,174 @@
 .facility-map a.leaflet-popup-close-button:hover {
     color: #ffffff;
 }
+
+/* RH-51: Explore workspace. Map and panel share one height; only the panel body scrolls. */
+.explore-toolbar {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.explore-toolbar .map-mode,
+.explore-toolbar .matching-selector {
+    margin: 0;
+}
+
+.explore-toolbar .site-filters {
+    margin: 0;
+}
+
+.explore-status {
+    position: absolute;
+    top: 10px;
+    left: 56px;
+    right: 56px;
+    z-index: 600;
+    display: grid;
+    gap: 2px;
+    width: fit-content;
+    max-width: calc(100% - 112px);
+    margin-inline: auto;
+    padding: 6px 12px;
+    border: 1px solid var(--border-subtle);
+    border-left: 3px solid var(--accent-heat-soft);
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--bg-panel) 92%, transparent);
+    backdrop-filter: blur(4px);
+    box-shadow: var(--shadow-popover);
+    font-size: 0.85rem;
+    animation: status-in var(--motion-fast) var(--ease-out);
+}
+
+.explore-status p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+@keyframes status-in {
+    from { opacity: 0; transform: translateY(-4px); }
+}
+
+.explore-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(320px, 32%, 420px);
+    gap: 16px;
+    height: clamp(480px, calc(100vh - 160px), 780px);
+}
+
+.explore-map {
+    position: relative;
+    min-width: 0;
+    height: 100%;
+}
+
+.explore-workspace .facility-map {
+    height: 100%;
+}
+
+.map-legend-overlay {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    z-index: 500;
+    display: grid;
+    gap: 4px;
+    max-width: calc(100% - 20px);
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--bg-panel) 88%, transparent);
+    backdrop-filter: blur(4px);
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    pointer-events: none;
+}
+
+.explore-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    background: var(--bg-panel);
+}
+
+.explore-panel .facility-profile,
+.explore-panel .consumer-match-panel,
+.explore-panel .heat-source-panel {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+
+.explore-panel .consumer-match-panel {
+    margin-top: 12px;
+}
+
+.panel-hint {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.plant-card-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.plant-card-action,
+.plant-card-clear {
+    padding: 7px 14px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-control);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: background var(--motion-fast) var(--ease-out);
+}
+
+.plant-card-action {
+    border-color: var(--border-active);
+    background: var(--bg-active);
+    color: var(--accent-eco);
+}
+
+.plant-card-action:hover,
+.plant-card-clear:hover {
+    background: var(--bg-hover);
+}
+
+.plant-card-action:focus-visible,
+.plant-card-clear:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+/* RH-51: narrow screens stack the map above the panel; the panel still scrolls on its own. */
+@media (max-width: 999px) {
+    .explore-workspace {
+        grid-template-columns: minmax(0, 1fr);
+        height: auto;
+    }
+
+    .explore-map {
+        height: min(60vh, 520px);
+    }
+
+    .explore-panel {
+        height: min(70vh, 640px);
+    }
+
+    .matching-selector select {
+        min-width: 0;
+        flex: 1 1 220px;
+    }
+}
+

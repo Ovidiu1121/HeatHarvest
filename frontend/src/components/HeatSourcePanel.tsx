@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react'
 import { formatConsumerCategory, formatConsumerCertainty, formatConsumerDistance, formatCoordinates, formatReportedEnergy, SEARCH_RADIUS_KM } from '../consumerMatching'
 import type { Consumer } from '../consumerMatching'
 import { formatThermalStatus } from '../heatSources'
+import Collapsible from './Collapsible'
 import type { HeatSourceSearch } from '../heatSources'
 
 export type HeatSourceState =
@@ -12,28 +12,28 @@ export type HeatSourceState =
 type Props = {
     state: HeatSourceState
     onSelectFacility: (facilityId: string) => void
-    closeControl: ReactNode
     // RH-45: the search radius used for this result (10 km unless the map filters narrow it).
     radiusKm?: number
 } & ({ consumer: Consumer, point?: never } | { consumer?: never, point: NonNullable<Consumer['position']> })
 
 // RH-43: industrial facilities near a selected consumer or map point, nearest first.
-function HeatSourcePanel({ consumer, point, state, onSelectFacility, closeControl, radiusKm = SEARCH_RADIUS_KM }: Props) {
+// RH-51: rendered inside the Explore panel view, which supplies the title and the back button.
+function HeatSourcePanel({ consumer, point, state, onSelectFacility, radiusKm = SEARCH_RADIUS_KM }: Props) {
     const radius = `${radiusKm.toLocaleString('en', { maximumFractionDigits: 1 })} km`
     const sources = state.kind === 'result' ? state.search.sources : []
-    const title = consumer?.name ?? 'selected map point'
 
     return (
-        <section className="heat-source-panel" aria-label={`Heat sources near ${title}`} aria-busy={state.kind === 'loading'}>
-            {closeControl}
-            <h3>{consumer?.name ?? 'Selected map point'}</h3>
+        <div className="heat-source-panel">
             {consumer && (
                 <>
                     <p className="heat-source-consumer">
                         {formatConsumerCategory(consumer.category)} · {formatConsumerCertainty(consumer.certainty)}
                     </p>
-                    {consumer.sourceUrl && <p><a href={consumer.sourceUrl} target="_blank" rel="noopener noreferrer">{consumer.sourceName ?? 'Consumer source'}</a></p>}
-                    {consumer.notes && <p>{consumer.notes}</p>}
+                    {/* Only safe http(s) links become links; anything else is shown as plain text. */}
+                    <p className="heat-source-consumer-source">{consumer.sourceUrl
+                        ? <a href={consumer.sourceUrl} target="_blank" rel="noopener noreferrer">{consumer.sourceName ?? 'Consumer source'}</a>
+                        : <span>{consumer.sourceName ?? 'Source unavailable'}</span>}</p>
+                    {consumer.notes && <Collapsible title="Site notes"><p>{consumer.notes}</p></Collapsible>}
                 </>
             )}
             <p>{formatCoordinates(consumer?.position ?? point ?? null)}</p>
@@ -69,7 +69,7 @@ function HeatSourcePanel({ consumer, point, state, onSelectFacility, closeContro
             {state.kind === 'result' && state.search.notes.map((note) => (
                 <p className="heat-source-note" key={note}>{note}</p>
             ))}
-        </section>
+        </div>
     )
 }
 

@@ -15,6 +15,15 @@ const searchArea = (page: Page) => page.locator('svg.site-search-area')
 const siteDetails = (page: Page, id: string) => page.getByRole('region', { name: `Development site ${id}`, exact: true })
 const selectedSitePath = (page: Page) => sites(page).and(page.locator('[stroke="#ffffff"]'))
 
+// RH-51: the development site filters live in the "Site filters" popover; open it if it is closed.
+async function openSiteFilters(page: Page) {
+    const toggle = page.getByRole('button', { name: /^Site filters/ })
+    if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click()
+    // Measurements must not catch the short opening animation (scale 0.98 to 1).
+    await page.locator('.filter-popover:not([hidden])').evaluate((popover) =>
+        Promise.all(popover.getAnimations({ subtree: true }).map((animation) => animation.finished)))
+}
+
 type SiteFeature = { properties: { candidate_id: string, associations: { facility_id: string, distance_km: number }[] } }
 
 async function selectSite(page: Page, features: readonly SiteFeature[], id: string) {
@@ -166,10 +175,12 @@ test('does not restore a development site excluded by the current facility radiu
     const { features } = await (await request.get(`${API}/development-sites?facility_id=plo_002&status=review`)).json()
     await page.goto('/')
     await page.getByLabel('Industrial facility').selectOption('plo_002')
+    await openSiteFilters(page)
     await page.getByLabel('Development site screening').selectOption('review')
     await selectSite(page, features, siteId)
     const panel = siteDetails(page, siteId)
     await expect(panel).toBeVisible()
+    await openSiteFilters(page)
     await slider(page).fill('2.95')
     await expect(panel).toHaveCount(0)
     await mode(page, 'Existing Consumers').click()
@@ -190,6 +201,7 @@ test('uses the displayed development site radius at the 2.95 km boundary and pre
 
     await page.goto('/')
     await page.getByLabel('Industrial facility').selectOption('plo_002')
+    await openSiteFilters(page)
     await page.getByLabel('Development site screening').selectOption('review')
     const overlay = searchArea(page)
     await expect(overlay.locator('path')).not.toHaveAttribute('d', '')
@@ -198,6 +210,7 @@ test('uses the displayed development site radius at the 2.95 km boundary and pre
     const footprintPath = await overlay.locator('path').getAttribute('d')
     const camera = await view(page)
 
+    await openSiteFilters(page)
     for (const [radius, included] of [['2.95', false], ['3', true]] as const) {
         const [response] = await Promise.all([
             page.waitForResponse((response) => {
@@ -231,6 +244,7 @@ test('filters both layers independently and opens associated facilities from a s
     const facility = facilities.find((item: { facility_id: string }) => item.facility_id === facilityId)
     await page.goto('/')
     await mode(page, 'Both').click()
+    await openSiteFilters(page)
     await page.getByLabel('Development site screening').selectOption('review')
     await expect(page.locator('.development-site-review')).toHaveCount(features.length)
     await expect(page.locator('.development-site-priority')).toHaveCount(0)
@@ -247,6 +261,7 @@ test('filters both layers independently and opens associated facilities from a s
     const footprintRadius = searchArea(page).locator('g')
     await expect(pointRadius).toHaveCount(1)
     const defaultPointPath = await pointRadius.getAttribute('d')
+    await openSiteFilters(page)
     await slider(page).fill('3')
     await expect(pointRadius).toHaveAttribute('d', defaultPointPath!)
     const siteStroke = await footprintRadius.getAttribute('stroke-width')
@@ -262,12 +277,15 @@ test('filters both layers independently and opens associated facilities from a s
     await mode(page, 'Existing Consumers').click()
     await expect(searchArea(page)).toHaveCount(0)
     await mode(page, 'Both').click()
+    await openSiteFilters(page)
     await expect(page.getByLabel(/Development site radius/)).toHaveValue('3')
     await expect(page.getByLabel('Development site screening')).toHaveValue('review')
     await expect(page.getByLabel('Industrial facility')).toHaveValue(facilityId)
     const siteClose = page.getByRole('button', { name: 'Close development site details' })
     if (await siteClose.isVisible()) await siteClose.click()
-    await page.getByRole('button', { name: 'Close facility details' }).click()
+    // RH-51: the facility opened from the site shows its details; go back to the results, then clear it.
+    await page.getByRole('button', { name: 'Back to results' }).click()
+    await page.getByRole('button', { name: 'Clear selected facility' }).click()
     await expect(page.getByLabel('Industrial facility')).toHaveValue('')
     await expect(sites(page)).toHaveCount(features.length)
 })
@@ -316,6 +334,7 @@ for (const width of [375, 768, 1440]) {
         await page.getByLabel('Industrial facility').selectOption('plo_002')
         const sliderControl = page.locator('.site-radius-control')
         const filterBox = page.getByRole('group', { name: 'Development site filters' })
+        await openSiteFilters(page)
         await expect(slider(page)).toHaveAttribute('step', '0.01')
         await expect(slider(page)).toHaveAttribute('aria-valuetext', '10 km')
         await expect(searchArea(page)).toBeVisible()
@@ -355,6 +374,7 @@ test('keeps the latest site radius visible while a previous request is pending',
 
     await page.goto('/')
     await page.getByLabel('Industrial facility').selectOption('plo_002')
+    await openSiteFilters(page)
     await page.getByLabel('Development site screening').selectOption('review')
     const stroke = searchArea(page).locator('g')
     await expect(stroke).toBeVisible()
@@ -364,6 +384,7 @@ test('keeps the latest site radius visible while a previous request is pending',
         return url.pathname === '/development-sites' && url.searchParams.get('radius_km') === '9'
     })
     try {
+        await openSiteFilters(page)
         await slider(page).fill('9')
         await previousRequest
         await slider(page).fill('2.95')
@@ -374,6 +395,7 @@ test('keeps the latest site radius visible while a previous request is pending',
         releasePrevious()
     }
     await previousDone
+    await openSiteFilters(page)
     await expect(slider(page)).toHaveValue('2.95')
     await expect(sites(page)).toHaveCount(latest.features.length)
 })
@@ -397,6 +419,7 @@ test('closes each selection, clears its map state and preserves the other scope 
     await mode(page, 'Both').click()
     await facilitySelect.selectOption(facilityId)
     await expect(facilityPanel).toBeVisible()
+    await openSiteFilters(page)
     await slider(page).fill('7.5')
     const consumerFilters = page.getByRole('button', { name: /^Consumer filters/ })
     await consumerFilters.click()
@@ -435,7 +458,7 @@ test('closes each selection, clears its map state and preserves the other scope 
     await expect(selectedSitePath(page)).toHaveCount(0)
     await markers(page).first().dispatchEvent('click')
     await expect(popup).toContainText(facility.name)
-    await facilityPanel.getByRole('button', { name: 'Close facility details' }).click()
+    await facilityPanel.getByRole('button', { name: 'Clear selected facility' }).click()
     await expect(facilitySelect).toHaveValue('')
     await expect(popup).toHaveCount(0)
     await expect(page.locator('.site-search-area, .search-radius, .facility-map-marker[stroke="#472d1b"]')).toHaveCount(0)
@@ -444,6 +467,7 @@ test('closes each selection, clears its map state and preserves the other scope 
     await expect(page.getByRole('button', { name: /^(Clear facility|Close details)$/ })).toHaveCount(0)
 
     await facilitySelect.selectOption(facilityId)
+    await openSiteFilters(page)
     await expect(slider(page)).toHaveValue('7.5')
     await consumerFilters.click()
     await expect(page.getByLabel(/Consumer search radius/)).toHaveValue('9')
@@ -456,21 +480,20 @@ test('offers keyboard site selection and keeps source attributions and methodolo
     await page.goto('/')
     await expect(sites(page)).toHaveCount(publication.features.length)
     await expect(page.getByText(/industrial facilities loaded|development sites shown in the pilot|Explore industrial facilities,/)).toHaveCount(0)
-    const chooser = page.getByText('Choose a development site from a list', { exact: true })
-    const firstSite = page.getByRole('button', { name: /^Site 1 · / })
-    await expect(firstSite).toHaveCount(0)
-    await chooser.focus()
-    await page.keyboard.press('Enter')
+    // RH-51: sites are chosen from the results list in the side panel.
+    const finder = page.locator('.explore-panel').getByLabel('Find by name')
+    const firstSite = page.locator('.explore-panel').getByRole('list', { name: 'Development sites' }).getByRole('button').first()
+    await finder.focus()
     await page.keyboard.press('Tab')
     await expect(firstSite).toBeFocused()
     await page.keyboard.press('Enter')
     const panel = siteDetails(page, publication.features[0].properties.candidate_id)
     const close = panel.getByRole('button', { name: 'Close development site details' })
     await expect(close).toBeFocused()
-    await expect(firstSite).toHaveAttribute('aria-pressed', 'true')
+    await expect(selectedSitePath(page)).toHaveCount(1)
     await page.keyboard.press('Space')
     await expect(panel).toHaveCount(0)
-    await expect(chooser).toBeFocused()
+    await expect(firstSite).toBeFocused()
 
     const sources = page.getByText('Data sources & methodology', { exact: true })
     const details = page.locator('details').filter({ has: sources })

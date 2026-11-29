@@ -68,10 +68,10 @@ test('formats units, coordinates and the map link', () => {
 test('renders the profile with units, year, sources and limitations', async () => {
     const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' })
     try {
-        const { default: FacilityProfile } = await server.ssrLoadModule('/src/components/FacilityProfile.tsx')
-        const render = (record) => renderToStaticMarkup(createElement(FacilityProfile, {
-            facility: adapt(record), onOpenThermalEvidence: () => {},
-        }))
+        // RH-51: the profile is split into the Overview and Evidence tabs; both parts are checked together.
+        const { FacilityOverviewFields, FacilityEvidenceSection } = await server.ssrLoadModule('/src/components/FacilityProfile.tsx')
+        const render = (record) => [FacilityOverviewFields, FacilityEvidenceSection]
+            .map((part) => renderToStaticMarkup(createElement(part, { facility: adapt(record) }))).join('')
 
         const html = render(fictionalFacility())
         assert.match(html, /1,234,567 MWh\/year/)
@@ -82,7 +82,6 @@ test('renders the profile with units, year, sources and limitations', async () =
         assert.match(html, /Operator<\/dt><dd>Fixture operator/)
         assert.match(html, /href="https:\/\/fixture.example.org\/facility" target="_blank" rel="noopener noreferrer">Facility identification \(fixture.example.org\)/)
         assert.match(html, /12 usable observations published/)
-        assert.match(html, /See Thermal Evidence/)
         assert.match(html, /Analysis notes \(2\)/)
         assert.match(html, /USGS Landsat Collection 2 Level 2/)
 

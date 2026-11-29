@@ -1,0 +1,450 @@
+/* RH-51: building blocks of the Explore side panel. Design tokens and motion come from index.css. */
+
+/* Panel view: fixed header, scrolling body, slides in when it opens. */
+.panel-view {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    overflow-wrap: anywhere;
+}
+
+.panel-enter-forward {
+    animation: panel-in-forward var(--motion-base) var(--ease-out);
+}
+
+.panel-enter-back {
+    animation: panel-in-back var(--motion-base) var(--ease-out);
+}
+
+@keyframes panel-in-forward {
+    from { opacity: 0; transform: translateX(12px); }
+}
+
+@keyframes panel-in-back {
+    from { opacity: 0; transform: translateX(-12px); }
+}
+
+.panel-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.panel-heading {
+    min-width: 0;
+}
+
+.panel-heading h3 {
+    margin: 0;
+    color: var(--text-heading);
+    font-size: 1.05rem;
+    line-height: 1.35;
+}
+
+.panel-heading h3:focus {
+    outline: none;
+}
+
+.panel-heading h3:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.panel-subtitle {
+    margin: 2px 0 0;
+    color: var(--text-subtle);
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+.panel-back {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--bg-panel);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
+}
+
+.panel-back:hover {
+    background: var(--bg-hover);
+    transform: translateX(-2px);
+}
+
+.panel-back:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.panel-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px 16px 16px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-default) transparent;
+}
+
+/* Tabs: the indicator slides under the active tab, the content fades in. */
+.tab-list {
+    position: relative;
+    display: flex;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.tab {
+    flex: 1;
+    padding: 8px 6px;
+    border: 0;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: color var(--motion-fast) var(--ease-out);
+}
+
+.tab:hover,
+.tab[aria-selected='true'] {
+    color: var(--text-heading);
+}
+
+.tab:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+}
+
+.tab-indicator {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent-heat-soft);
+    transition: transform var(--motion-base) var(--ease-out);
+}
+
+.tab-panel {
+    padding-top: 12px;
+    animation: fade-in var(--motion-fast) var(--ease-out);
+}
+
+.tab-panel:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
+}
+
+/* Collapsible: height animates from 0 to its content. */
+.collapsible {
+    border-top: 1px solid var(--border-subtle);
+}
+
+.collapsible-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 0;
+    border: 0;
+    background: none;
+    color: var(--text-secondary);
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.collapsible-toggle:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.collapsible-chevron {
+    display: inline-block;
+    transition: rotate var(--motion-base) var(--ease-out);
+}
+
+.collapsible.open .collapsible-chevron {
+    rotate: 90deg;
+}
+
+.collapsible-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--motion-base) var(--ease-out);
+}
+
+.collapsible.open .collapsible-content {
+    grid-template-rows: 1fr;
+}
+
+.collapsible-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.collapsible.open .collapsible-inner {
+    padding-bottom: 10px;
+}
+
+/* Filter popovers open with a short fade and scale. */
+.filter-popover:not([hidden]) {
+    animation: popover-in var(--motion-fast) var(--ease-out);
+    transform-origin: top left;
+}
+
+@keyframes popover-in {
+    from { opacity: 0; transform: scale(0.98); }
+}
+
+/* Results view: plant card, find box and the lists of sites and consumers. */
+.explore-home {
+    display: grid;
+    gap: 14px;
+}
+
+.plant-card {
+    display: grid;
+    gap: 8px;
+    padding: 14px;
+    border: 1px solid var(--border-heat);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--bg-heat-action) 45%, transparent), transparent 70%);
+}
+
+.plant-card h4 {
+    margin: 0;
+    color: var(--text-heading);
+    font-size: 1rem;
+}
+
+.plant-card-sector,
+.plant-card-caveat {
+    margin: 0;
+    color: var(--text-subtle);
+    font-size: 0.8rem;
+    line-height: 1.45;
+}
+
+.plant-card-facts {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+.plant-card-facts div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 10px;
+}
+
+.plant-card-facts dt {
+    color: var(--text-muted);
+}
+
+.plant-card-facts dd {
+    margin: 0;
+    color: var(--text-heading);
+    font-weight: 600;
+    text-align: right;
+}
+
+.plant-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.plant-card-action.secondary {
+    border-color: var(--border-default);
+    background: var(--bg-control);
+    color: var(--text-primary);
+}
+
+.plant-card-clear {
+    margin-left: auto;
+}
+
+.find-box {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-control);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.9rem;
+    transition: border-color var(--motion-fast) var(--ease-out), background var(--motion-fast) var(--ease-out);
+}
+
+.find-box:hover {
+    background: var(--bg-control-hover);
+}
+
+.find-box:focus-visible {
+    border-color: var(--focus-ring);
+    outline: none;
+}
+
+.result-group h4 {
+    margin: 0 0 6px;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.result-note,
+.result-empty {
+    margin: 0 0 8px;
+    color: var(--text-subtle);
+    font-size: 0.8rem;
+    line-height: 1.45;
+}
+
+.result-list {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.result-row {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out),
+        transform var(--motion-fast) var(--ease-out);
+}
+
+.result-row:hover,
+.result-row:focus-visible {
+    border-color: var(--border-subtle);
+    background: var(--bg-hover);
+    transform: translateX(2px);
+}
+
+.result-row:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+}
+
+.result-row[aria-pressed='true'] {
+    border-color: var(--border-active);
+    background: var(--bg-active);
+}
+
+.row-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    color: var(--text-subtle);
+    font-size: 0.78rem;
+}
+
+.row-badge {
+    padding: 0 7px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.row-badge.priority {
+    border-color: color-mix(in srgb, var(--accent-site) 60%, transparent);
+    color: var(--accent-site);
+}
+
+.row-badge.review {
+    border-color: color-mix(in srgb, var(--accent-review) 60%, transparent);
+    color: var(--accent-review);
+}
+
+.row-badge.verified {
+    border-color: var(--border-active);
+    color: var(--accent-eco);
+}
+
+/* Detail views: plant tabs and compact site details. */
+.explore-panel .facility-profile h4.first {
+    margin-top: 0;
+}
+
+.explore-panel .facility-profile-action {
+    margin-top: 12px;
+}
+
+.site-tier {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin: 0 0 12px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.site-caveat {
+    margin: 12px 0 0;
+    color: var(--text-subtle);
+    font-size: 0.8rem;
+    line-height: 1.45;
+}
+
+.explore-panel .site-filters,
+.filter-popover .site-filters {
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-panel);
+    box-shadow: var(--shadow-popover);
+}
+
+.filter-chip-count.placeholder {
+    visibility: hidden;
+}
+
+.filter-chip-count.placeholder::before {
+    content: '0';
+}
+
+.filter-clear.is-hidden {
+    visibility: hidden;
+}
+

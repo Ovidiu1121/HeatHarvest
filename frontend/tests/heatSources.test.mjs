@@ -98,7 +98,8 @@ test('shows the heat sources, empty results and errors in the side panel', async
 
         const search = adaptHeatSourcesResponse(fictionalResponse([fictionalSource('near', 1.23456)]))
         const html = render({ kind: 'result', search })
-        assert.match(html, /aria-label="Heat sources near Fictional greenhouse"/)
+        // RH-51: the region name and title come from the Explore panel view (see e2e/explore-layout.spec.ts).
+        assert.match(html, /class="heat-source-panel"/)
         assert.match(html, /Potential heat sources within 10 km \(1\)/)
         assert.match(html, /<button[^>]*>Fictional facility near<\/button>/)
         assert.match(html, /1\.235 km straight-line distance/)
@@ -117,7 +118,6 @@ test('shows the heat sources, empty results and errors in the side panel', async
         const point = renderToStaticMarkup(createElement(HeatSourcePanel, {
             point: [44, 26], state: { kind: 'result', search }, radiusKm: 3, onSelectFacility: () => {},
         }))
-        assert.match(point, /aria-label="Heat sources near selected map point"/)
         assert.match(point, /44\.00000° N, 26\.00000° E/)
         assert.match(point, /Potential heat sources within 3 km \(1\)/)
     } finally {

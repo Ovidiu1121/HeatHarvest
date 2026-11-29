@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import { formatCoordinates, formatReportedEnergy, openStreetMapUrl, sourceLabel } from '../consumerMatching'
 import type { Facility } from '../consumerMatching'
 
@@ -8,24 +7,12 @@ function ExternalLink({ href, children }: { href: string, children: string }) {
     return <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
 }
 
-type Props = {
-    facility: Facility
-    onOpenThermalEvidence: (facilityId: string) => void
-    closeControl: ReactNode
-}
-
 // RH-47: profile of the selected pilot facility in the Explore side panel.
-function FacilityProfile({ facility, onOpenThermalEvidence, closeControl }: Props) {
-    const { operator, facilitySourceUrl, reported, satellite } = facility.profile
-    const hasReportedFigures = reported.electricityMwhYear !== null || reported.heatMwhYear !== null
-    const published = satellite.validObservations > 0
-    const mapUrl = openStreetMapUrl(facility.position)
-    const isLandsat = published && satellite.sensor?.toLowerCase().includes('landsat')
-
+// RH-51: split into the Overview and Evidence tabs of the plant details; the wording is unchanged.
+export function FacilityOverviewFields({ facility }: { facility: Facility }) {
+    const { operator } = facility.profile
     return (
-        <section className="facility-profile" aria-label={`Facility profile for ${facility.name}`}>
-            {closeControl}
-            <h3>{facility.name}</h3>
+        <div className="facility-profile">
             <dl className="facility-profile-fields">
                 <div>
                     <dt>Operator</dt>
@@ -40,8 +27,21 @@ function FacilityProfile({ facility, onOpenThermalEvidence, closeControl }: Prop
                     <dd>{facility.sector ?? 'Unavailable'}</dd>
                 </div>
             </dl>
+        </div>
+    )
+}
 
-            <h4>Reported energy information</h4>
+export function FacilityEvidenceSection({ facility }: { facility: Facility }) {
+    const { operator, facilitySourceUrl, reported, satellite } = facility.profile
+    const hasReportedFigures = reported.electricityMwhYear !== null || reported.heatMwhYear !== null
+    const published = satellite.validObservations > 0
+    const mapUrl = openStreetMapUrl(facility.position)
+    const isLandsat = published && satellite.sensor?.toLowerCase().includes('landsat')
+
+    return (
+        <div className="facility-profile">
+
+            <h4 className="first">Reported energy information</h4>
             {hasReportedFigures ? (
                 <>
                     <dl className="facility-profile-fields">
@@ -97,9 +97,6 @@ function FacilityProfile({ facility, onOpenThermalEvidence, closeControl }: Prop
                     </>
                 )}
             </dl>
-            <button type="button" className="facility-profile-action" onClick={() => onOpenThermalEvidence(facility.id)}>
-                See Thermal Evidence
-            </button>
 
             <h4>Data limitations</h4>
             <ul className="facility-profile-limitations">
@@ -128,8 +125,6 @@ function FacilityProfile({ facility, onOpenThermalEvidence, closeControl }: Prop
                     <li><ExternalLink href={LANDSAT_SOURCE}>USGS Landsat Collection 2 Level 2</ExternalLink></li>
                 )}
             </ul>
-        </section>
+        </div>
     )
 }
-
-export default FacilityProfile

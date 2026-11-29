@@ -88,6 +88,14 @@ function formatDistance(distance: number) {
     return `${distance.toLocaleString('en', { maximumFractionDigits: 3 })} km`
 }
 
+// RH-51: the Explore results list and plant card round to one decimal.
+function formatShort(value: number, unit: string) {
+    return `${value.toLocaleString('en', { maximumFractionDigits: 1 })} ${unit}`
+}
+
+const results = (page: Page) => page.locator('.explore-panel').getByRole('region', { name: 'Results' })
+const consumerRows = (page: Page) => results(page).getByRole('list', { name: 'Consumers' }).locator('.row-title')
+
 async function downloadReport(page: Page) {
     const [request, download] = await Promise.all([
         page.waitForRequest((request) => request.method() === 'POST' && request.url().endsWith('/opportunity-report')),
@@ -118,8 +126,11 @@ for (const facilityId of PILOT_IDS) {
             await opportunityLayer(page, 'Existing Consumers').click()
             await page.getByLabel('Industrial facility').selectOption(facilityId)
 
+            // RH-51: the plant card shows the name once; the ranking lives in the plant's details.
+            const card = page.getByRole('region', { name: `Facility profile for ${facility.name}` })
+            await expect(card.getByRole('heading', { name: facility.name })).toBeVisible()
+            await card.getByRole('button', { name: 'Details' }).click()
             const panel = page.getByRole('region', { name: `Consumer matches for ${facility.name}` })
-            await expect(panel.getByRole('heading', { name: facility.name })).toBeVisible()
             const scores = panel.locator('dl > div')
             await expect(scores.filter({ hasText: 'Preliminary geographic priority' }).locator('dd'))
                 .toHaveText(formatScore(facility.ranking.opportunity_score))
@@ -129,14 +140,16 @@ for (const facilityId of PILOT_IDS) {
             await panel.getByText('Ranking details').click()
             await expect(panel.locator('details').first().getByRole('listitem')).toHaveText(facility.ranking.reasons)
 
+            // The consumers are listed in the results, nearest first.
+            await page.getByRole('button', { name: 'Back to results' }).click()
             const consumers = facility.nearby_consumers
-            await expect(panel.getByRole('heading', { name: `Potential heat consumers (${consumers.length})` })).toBeVisible()
+            await expect(results(page).getByRole('heading', { name: `Consumers (${consumers.length})` })).toBeVisible()
             if (facility.consumer_inventory_status === 'incomplete') {
-                await expect(panel.getByText('Consumer inventory is incomplete. Results are provisional.')).toBeVisible()
+                await expect(results(page).getByText('Consumer inventory is incomplete. Results are provisional.', { exact: false })).toBeVisible()
             }
-            const items = panel.getByRole('list', { name: 'Consumers ordered by distance' }).getByRole('listitem')
-            await expect(items.locator('strong')).toHaveText(consumers.map((consumer) => consumer.name))
-            await expect(items.first()).toContainText(formatDistance(consumers[0].distance_km))
+            await expect(consumerRows(page)).toHaveText(consumers.map((consumer) => consumer.name))
+            await expect(results(page).getByRole('list', { name: 'Consumers' }).getByRole('button').first())
+                .toContainText(formatShort(consumers[0].distance_km, 'km'))
 
             await expect(page.locator('path.search-radius')).toHaveCount(1)
             await expect(page.locator('path.facility-map-marker')).toHaveCount(facilities.length)
@@ -150,17 +163,21 @@ for (const facilityId of PILOT_IDS) {
 
             await expect(page.locator('.leaflet-popup')).toContainText(`ID: ${facilityId}`)
             await expect(page.getByLabel('Industrial facility')).toHaveValue(facilityId)
-            await expect(page.getByRole('region', { name: `Consumer matches for ${facility.name}` })).toBeVisible()
+            await expect(page.getByRole('region', { name: `Facility profile for ${facility.name}` })).toBeVisible()
         })
 
         test('explore: shows the facility profile and opens its thermal evidence', async ({ page }) => {
             await openExplore(page, facilities)
             await page.getByLabel('Industrial facility').selectOption(facilityId)
+            // RH-51: the full profile opens from the plant card.
+            await page.getByRole('region', { name: `Facility profile for ${facility.name}` }).getByRole('button', { name: 'Details' }).click()
 
-            const profile = page.getByRole('region', { name: `Facility profile for ${facility.name}` })
+            const profile = page.getByRole('region', { name: `Facility details for ${facility.name}` })
             const field = (name: string) => profile.locator('dl > div').filter({ has: page.getByText(name, { exact: true }) }).locator('dd')
             await expect(profile.getByRole('heading', { name: facility.name })).toBeVisible()
             await expect(field('Operator')).toHaveText(facility.operator ?? 'Unavailable')
+            // RH-51: reported figures, satellite status and sources sit on the Evidence tab.
+            await profile.getByRole('tab', { name: 'Evidence' }).click()
             if (facility.facility_source_url) {
                 await expect(profile.getByRole('link', { name: /^Facility identification/ }))
                     .toHaveAttribute('href', facility.facility_source_url)
@@ -190,6 +207,7 @@ for (const facilityId of PILOT_IDS) {
                 ? `${observations.toLocaleString('en')} usable observations published` : 'No published observations')
             await expect(profile.getByRole('link', { name: 'Location on OpenStreetMap' })).toHaveAttribute('target', '_blank')
 
+            await profile.getByRole('tab', { name: 'Overview' }).click()
             await profile.getByRole('button', { name: 'See Thermal Evidence' }).click()
             await expect(page.getByRole('heading', { level: 2, name: 'Opportunity Analysis' })).toBeVisible()
             await expect(page.getByLabel('Industrial facility')).toHaveValue(facilityId)
@@ -207,6 +225,8 @@ for (const facilityId of PILOT_IDS) {
         test('explore: downloads the opportunity report with and without a scenario', async ({ page, request }) => {
             await openExplore(page, facilities)
             await page.getByLabel('Industrial facility').selectOption(facilityId)
+            // RH-51: the plant card's Report button opens the Report tab.
+            await page.getByRole('region', { name: `Facility profile for ${facility.name}` }).getByRole('button', { name: 'Report' }).click()
             const filename = `heatharvest-${facilityId}-opportunity-report.pdf`
 
             const plain = await downloadReport(page)
@@ -315,8 +335,8 @@ test.describe('heat source discovery', () => {
         await expect(page.locator('path.search-radius')).toHaveCount(0)
         // Industrial facilities remain selectable under the consumer layer.
         await page.locator('path.facility-map-marker').first().dispatchEvent('click')
-        await expect(page.getByRole('region', { name: /^Consumer matches for/ })).toBeVisible()
-        await page.getByRole('button', { name: 'Close facility details' }).click()
+        await expect(page.getByRole('region', { name: /^Facility profile for/ })).toBeVisible()
+        await page.getByRole('button', { name: 'Clear selected facility' }).click()
 
         await page.getByLabel('Consumer', { exact: true }).selectOption(consumer.consumer_id)
         const panel = await expectHeatSourcePanel(page)
@@ -326,7 +346,8 @@ test.describe('heat source discovery', () => {
         await panel.getByRole('button', { name: first.name }).click()
         await expect(opportunityLayer(page, 'Existing Consumers')).toHaveAttribute('aria-pressed', 'true')
         await expect(page.getByLabel('Industrial facility')).toHaveValue(first.facility_id)
-        await expect(page.getByRole('region', { name: `Consumer matches for ${first.name}` })).toBeVisible()
+        // RH-51: opening a listed facility goes straight to its details.
+        await expect(page.getByRole('region', { name: `Facility details for ${first.name}` })).toBeVisible()
         await expect(page.locator('path.heat-source-line')).toHaveCount(0)
     })
 
@@ -366,14 +387,15 @@ test.describe('consumer filters', () => {
         await page.getByRole('button', { name: /^Consumer filters/ }).click()
         const filters = page.getByRole('region', { name: 'Consumer filters' })
         await expect(filters).toBeVisible()
-        return { filters, panel: page.getByRole('region', { name: `Consumer matches for ${facility.name}` }) }
+        return { filters, panel: results(page) }
     }
 
-    async function expectConsumers(page: Page, panel: ReturnType<Page['getByRole']>, expected: ConsumerSearch) {
-        const items = panel.getByRole('list', { name: 'Consumers ordered by distance' }).getByRole('listitem')
-        await expect(items.locator('strong')).toHaveText(expected.consumers.map((item) => item.name))
+    async function expectConsumers(page: Page, _panel: unknown, expected: ConsumerSearch) {
+        await expect(consumerRows(page)).toHaveText(expected.consumers.map((item) => item.name))
         await expect(page.locator('path.consumer-map-marker')).toHaveCount(expected.consumers.length)
     }
+
+    const priority = () => formatShort(facility.ranking.opportunity_score!, '/ 100')
 
     const chip = (filters: ReturnType<Page['getByRole']>, name: string) => filters.getByRole('button', { name: new RegExp(`^${name}`) })
 
@@ -393,17 +415,17 @@ test.describe('consumer filters', () => {
             `/consumers?facility_id=${facilityId}&${others.map((value) => `category=${value}`).join('&')}`)
         expect(expected.consumers.length).toBeLessThan(expected.total)
         await expectConsumers(page, panel, expected)
-        await expect(panel.getByRole('heading', { name: `Potential heat consumers (${expected.consumers.length} of ${expected.total} shown)` })).toBeVisible()
+        await expect(panel.getByRole('heading', { name: `Consumers (${expected.consumers.length} of ${expected.total})` })).toBeVisible()
         await expect(filters).toContainText(`${expected.consumers.length} of ${expected.total} consumers in the search area match`)
 
         // The selected facility, its ranking and the map position stay the same.
         await expect(page.getByLabel('Industrial facility')).toHaveValue(facilityId)
-        await expect(panel).toContainText(formatScore(facility.ranking.opportunity_score))
+        await expect(panel).toContainText(priority())
         expect(await page.locator('.leaflet-map-pane').getAttribute('style')).toBe(view)
 
         await filters.getByRole('button', { name: 'Reset filters' }).click()
         await expectConsumers(page, panel, await getJson<ConsumerSearch>(request, `/consumers?facility_id=${facilityId}`))
-        await expect(panel.getByRole('heading', { name: `Potential heat consumers (${facility.nearby_consumers.length})` })).toBeVisible()
+        await expect(panel.getByRole('heading', { name: `Consumers (${facility.nearby_consumers.length})` })).toBeVisible()
     })
 
     test('facility scope: the radius slider shrinks the search area without moving the map', async ({ page, request }) => {
@@ -418,7 +440,7 @@ test.describe('consumer filters', () => {
         await expectConsumers(page, panel, expected)
         await expect(page.locator('path.search-radius')).toHaveCount(1)
         await expect(filters).toContainText('ranking score always uses the full 10 km')
-        await expect(panel).toContainText(formatScore(facility.ranking.opportunity_score))
+        await expect(panel).toContainText(priority())
         expect(await page.locator('.leaflet-map-pane').getAttribute('style')).toBe(view)
     })
 
@@ -432,9 +454,9 @@ test.describe('consumer filters', () => {
         await expectConsumers(page, panel, confirmed)
 
         await chip(filters, 'Verified site').click()
-        await expect(panel).toContainText('No consumers match the current filters')
+        await expect(panel).toContainText('None match the current filters.')
         await expect(page.locator('path.consumer-map-marker')).toHaveCount(0)
-        await expect(panel.getByRole('list', { name: 'Consumers ordered by distance' })).toHaveCount(0)
+        await expect(consumerRows(page)).toHaveCount(0)
     })
 
     test('facility scope: the filters float over the map and close with Escape or an outside click', async ({ page }) => {
@@ -462,7 +484,7 @@ test.describe('consumer filters', () => {
         // The button shows how many filters are on, and a quick reset clears them.
         await expect(toggle).toContainText('1')
         await page.getByRole('button', { name: 'Reset', exact: true }).click()
-        await expect(page.getByRole('heading', { name: `Potential heat consumers (${facility.nearby_consumers.length})` })).toBeVisible()
+        await expect(page.getByRole('heading', { name: `Consumers (${facility.nearby_consumers.length})` })).toBeVisible()
         await expect(page.getByRole('button', { name: 'Reset', exact: true })).toHaveCount(0)
     })
 

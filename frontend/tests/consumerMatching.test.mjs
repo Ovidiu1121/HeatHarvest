@@ -135,7 +135,8 @@ test('renders valid consumer sources in new tabs and unavailable sources as text
         server: { middlewareMode: true, hmr: false, watch: null },
     })
     t.after(() => server.close())
-    const { default: ConsumerMatchPanel } = await server.ssrLoadModule('/src/components/ConsumerMatchPanel.tsx')
+    // RH-51: consumer sources are shown in the consumer's details (HeatSourcePanel).
+    const { default: HeatSourcePanel } = await server.ssrLoadModule('/src/components/HeatSourcePanel.tsx')
     const [facility] = adaptFacilitiesResponse({ facilities: [fictionalFacility({
         nearby_consumers: [
             fictionalConsumer('default', 1, { source_url: 'https://example.invalid/source' }),
@@ -148,7 +149,9 @@ test('renders valid consumer sources in new tabs and unavailable sources as text
         ],
     })] })
 
-    const html = renderToStaticMarkup(createElement(ConsumerMatchPanel, { facility }))
+    const html = facility.matching.consumers.map((consumer) => renderToStaticMarkup(createElement(HeatSourcePanel, {
+        consumer, state: { kind: 'loading' }, onSelectFacility: () => {},
+    }))).join('')
     assert.deepEqual(html.match(/<a [^>]*>[^<]*<\/a>/g), [
         '<a href="https://example.invalid/source" target="_blank" rel="noopener noreferrer">Consumer source</a>',
         '<a href="http://example.invalid/reference" target="_blank" rel="noopener noreferrer">Named source</a>',

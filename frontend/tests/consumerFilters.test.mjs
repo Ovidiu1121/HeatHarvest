@@ -3,7 +3,6 @@ import test from 'node:test'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createServer } from 'vite'
-import { adaptFacilitiesResponse } from '../src/consumerMatching.ts'
 import {
     activeFilterCount,
     adaptConsumerSearchResponse,
@@ -120,7 +119,6 @@ test('renders the filter bar and the filtered consumer panel', async () => {
     const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' })
     try {
         const { default: ConsumerFilterBar } = await server.ssrLoadModule('/src/components/ConsumerFilterBar.tsx')
-        const { default: ConsumerMatchPanel } = await server.ssrLoadModule('/src/components/ConsumerMatchPanel.tsx')
 
         const bar = (filters, extra = {}) => renderToStaticMarkup(createElement(ConsumerFilterBar, {
             filters, onChange: () => {}, categories: ['greenhouse', 'hospital', 'pool'], certainties: ['confirmed', 'osm_tagged'],
@@ -141,21 +139,7 @@ test('renders the filter bar and the filtered consumer panel', async () => {
         assert.match(bar(DEFAULT_FILTERS, { radiusHint: 'Facilities are searched within this distance.' }),
             /Facilities are searched within this distance\./)
 
-        const [facility] = adaptFacilitiesResponse({ facilities: [{
-            facility_id: 'fac', name: 'Fictional facility', coordinates: { latitude: 44, longitude: 26 },
-            consumer_inventory_status: 'incomplete',
-            ranking: { opportunity_score: 90, confidence_score: null, reasons: [] },
-            nearby_consumers: [consumer('a', 'greenhouse', 'confirmed', 1), consumer('b', 'hospital', 'osm_tagged', 2)],
-        }] })
-        const panel = (filtered) => renderToStaticMarkup(createElement(ConsumerMatchPanel, { facility, filtered }))
-        assert.match(panel(null), /Potential heat consumers \(2\)/)
-        const narrowed = panel({ consumers: facility.matching.consumers.slice(0, 1), total: 2, updating: false, error: null })
-        assert.match(narrowed, /Potential heat consumers \(1 of 2 shown\)/)
-        assert.match(narrowed, /90 \/ 100/)
-        assert.doesNotMatch(narrowed, /Fictional b/)
-        assert.match(panel({ consumers: [], total: 2, updating: false, error: null }), /No consumers match the current filters/)
-        assert.match(panel({ consumers: [], total: null, updating: true, error: null }), /role="status">Updating/)
-        assert.match(panel({ consumers: [], total: null, updating: false, error: 'Could not load the filtered consumers.' }), /role="alert"/)
+        // RH-51: the filtered consumer list and its header live in the Explore results (tests/exploreHome.test.mjs).
     } finally {
         await server.close()
     }

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import FilterPopover from './FilterPopover'
 import { SEARCH_RADIUS_KM } from '../consumerMatching'
 import {
     activeFilterCount,
@@ -116,54 +116,13 @@ function ConsumerFilterBar({ filters, onChange, categories, certainties, counts,
     )
 }
 
-// A compact "Filters" button; the filters open in a panel that floats over the map,
-// so the page layout and the map position never change.
+// The consumer filters behind a compact button (shared popover, RH-51).
 export function ConsumerFilterMenu({ menuLabel = 'Filters', ...props }: Props & { menuLabel?: string }) {
-    const [open, setOpen] = useState(false)
-    const container = useRef<HTMLDivElement>(null)
-    const button = useRef<HTMLButtonElement>(null)
-    const panelId = useId()
-    const active = activeFilterCount(props.filters)
-
-    useEffect(() => {
-        if (!open) return
-        const closeOutside = (event: PointerEvent) => {
-            if (!container.current?.contains(event.target as Node)) setOpen(false)
-        }
-        const closeOnEscape = (event: KeyboardEvent) => {
-            if (event.key !== 'Escape') return
-            setOpen(false)
-            button.current?.focus()
-        }
-        document.addEventListener('pointerdown', closeOutside)
-        document.addEventListener('keydown', closeOnEscape)
-        return () => {
-            document.removeEventListener('pointerdown', closeOutside)
-            document.removeEventListener('keydown', closeOnEscape)
-        }
-    }, [open])
-
     return (
-        <div className="filter-menu" ref={container}>
-            <button
-                ref={button}
-                type="button"
-                className={`filter-toggle${active ? ' active' : ''}`}
-                aria-expanded={open}
-                aria-controls={panelId}
-                onClick={() => setOpen(!open)}
-            >
-                {menuLabel}{active > 0 && <span className="filter-chip-count" aria-label={`${active} active`}>{active}</span>}
-            </button>
-            {active > 0 && (
-                <button type="button" className="filter-clear" onClick={() => props.onChange(DEFAULT_FILTERS)}>
-                    Reset
-                </button>
-            )}
-            <div id={panelId} className="filter-popover" hidden={!open}>
-                {open && <ConsumerFilterBar {...props} />}
-            </div>
-        </div>
+        <FilterPopover label={menuLabel} activeCount={activeFilterCount(props.filters)}
+            onReset={() => props.onChange(DEFAULT_FILTERS)}>
+            <ConsumerFilterBar {...props} />
+        </FilterPopover>
     )
 }
 
