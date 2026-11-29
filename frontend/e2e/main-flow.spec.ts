@@ -250,7 +250,7 @@ for (const facilityId of PILOT_IDS) {
 
             const analysis = facility.satellite_analysis
             if (analysis.valid_observations === 0) {
-                await expect(page.getByText('No published thermal analysis is available for this facility.')).toBeVisible()
+                await expect(page.getByText('No published Landsat thermal analysis is available for this facility.')).toBeVisible()
                 await expect(page.getByRole('heading', { name: 'Thermal Anomaly Timeline' })).toHaveCount(0)
                 return
             }

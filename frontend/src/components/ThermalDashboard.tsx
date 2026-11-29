@@ -182,7 +182,7 @@ function ThermalDashboard({ facilityId = '', onSelectFacility }: Props) {
 
             {!loading && !error && analysis && !hasPublishedData && (
                 <div className="thermal-empty">
-                    No published thermal analysis is available for this facility.
+                    No published Landsat thermal analysis is available for this facility.
                 </div>
             )}
 

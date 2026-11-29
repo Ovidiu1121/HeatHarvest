@@ -8,31 +8,42 @@ export type SourceAvailability = 'missing' | 'unavailable' | 'incomplete' | 'com
 export type EvidenceValue = {
     id: string
     indicator: string
-    value: number
+    value: number | null
+    reason: string | null
     unit: string | null
     valueClass: ValueClass | null
-    level: 'summary' | 'observation'
+    thresholdC: number | null
+    definition: string | null
+}
+
+type CohortMetadata = {
     startDate: string | null
     endDate: string | null
     observationDate: string | null
     observationCount: number | null
     confidence: string | null
+    validation: string | null
     timeClass: string | null
-    thresholdC: number | null
     nominalResolutionM: number | null
-    definition: string | null
+    gridSpacingM: number | null
     limitations: string[]
+    sourceName: string | null
+    product: string | null
+    url: string | null
     attribution: string | null
+    support: string | null
+    reference: string | null
 }
+
+export type EvidenceCohort = { metadata: CohortMetadata, values: EvidenceValue[] }
 
 export type SourceEvidence = {
     id: string
-    name: string
-    product: string | null
-    url: string | null
     availability: SourceAvailability
     reason: string | null
-    values: EvidenceValue[]
+    coverage: string | null
+    invalid: boolean
+    cohorts: EvidenceCohort[]
 }
 
 export type FacilityEvidence = {
@@ -55,6 +66,11 @@ function finite(value: unknown, min = -Infinity): number | null {
     return typeof value === 'number' && Number.isFinite(value) && value >= min ? value : null
 }
 
+function resolution(value: unknown): number | null {
+    const metres = finite(value)
+    return metres !== null && metres > 0 ? metres : null
+}
+
 function isoDate(value: unknown): string | null {
     const result = text(value)
     return result !== null && /^\d{4}-\d{2}-\d{2}$/.test(result) ? result : null
@@ -75,72 +91,111 @@ function texts(value: unknown): string[] {
     return Array.isArray(value) ? value.flatMap((item) => text(item) ?? []) : []
 }
 
-// Only approved, available values are shown; drafts and research records stay out of the interface.
-function valueFrom(value: unknown): EvidenceValue | null {
-    const item = record(value)
+function readRecord(raw: unknown, sourceId: string, facilityId: string) {
+    const item = record(raw)
     const id = text(item?.evidence_id)
     const indicator = text(item?.indicator)
-    const number = finite(item?.value)
-    if (!item || !id || !indicator || number === null) return null
-    if (item.availability !== 'available' || item.publication_status !== 'approved') return null
+    const source = record(item?.source)
+    const scope = record(item?.scope)
+    if (!item || !id || !indicator || item.publication_status !== 'approved' ||
+        source?.id !== sourceId || scope?.kind !== 'facility' || scope.id !== facilityId) return null
+
+    const value = finite(item.value)
+    const unit = text(item.unit)
+    const valueClass = VALUE_CLASSES.find((option) => option === item.value_class) ?? null
+    const reason = text(item.reason)
+    if (item.availability === 'available') {
+        if (value === null || !unit || !valueClass || item.reason != null) return null
+    } else {
+        if (item.availability !== 'missing' && item.availability !== 'unavailable') return null
+        if (item.value !== null || !reason) return null
+    }
 
     const time = record(item.time)
     const quality = record(item.quality)
     const processing = record(item.processing)
     const thermal = record(item.thermal)
-    const scope = record(item.scope)
-    const provenance = record(item.provenance)
-    const valueClass = VALUE_CLASSES.find((option) => option === item.value_class) ?? null
     const count = finite(item.valid_observation_count, 0)
-    const acquiredAt = text(time?.acquired_at)
-
-    return {
-        id,
-        indicator,
-        value: number,
-        unit: text(item.unit),
-        valueClass,
-        level: item.level === 'observation' ? 'observation' : 'summary',
+    const version = text(source.product_version)
+    const metadata: CohortMetadata = {
         startDate: isoDate(time?.start_date),
         endDate: isoDate(time?.end_date),
-        observationDate: isoDate(time?.observation_date) ?? (acquiredAt ? isoDate(acquiredAt.slice(0, 10)) : null),
+        observationDate: isoDate(time?.observation_date) ?? isoDate(text(time?.acquired_at)?.slice(0, 10)),
         observationCount: count !== null && Number.isInteger(count) ? count : null,
         confidence: text(quality?.confidence),
+        validation: text(quality?.validation_status),
         timeClass: text(thermal?.time_class),
-        thresholdC: finite(thermal?.threshold_c),
-        nominalResolutionM: finite(scope?.nominal_resolution_m, 0),
-        definition: text(processing?.definition),
+        nominalResolutionM: resolution(scope.nominal_resolution_m),
+        gridSpacingM: resolution(scope.grid_spacing_m),
         limitations: texts(quality?.limitations),
-        attribution: text(provenance?.attribution),
+        sourceName: text(source.name),
+        product: [text(source.product_id), version && `v${version}`].filter(Boolean).join(' ') || null,
+        url: httpUrl(source.url),
+        attribution: text(record(item.provenance)?.attribution),
+        support: text(scope.support),
+        reference: text(record(processing?.reference_area)?.definition),
     }
+    const evidence: EvidenceValue = {
+        id, indicator, value, reason, unit, valueClass,
+        thresholdC: finite(thermal?.threshold_c),
+        definition: text(processing?.definition),
+    }
+    // RH-10 publishes two indicators for the same scenes. Definitions belong to
+    // individual indicators; all other method, scope and lineage fields must match.
+    const sharedLandsat = sourceId === 'landsat' && item.level === 'summary' &&
+        (indicator === 'mean_p99_lst_contrast' || indicator === 'p99_lst_contrast_frequency') &&
+        metadata.startDate && metadata.endDate && metadata.observationCount !== null && processing?.method_id
+    const group = sharedLandsat
+        ? JSON.stringify([source, scope, time, quality, thermal, item.provenance, item.valid_observation_count,
+            { ...processing, definition: undefined }])
+        : JSON.stringify(id)
+    return { evidence, metadata, group }
 }
 
-function sourceFrom(value: unknown): SourceEvidence | null {
-    const source = record(value)
+function sourceFrom(raw: unknown, facilityId: string, seenIds: Set<string>): SourceEvidence {
+    const source = record(raw)
     const id = text(source?.source_id)
-    if (!source || !id) return null
-    const records = Array.isArray(source.records) ? source.records : []
-    const details = record(record(records[0])?.source)
-    const availability = AVAILABILITIES.find((option) => option === source.availability) ?? 'unavailable'
-    const product = [text(details?.product_id), text(details?.product_version) && `v${text(details?.product_version)}`]
-        .filter(Boolean).join(' ')
+    const availability = AVAILABILITIES.find((option) => option === source?.availability)
+    if (!source || !id || !availability) throw new Error('Invalid evidence source')
 
-    return {
-        id,
-        name: text(details?.name) ?? formatSourceName(id),
-        product: product || null,
-        url: httpUrl(details?.url),
-        availability,
-        reason: text(source.reason),
-        values: records.flatMap((item) => valueFrom(item) ?? []),
+    const coverageScope = record(source.coverage_scope)
+    const coverage = text(coverageScope?.description)
+    const reason = text(source.reason)
+    const records: unknown[] = Array.isArray(source.records) ? source.records : []
+    const unpublished = availability === 'missing' || availability === 'unavailable'
+    const completeCoverage = coverage !== null && text(coverageScope?.artifact_ref) !== null
+    let invalid = !Array.isArray(source.records)
+    if (availability === 'complete') invalid ||= !completeCoverage || source.reason != null
+    else invalid ||= reason === null
+    if (unpublished) invalid ||= records.length > 0 || source.coverage_scope != null || source.approval_ref != null
+    const cohorts = new Map<string, EvidenceCohort>()
+    if (!unpublished) {
+        for (const rawRecord of records) {
+            const parsed = readRecord(rawRecord, id, facilityId)
+            if (!parsed || seenIds.has(parsed.evidence.id)) {
+                invalid = true
+                continue
+            }
+            const { group, metadata, evidence } = parsed
+            seenIds.add(evidence.id)
+            if (availability === 'complete' && evidence.value === null) invalid = true
+            const cohort = cohorts.get(group)
+            if (cohort) cohort.values.push(evidence)
+            else cohorts.set(group, { metadata, values: [evidence] })
+        }
     }
+    return { id, availability, reason, coverage, invalid, cohorts: [...cohorts.values()] }
 }
 
-export function adaptEvidenceResponse(payload: unknown): FacilityEvidence {
+export function adaptEvidenceResponse(payload: unknown, expectedFacilityId?: string): FacilityEvidence {
     const response = record(payload)
     const facilityId = text(response?.facility_id)
-    if (!response || !facilityId || !Array.isArray(response.sources)) throw new Error('Invalid evidence response')
-    return { facilityId, sources: response.sources.flatMap((item) => sourceFrom(item) ?? []) }
+    if (response?.schema_version !== 1 || !facilityId || !Array.isArray(response.sources) ||
+        (expectedFacilityId !== undefined && facilityId !== expectedFacilityId)) throw new Error('Invalid evidence response')
+    const seenIds = new Set<string>()
+    const sources = response.sources.map((item) => sourceFrom(item, facilityId, seenIds))
+    if (new Set(sources.map((source) => source.id)).size !== sources.length) throw new Error('Duplicate evidence source')
+    return { facilityId, sources }
 }
 
 export class EvidenceApiError extends Error {}
@@ -156,7 +211,7 @@ export async function fetchFacilityEvidence(apiUrl: string, facilityId: string, 
     if (response.status === 404) throw new EvidenceApiError('This facility is not in the published catalog.')
     if (!response.ok) throw new EvidenceApiError('Could not load the evidence for this facility.')
     try {
-        return adaptEvidenceResponse(await response.json())
+        return adaptEvidenceResponse(await response.json(), facilityId)
     } catch {
         throw new EvidenceApiError('Could not load the evidence for this facility.')
     }
@@ -168,12 +223,13 @@ export function formatSourceName(sourceId: string): string {
     return sourceId.replaceAll('_', ' ')
 }
 
-export function formatSourceStatus(availability: SourceAvailability): string {
+export function formatSourceStatus(availability: string | undefined): string {
     switch (availability) {
         case 'complete': return 'Available'
         case 'incomplete': return 'Partly available'
         case 'missing': return 'Not published yet'
-        default: return 'Unavailable'
+        case 'unavailable': return 'Unavailable'
+        default: return 'Status not reported'
     }
 }
 
@@ -181,7 +237,7 @@ export function formatSourceStatus(availability: SourceAvailability): string {
 export function formatIndicator(item: Pick<EvidenceValue, 'indicator' | 'thresholdC'>): string {
     switch (item.indicator) {
         case 'mean_p99_lst_contrast':
-            return 'Mean surface temperature contrast'
+            return 'Mean p99 surface temperature contrast'
         case 'p99_lst_contrast_frequency':
             return item.thresholdC === null
                 ? 'Share of observations with a clear contrast'
@@ -189,13 +245,14 @@ export function formatIndicator(item: Pick<EvidenceValue, 'indicator' | 'thresho
         case 'median_lst_contrast':
             return 'Median surface temperature contrast (one scene)'
         case 'median_of_scene_median_lst_contrasts':
-            return 'Median surface temperature contrast across scenes'
+            return 'Median of scene-median surface temperature contrasts'
         default:
             return item.indicator.replaceAll('_', ' ').replace(/^./, (first) => first.toUpperCase())
     }
 }
 
 export function formatEvidenceValue(item: Pick<EvidenceValue, 'value' | 'unit'>): string {
+    if (item.value === null) return 'Not available'
     if (item.unit === '1') return `${(item.value * 100).toLocaleString('en', { maximumFractionDigits: 1 })}%`
     const number = item.value.toLocaleString('en', { maximumFractionDigits: 2 })
     if (item.unit === '°C' || item.unit === 'K') return `${item.value > 0 ? '+' : ''}${number} ${item.unit}`
@@ -214,14 +271,10 @@ export function formatValueClass(valueClass: ValueClass | null): string {
     }
 }
 
-export function formatPeriod(item: Pick<EvidenceValue, 'startDate' | 'endDate' | 'observationDate'>): string {
+export function formatPeriod(item: Pick<CohortMetadata, 'startDate' | 'endDate' | 'observationDate'>): string {
     if (item.observationDate) return item.observationDate
     if (item.startDate && item.endDate) return `${item.startDate} to ${item.endDate}`
+    if (item.startDate) return `From ${item.startDate} (end not stated)`
+    if (item.endDate) return `Through ${item.endDate} (start not stated)`
     return 'Period not stated'
-}
-
-// Limitations repeated on every value of a source are listed once for the source.
-export function sourceLimitations(source: SourceEvidence): string[] {
-    const seen = new Set<string>()
-    return source.values.flatMap((item) => item.limitations).filter((note) => !seen.has(note) && !!seen.add(note))
 }

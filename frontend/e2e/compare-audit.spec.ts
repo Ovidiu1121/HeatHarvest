@@ -12,6 +12,7 @@ type Row = {
     name: string
     industrial_sector: string | null
     ranking: { opportunity_score: number | null }
+    consumer_inventory_status: string
     consumers: { total: number, nearest_distance_km: number | null, verified: number }
     development_sites: { availability: string, priority: number | null, review: number | null }
     thermal: { published: boolean, valid_observations: number, data_confidence: string }
@@ -76,7 +77,12 @@ test('compares every pilot facility with the values from the backend', async ({ 
         const cells = rowOf(page, row.name).getByRole('cell')
         await expect(cells.nth(0)).toHaveText(formatPriority(row.ranking.opportunity_score))
         await expect(cells.nth(1)).toHaveText(formatKm(row.consumers.nearest_distance_km))
-        await expect(cells.nth(2)).toContainText(`${row.consumers.total} (${row.consumers.verified} verified)`)
+        if (row.consumer_inventory_status === 'unavailable') {
+            await expect(cells.nth(2)).toHaveText('Inventory unavailable')
+        } else {
+            await expect(cells.nth(2)).toContainText(`${row.consumers.total} (${row.consumers.verified} verified)`)
+            if (row.consumer_inventory_status === 'incomplete') await expect(cells.nth(2)).toContainText('partial inventory')
+        }
         if (row.development_sites.availability !== 'unavailable') {
             await expect(cells.nth(3)).toContainText(`${row.development_sites.priority} priority · ${row.development_sites.review} to review`)
         } else {
@@ -152,4 +158,39 @@ test('shows a clear message when the comparison cannot be loaded', async ({ page
     await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Compare & Audit' }).click()
     await expect(page.getByRole('alert')).toHaveText('Could not load the facility comparison.')
     await expect(page.getByRole('region', { name: 'Facility comparison table' })).toHaveCount(0)
+})
+
+test('distinguishes inventory coverage and shows each sensor independently', async ({ page }) => {
+    const fixture = comparison.facilities[0]
+    const inventories = ['unavailable', 'incomplete', 'complete']
+    const facilities = inventories.map((status, i) => ({
+        ...fixture, name: `Synthetic ${status}`, facility_id: `fixture-${i}`, consumer_inventory_status: status,
+        consumers: { total: 0, nearest_distance_km: null, verified: 0, by_category: [] },
+        thermal: { ...fixture.thermal, published: i === 1, valid_observations: i === 1 ? 8 : 0, data_confidence: 'low' },
+        evidence_sources: [
+            { source_id: 'landsat', availability: i === 1 ? 'complete' : 'missing', reason: i === 1 ? null : 'No Landsat summary.' },
+            { source_id: 'ecostress', availability: ['complete', 'incomplete', 'unavailable'][i],
+                reason: [null, 'Partial coverage.', 'Unreadable publication.'][i] },
+        ],
+        data_gaps: [],
+    }))
+    await page.route(`${APP_API_URL}/comparison`, (route) => route.fulfill({ json: { ...comparison, facilities } }))
+    await openCompare(page)
+    for (const [i, facility] of facilities.entries()) {
+        const cells = rowOf(page, facility.name).getByRole('cell')
+        const inventory = cells.nth(2)
+        if (i === 0) await expect(inventory).toHaveText('Inventory unavailable')
+        else {
+            await expect(inventory).toContainText('0 (0 verified)')
+            await expect(inventory).toContainText('None')
+            if (i === 1) await expect(inventory).toContainText('Identified in partial inventory')
+            else await expect(inventory).not.toContainText('partial')
+        }
+        const status = ['Available', 'Partly available', 'Unavailable'][i]
+        await expect(cells.nth(4).locator('small')).toHaveText(`ECOSTRESS: ${status}`)
+        await expect(cells.nth(4).locator('span')).toHaveText(i === 1
+            ? 'Landsat: 8 observations, low confidence' : 'Landsat: No published observations')
+        const audit = page.getByRole('article', { name: `Sources and data gaps for ${facility.name}` })
+        await expect(audit.locator('dl div').filter({ has: page.getByText('ECOSTRESS', { exact: true }) }).locator('dd')).toHaveText(status)
+    }
 })
