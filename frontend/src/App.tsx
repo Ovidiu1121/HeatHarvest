@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import './App.css'
 import FacilityMap from './components/FacilityMap'
-import type { MapView } from './components/FacilityMap'
+import type { FacilityMapTarget } from './components/FacilityMap'
+import HeroExperience from './components/HeroExperience'
 import ThermalDashboard from './components/ThermalDashboard'
 import CompareAudit from './components/CompareAudit'
 import type { FacilityComparison } from './comparison'
@@ -14,10 +15,25 @@ type Page = 'Explore' | 'Opportunity Analysis' | 'Compare & Audit'
 
 function App() {
   const [activePage, setActivePage] = useState<Page>('Explore')
-  // Shared across pages: the selected facility and the Explore map position (RH-47).
-  // A future interactive thermal map can read the same state.
+  // Shared across pages (RH-47).
   const [selectedFacilityId, setSelectedFacilityId] = useState('')
-  const [mapView, setMapView] = useState<MapView | null>(null)
+  const [mapTarget, setMapTarget] = useState<FacilityMapTarget | null>(null)
+  const mapSection = useRef<HTMLElement>(null)
+  const pendingMapScroll = useRef(false)
+
+  useLayoutEffect(() => {
+    if (activePage === 'Explore' && pendingMapScroll.current) {
+      pendingMapScroll.current = false
+      mapSection.current?.focus({ preventScroll: true })
+      mapSection.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    }
+  }, [activePage])
+
+  function scrollToMap() {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    mapSection.current?.focus({ preventScroll: true })
+    mapSection.current?.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'instant' : 'smooth' })
+  }
 
   const pages: Page[] = [
     'Explore',
@@ -34,9 +50,9 @@ function App() {
   // RH-46: open a compared facility on the Explore map, centred on its location.
   function openOnMap(facility: FacilityComparison) {
     setSelectedFacilityId(facility.id)
-    if (facility.position) setMapView({ center: facility.position, zoom: FACILITY_ZOOM })
+    setMapTarget({ view: facility.position ? { center: facility.position, zoom: FACILITY_ZOOM } : null })
+    pendingMapScroll.current = true
     setActivePage('Explore')
-    window.scrollTo({ top: 0 })
   }
 
   return (
@@ -63,15 +79,16 @@ function App() {
         <h2>{activePage}</h2>
 
 
-        {activePage === 'Explore' && (
+        {activePage === 'Explore' && <HeroExperience onExplore={scrollToMap} />}
+
+        <section ref={mapSection} id="explore-map" aria-label="Opportunity map and filters" tabIndex={-1} hidden={activePage !== 'Explore'}>
           <FacilityMap
             selectedId={selectedFacilityId}
             onSelect={setSelectedFacilityId}
             onOpenThermalEvidence={openThermalEvidence}
-            view={mapView}
-            onViewChange={setMapView}
+            target={mapTarget}
           />
-        )}
+        </section>
 
 
         {activePage === 'Opportunity Analysis' && (
