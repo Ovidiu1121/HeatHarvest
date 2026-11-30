@@ -45,8 +45,8 @@ import type { PanelDirection } from './PanelView'
 import type { HeatSourceState } from './HeatSourcePanel'
 import FacilityMarkers from './FacilityMarkers'
 import './FacilityMap.css'
+import { API_URL } from '../apiUrl'
 
-const API_URL = 'http://127.0.0.1:8000'
 const leafletPrefix = Control.Attribution.prototype.options.prefix
 const externalLeafletPrefix = typeof leafletPrefix === 'string'
     ? leafletPrefix.replace('<a href=', '<a target="_blank" rel="noopener noreferrer" href=')

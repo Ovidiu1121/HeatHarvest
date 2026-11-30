@@ -5,11 +5,11 @@ import FacilityMap from './components/FacilityMap'
 import type { FacilityMapTarget } from './components/FacilityMap'
 import HeroExperience from './components/HeroExperience'
 import type { FacilityComparison } from './comparison'
+import { API_URL } from './apiUrl'
 
 const ThermalDashboard = lazy(() => import('./components/ThermalDashboard'))
 const CompareAudit = lazy(() => import('./components/CompareAudit'))
 
-const API_URL = 'http://127.0.0.1:8000'
 // Zoom used when a facility is opened from the comparison table.
 const FACILITY_ZOOM = 13
 

@@ -7,6 +7,7 @@ import Icon from './Icon'
 import { screeningNote } from '../screeningCopy'
 import Collapsible from './Collapsible'
 import type { ReportedEnergy } from './EvidenceBySource'
+import { API_URL } from '../apiUrl'
 
 type Facility = {
     facility_id: string
@@ -51,7 +52,6 @@ type ThermalAnalysis = {
     quality_notes: string[]
 }
 
-const API_URL = 'http://127.0.0.1:8000'
 
 type Props = {
     // Facility chosen elsewhere (e.g. "See Thermal Evidence" in Explore); empty means pick the first with data.

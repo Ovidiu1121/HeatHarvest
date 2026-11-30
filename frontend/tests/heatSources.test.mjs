@@ -1,7 +1,5 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
 import { createServer } from 'vite'
 import { adaptFacilitiesResponse } from '../src/consumerMatching.ts'
 import { adaptHeatSourcesResponse, allConsumers, fetchHeatSources, formatThermalStatus, HeatSourceApiError } from '../src/heatSources.ts'
@@ -90,11 +88,13 @@ test('shows the heat sources, empty results and errors in the side panel', async
     const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' })
     try {
         const { default: HeatSourcePanel } = await server.ssrLoadModule('/src/components/HeatSourcePanel.tsx')
+        // Rendered through Vite with the panel, so its folding sections (hooks) share one copy of React.
+        const { render: renderPanel } = await server.ssrLoadModule('/tests/ssrRender.ts')
         const consumer = {
             id: 'fixture-consumer', name: 'Fictional greenhouse', category: 'greenhouse', position: [44, 26],
             distanceKm: null, sourceUrl: null, sourceName: null, certainty: 'osm_tagged', notes: null,
         }
-        const render = (state) => renderToStaticMarkup(createElement(HeatSourcePanel, { consumer, state, onSelectFacility: () => {} }))
+        const render = (state) => renderPanel(HeatSourcePanel, { consumer, state, onSelectFacility: () => {} })
 
         const search = adaptHeatSourcesResponse(fictionalResponse([fictionalSource('near', 1.23456)]))
         const html = render({ kind: 'result', search })
@@ -112,12 +112,12 @@ test('shows the heat sources, empty results and errors in the side panel', async
         assert.match(render({ kind: 'loading' }), /role="status"/)
 
         // RH-45: a narrower radius from the map filters is shown in the heading and the empty message.
-        const narrow = (state) => renderToStaticMarkup(createElement(HeatSourcePanel, { consumer, state, radiusKm: 2.5, onSelectFacility: () => {} }))
+        const narrow = (state) => renderPanel(HeatSourcePanel, { consumer, state, radiusKm: 2.5, onSelectFacility: () => {} })
         assert.match(narrow({ kind: 'result', search }), /Potential heat sources within 2\.5 km \(1\)/)
         assert.match(narrow({ kind: 'result', search: adaptHeatSourcesResponse(fictionalResponse([])) }), /are within 2\.5 km of this consumer/)
-        const point = renderToStaticMarkup(createElement(HeatSourcePanel, {
+        const point = renderPanel(HeatSourcePanel, {
             point: [44, 26], state: { kind: 'result', search }, radiusKm: 3, onSelectFacility: () => {},
-        }))
+        })
         assert.match(point, /44\.00000° N, 26\.00000° E/)
         assert.match(point, /Potential heat sources within 3 km \(1\)/)
     } finally {

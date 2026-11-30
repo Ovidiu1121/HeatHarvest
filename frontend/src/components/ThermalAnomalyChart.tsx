@@ -10,6 +10,7 @@ import {
     XAxis,
     YAxis,
 } from 'recharts'
+import { API_URL } from '../apiUrl'
 
 type Observation = {
     date: string
@@ -51,7 +52,7 @@ function ThermalAnomalyChart({ facilityId }: Props) {
 
             try {
                 const response = await fetch(
-                    `http://127.0.0.1:8000/facilities/${facilityId}/thermal/observations`,
+                    `${API_URL}/facilities/${facilityId}/thermal/observations`,
                     { signal: controller.signal }
                 )
 

@@ -1,6 +1,7 @@
 
 import json
 import logging
+import os
 import re
 from pathlib import Path
 from typing import Annotated
@@ -39,6 +40,15 @@ logger = logging.getLogger(__name__)
 PILOT_CONSUMERS = Path(__file__).resolve().parents[2] / "data" / "pilot" / "consumers.json"
 
 
+LOCAL_FRONTEND = "http://localhost:5173"
+
+
+def allowed_origins(setting: str | None) -> list[str]:
+    """The local dev server, plus any hosted frontends listed (comma-separated) in FRONTEND_ORIGINS."""
+    extra = [origin.strip().rstrip("/") for origin in (setting or "").split(",")]
+    return [LOCAL_FRONTEND, *(origin for origin in extra if origin and origin != LOCAL_FRONTEND)]
+
+
 app = FastAPI(
     title="HeatHarvest API",
     version="0.1.0"
@@ -46,7 +56,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=allowed_origins(os.environ.get("FRONTEND_ORIGINS")),
     allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
