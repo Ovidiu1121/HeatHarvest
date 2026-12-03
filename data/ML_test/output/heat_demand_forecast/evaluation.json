@@ -1,0 +1,46 @@
+{
+  "dataset": "Building Data Genome Project 2 (BDG2)",
+  "dataset_reference": "https://doi.org/10.5281/zenodo.3887306",
+  "training_year": 2016,
+  "holdout_year": 2017,
+  "forecast": "One month ahead for a building with meter history; previous month's actual reading is available at forecast time.",
+  "evaluation_status": "Exploratory development result. Model variants were compared during iteration using the 2017 period, so these metrics are not a pristine untouched test.",
+  "monthly_coverage_threshold": 0.8,
+  "results": {
+    "hotwater": {
+      "meter_buildings": 185,
+      "training_months": 1781,
+      "test_months": 2106,
+      "model": {
+        "mae_kwh": 6566174.968350558,
+        "rmse_kwh": 19606350.219828412
+      },
+      "previous_month_baseline": {
+        "mae_kwh": 8150707.213237131,
+        "rmse_kwh": 25948034.36275581
+      },
+      "mae_improvement_vs_baseline_pct": 19.44042649836837
+    },
+    "steam": {
+      "meter_buildings": 370,
+      "training_months": 3375,
+      "test_months": 3936,
+      "model": {
+        "mae_kwh": 82814.29778441727,
+        "rmse_kwh": 325692.2973048326
+      },
+      "previous_month_baseline": {
+        "mae_kwh": 90002.32902959856,
+        "rmse_kwh": 309392.2530899864
+      },
+      "mae_improvement_vs_baseline_pct": 7.9864947081729465
+    }
+  },
+  "limitations": [
+    "External non-residential benchmark data, not Ploiesti meter data.",
+    "This model forecasts for metered buildings with recent readings; it does not estimate demand for unmetered candidate consumers.",
+    "Meter readings are in source kWh units, separate models are fit by thermal meter type.",
+    "The 2017 holdout shares buildings and sites with 2016 training; it tests future-month forecasting, not transfer to unseen buildings.",
+    "Model variants were compared using the 2017 period during development; independently validate before operational use."
+  ]
+}
