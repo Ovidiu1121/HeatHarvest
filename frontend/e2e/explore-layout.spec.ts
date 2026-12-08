@@ -227,21 +227,56 @@ test('facility details open the Report tab', async ({ page, request }) => {
     await expect(details).toContainText('Reported energy information')
 })
 
-test('site filters expand above the map and show how many are on', async ({ page }) => {
-    await openExplore(page)
-    const toggle = page.getByRole('button', { name: /^Site filters/ })
-    await expect(page.getByLabel('Development site screening')).toHaveCount(0)
-    const mapTop = (await box(page, '.facility-map')).y
-    await toggle.click()
-    await page.getByLabel('Development site screening').selectOption('both')
-    await page.getByLabel('Minimum area (ha)').fill('5')
-    expect((await box(page, '.facility-map')).y).toBeGreaterThan(mapTop)
-    await page.keyboard.press('Escape')
-    await expect(page.getByLabel('Development site screening')).toHaveCount(0)
-    await expect(toggle).toContainText('2')
-    await page.getByRole('button', { name: 'Reset', exact: true }).click()
-    await expect(toggle).not.toContainText('2')
-})
+for (const width of [390, 1440]) {
+    test(`filters open over a stationary map at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 844 })
+        await openExplore(page)
+        await page.getByRole('button', { name: 'Both', exact: true }).click()
+        const site = page.getByRole('button', { name: /^Site filters/ })
+        const consumer = page.getByRole('button', { name: /^Consumer filters/ })
+        const screening = page.getByLabel('Development site screening')
+        await expect(consumer).toBeVisible()
+        await expect(screening).toHaveCount(0)
+        await page.evaluate(() => document.fonts.ready)
+        const bounds = await box(page, '.facility-map')
+        const markers = await markerOffsets(page)
+        const expectMapStable = async () => {
+            expect(await box(page, '.facility-map')).toEqual(bounds)
+            expect(await markerOffsets(page)).toEqual(markers)
+        }
+        const expectOverlay = async () => {
+            await expectMapStable()
+            const menu = await box(page, '.filter-popover:not([hidden])')
+            // The whole panel stays over the map, leaving the adjacent detail controls clickable.
+            expect(menu.x).toBeGreaterThanOrEqual(bounds.x - 1)
+            expect(menu.x + menu.width).toBeLessThanOrEqual(bounds.x + bounds.width + 1)
+            expect(menu.y + menu.height).toBeGreaterThan(bounds.y)
+            expect(menu.y + menu.height).toBeLessThanOrEqual(bounds.y + bounds.height + 1)
+            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+        }
+
+        await site.press('Enter')
+        await page.keyboard.press('Tab')
+        await expect(screening).toBeFocused()
+        await screening.selectOption('both')
+        await page.getByLabel('Minimum area (ha)').fill('5')
+        await expectOverlay()
+        await page.keyboard.press('Escape')
+        await expect(screening).toHaveCount(0)
+        await expect(site).toBeFocused()
+        await expect(site).toContainText('2')
+        await expectMapStable()
+
+        await consumer.click()
+        await expect(page.getByRole('region', { name: 'Consumer filters' })).toBeVisible()
+        await expectOverlay()
+        await page.getByRole('heading', { name: 'Opportunity map' }).click()
+        await expect(consumer).toHaveAttribute('aria-expanded', 'false')
+        await page.getByRole('button', { name: 'Reset', exact: true }).click()
+        await expect(site).not.toContainText('2')
+        await expectMapStable()
+    })
+}
 
 test('panel views animate in the direction of navigation', async ({ page }) => {
     await openExplore(page)
