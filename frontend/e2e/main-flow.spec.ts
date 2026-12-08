@@ -462,7 +462,7 @@ test.describe('consumer filters', () => {
         await expect(consumerRows(page)).toHaveCount(0)
     })
 
-    test('facility scope: the filters expand above the map and close with Escape or an outside click', async ({ page }) => {
+    test('facility scope: the filters float over the map and close with Escape or an outside click', async ({ page }) => {
         await page.goto('/')
         await opportunityLayer(page, 'Existing Consumers').click()
         await facilityMarker(page, facilityId).press('Enter')
@@ -473,7 +473,10 @@ test.describe('consumer filters', () => {
         await toggle.click()
         const filters = page.getByRole('region', { name: 'Consumer filters' })
         await expect(filters).toBeVisible()
-        expect((await filters.boundingBox())!.y + (await filters.boundingBox())!.height).toBeLessThanOrEqual((await page.locator('.facility-map').boundingBox())!.y)
+        const filterBox = (await filters.boundingBox())!
+        const mapBox = (await page.locator('.facility-map').boundingBox())!
+        expect(filterBox.y + filterBox.height).toBeGreaterThan(mapBox.y)
+        expect(filterBox.y).toBeLessThan(mapBox.y + mapBox.height)
 
         await page.keyboard.press('Escape')
         await expect(filters).toHaveCount(0)
