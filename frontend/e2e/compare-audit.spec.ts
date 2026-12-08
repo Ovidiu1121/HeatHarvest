@@ -202,3 +202,12 @@ test('distinguishes inventory coverage and shows each sensor independently', asy
         await expect(audit.locator('dl div').filter({ has: page.getByText('ECOSTRESS', { exact: true }) }).locator('dd')).toHaveText(status)
     }
 })
+
+test('tells phone users that the table scrolls sideways', async ({ page }) => {
+    await openCompare(page)
+    const hint = page.getByText('Swipe sideways to see every column.')
+    await expect(hint).toBeHidden()
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect(hint).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+})

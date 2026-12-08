@@ -200,6 +200,7 @@ function CompareAudit({ apiUrl, onOpenFacility }: Props) {
             {comparison && comparison.facilities.length > 0 && <>
                 <div className="comparison-title"><h2 className="section-title">Facility comparison</h2>
                     <span>{comparison.facilities.length} {comparison.facilities.length === 1 ? 'facility' : 'facilities'}</span></div>
+                <p className="compare-scroll-hint">Swipe sideways to see every column.</p>
                 <ComparisonTable comparison={comparison} onOpenFacility={onOpenFacility} />
                 {comparison.notes.length > 0 && (
                     <details className="compare-notes">

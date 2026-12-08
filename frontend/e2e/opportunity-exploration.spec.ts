@@ -544,6 +544,9 @@ test('an unavailable site publication leaves existing consumer exploration usabl
     }))
     await page.goto('/')
     await expect(page.getByRole('alert')).toHaveText('Development site data is unavailable.')
+    // The empty list in the side panel says why it is empty.
+    await expect(page.locator('.result-group').filter({ hasText: 'Development sites' }))
+        .toContainText('Development site data is unavailable.')
     await mode(page, 'Existing Consumers').click()
     await expect(consumers(page)).toHaveCount(inventory.consumers.length)
     await expect(page.getByRole('alert')).toHaveCount(0)

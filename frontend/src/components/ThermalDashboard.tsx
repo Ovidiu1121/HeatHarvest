@@ -111,9 +111,9 @@ function ThermalDashboard({ facilityId = '', onSelectFacility }: Props) {
         const controller = new AbortController()
 
         async function loadThermalAnalysis() {
+            // The previous facility's analysis stays on screen, dimmed, until the new one arrives.
             setLoading(true)
             setError(null)
-            setAnalysis(null)
 
             try {
                 const response = await fetch(
@@ -132,6 +132,7 @@ function ThermalDashboard({ facilityId = '', onSelectFacility }: Props) {
                 }
             } catch {
                 if (!controller.signal.aborted) {
+                    setAnalysis(null)
                     setError('Could not load thermal analysis.')
                 }
             } finally {
@@ -180,19 +181,19 @@ function ThermalDashboard({ facilityId = '', onSelectFacility }: Props) {
             </header>
             {facilities === null && !error && <p role="status">Loading facilities…</p>}
             {facilities?.length === 0 && <p role="status">No pilot facilities are available.</p>}
-            {loading && <p role="status">Loading thermal analysis...</p>}
+            {loading && <p role="status" className={analysis ? 'visually-hidden' : undefined}>Loading thermal analysis...</p>}
 
             {error && <p role="alert">{error}</p>}
 
-            {!loading && !error && analysis && !hasPublishedData && (
-                <div className="thermal-empty">
+            {!error && analysis && !hasPublishedData && (
+                <div className="thermal-empty" aria-busy={loading}>
                     No published Landsat thermal analysis is available for this facility.
                 </div>
             )}
 
-            {!loading && !error && analysis && hasPublishedData && (
+            {!error && analysis && hasPublishedData && (
                 <>
-                    <div className="thermal-cards">
+                    <div className="thermal-cards" aria-busy={loading}>
                         <article className="thermal-card">
                             <span><Icon name="heat" />Mean temperature contrast</span>
                             <strong>
@@ -225,7 +226,7 @@ function ThermalDashboard({ facilityId = '', onSelectFacility }: Props) {
                         </article>
                     </div>
 
-                    <div className="analysis-plot">
+                    <div className="analysis-plot" aria-busy={loading}>
                         <ThermalAnomalyChart facilityId={selectedId} />
                         <div className="thermal-details">
                             <p><Icon name="clock" /> Analysis period <strong>{analysis.start_date ?? 'Unknown'} — {analysis.end_date ?? 'Unknown'}</strong></p>

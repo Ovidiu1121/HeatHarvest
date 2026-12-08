@@ -299,3 +299,8 @@
 .audit-data > p { color: var(--text-muted); margin-bottom: 0; }
 .audit-sources div { display: grid; grid-template-columns: minmax(7em, .8fr) minmax(0,1.2fr); }
 .audit-sources dd { max-width: none; }
+
+/* Shown only when the page is narrower than the table (980px), so the table scrolls sideways. */
+.compare-audit { container-type: inline-size; }
+.compare-scroll-hint { display: none; margin: 0; color: var(--text-subtle); font-size: 0.8rem; }
+@container (max-width: 981px) { .compare-scroll-hint { display: block; } }

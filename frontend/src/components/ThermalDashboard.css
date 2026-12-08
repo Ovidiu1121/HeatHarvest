@@ -33,3 +33,7 @@
   .thermal-card span .icon { display:none; }
   .thermal-card small { font-size:12px; }
 }
+
+/* While another facility loads, the previous results stay in place and dim, so the page does not jump. */
+.thermal-cards,.analysis-plot,.thermal-empty { transition: opacity var(--motion-fast) var(--ease-out); }
+.thermal-cards[aria-busy="true"],.analysis-plot[aria-busy="true"],.thermal-empty[aria-busy="true"] { opacity: 0.45; }

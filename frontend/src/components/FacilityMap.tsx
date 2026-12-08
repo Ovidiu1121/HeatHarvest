@@ -155,6 +155,11 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target }: Pr
     const [facilityState, setFacilityState] = useState<Result<Facility[]> | null>(null)
     const facilities = facilityState?.kind === 'result' ? facilityState.data : []
     const selected = facilities.find((facility) => facility.id === selectedId)
+    // A link can name a facility that is not in the pilot data: drop it instead of searching around nothing.
+    const unknownSelection = facilityState?.kind === 'result' && !!selectedId && !selected
+    useEffect(() => {
+        if (unknownSelection) onSelect('')
+    }, [unknownSelection, onSelect])
 
     const [layer, setLayer] = useState<OpportunityLayer>('sites')
     const [focus, setFocus] = useState<Focus | null>(null)
@@ -554,7 +559,8 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target }: Pr
                     consumerHeader={consumerGroupHeader(visibleConsumers.length, consumerResult?.total ?? null, filtersActive)}
                     consumerNotes={selected ? consumerInventoryNotes(selected) : ['Heat demand and potential connections require separate verification.']}
                     siteStatus={showSites && !areaError && !siteState ? <p className="result-empty">Loading…</p>
-                        : siteResult && sites.length === 0 ? noneMatch : null}
+                        : siteState?.kind === 'error' ? <p className="result-empty">{siteState.message}</p>
+                            : siteResult && sites.length === 0 ? noneMatch : null}
                     consumerStatus={consumerUpdating ? <p className="result-empty">Updating…</p>
                         : consumerError ? <p className="result-empty">{consumerError}</p>
                             : inventoryData && visibleConsumers.length === 0 ? noneMatch : null}

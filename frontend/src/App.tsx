@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './App.css'
 import Icon from './components/Icon'
 import FacilityMap from './components/FacilityMap'
@@ -6,6 +6,8 @@ import type { FacilityMapTarget } from './components/FacilityMap'
 import HeroExperience from './components/HeroExperience'
 import type { FacilityComparison } from './comparison'
 import { API_URL } from './apiUrl'
+import { readUrlState, writeUrlState } from './urlState'
+import type { Page } from './urlState'
 
 const ThermalDashboard = lazy(() => import('./components/ThermalDashboard'))
 const CompareAudit = lazy(() => import('./components/CompareAudit'))
@@ -13,12 +15,11 @@ const CompareAudit = lazy(() => import('./components/CompareAudit'))
 // Zoom used when a facility is opened from the comparison table.
 const FACILITY_ZOOM = 13
 
-type Page = 'Explore' | 'Opportunity Analysis' | 'Compare & Audit'
-
 function App() {
-  const [activePage, setActivePage] = useState<Page>('Explore')
+  // The page and the selected facility start from the address, so a refresh or a sent link opens the same view.
+  const [activePage, setActivePage] = useState<Page>(() => readUrlState(window.location.search).page)
   // Shared across pages (RH-47).
-  const [selectedFacilityId, setSelectedFacilityId] = useState('')
+  const [selectedFacilityId, setSelectedFacilityId] = useState(() => readUrlState(window.location.search).facilityId)
   const [mapTarget, setMapTarget] = useState<FacilityMapTarget | null>(null)
   const mapSection = useRef<HTMLElement>(null)
   const pendingMapScroll = useRef(false)
@@ -36,6 +37,26 @@ function App() {
       mapSection.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
     }
   }, [activePage])
+
+  // Keep the address in step: a page change adds a history entry (so Back works), a facility change replaces it.
+  useEffect(() => {
+    const next = writeUrlState({ page: activePage, facilityId: selectedFacilityId })
+    if (next === window.location.search) return
+    const samePage = readUrlState(window.location.search).page === activePage
+    const url = `${window.location.pathname}${next}${samePage ? window.location.hash : ''}`
+    if (samePage) window.history.replaceState(null, '', url)
+    else window.history.pushState(null, '', url)
+  }, [activePage, selectedFacilityId])
+
+  useEffect(() => {
+    function followAddress() {
+      const state = readUrlState(window.location.search)
+      setActivePage(state.page)
+      setSelectedFacilityId(state.facilityId)
+    }
+    window.addEventListener('popstate', followAddress)
+    return () => window.removeEventListener('popstate', followAddress)
+  }, [])
 
   const pages: Page[] = [
     'Explore',

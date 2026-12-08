@@ -227,3 +227,13 @@ a { color: var(--accent-link); text-underline-offset: 3px; }
 .icon { display: inline-block; flex: none; width: 18px; height: 18px; vertical-align: middle; }
 .skip-link { position: absolute; top: 4px; left: 12px; z-index: 2000; padding: 10px; background: var(--bg-panel); transform: translateY(-140%); }
 .skip-link:focus { transform: none; }
+
+/* Read by screen readers, not shown on screen. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

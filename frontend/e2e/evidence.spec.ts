@@ -205,3 +205,29 @@ test('a late evidence response cannot replace the selected facility', async ({ p
     await evidence.getByText('Observation details').first().click()
     await expect(selected).toBeVisible()
 })
+
+test('keeps the previous analysis on screen, dimmed, while another facility loads', async ({ page, request }) => {
+    const { facilities: [first, second] } = await getJson<{ facilities: Facility[] }>(request, '/facilities')
+    const next = await getJson<{ valid_observations: number }>(request, `/facilities/${second.facility_id}/thermal`)
+    let release = () => {}
+    const held = new Promise<void>((resolve) => { release = resolve })
+    await page.route(`${APP_API_URL}/facilities/${second.facility_id}/thermal`, async (route) => {
+        await held
+        await route.continue({ url: route.request().url().replace(APP_API_URL, API) })
+    })
+    await openAnalysis(page, first.facility_id)
+    const cards = page.locator('.thermal-cards')
+    await expect(cards).toHaveAttribute('aria-busy', 'false')
+    const top = (await cards.boundingBox())!.y
+
+    await page.locator('.thermal-selector').getByLabel('Industrial facility').selectOption(second.facility_id)
+    await expect(cards).toHaveAttribute('aria-busy', 'true')
+    await expect(cards).toBeVisible()
+    await expect(page.getByText('Loading thermal analysis...')).toBeAttached()
+    // Nothing above the numbers appears or disappears, so the page does not jump.
+    expect((await cards.boundingBox())!.y).toBe(top)
+
+    release()
+    await expect(cards).toHaveAttribute('aria-busy', 'false')
+    await expect(cards.getByRole('article').filter({ hasText: 'Valid observations' }).locator('strong')).toHaveText(String(next.valid_observations))
+})
