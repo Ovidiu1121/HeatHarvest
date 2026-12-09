@@ -3,16 +3,12 @@ import { screeningNote } from '../src/screeningCopy'
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import type { APIRequestContext, Page } from '@playwright/test'
-import { TEST_API_URL as API_URL, facilityMarker, selectedMarker, consumerResult, useTestBackend, omitIllustration } from './testBackend'
+import { TEST_API_URL as API_URL, facilityMarker, selectedMarker, consumerResult, useTestBackend, omitIllustration, mockBasemapTiles } from './testBackend'
 
 // Expected values come from the running backend, which reads data/pilot, so data updates don't break tests.
 const PILOT_IDS = ['plo_001', 'plo_002', 'plo_003', 'plo_004', 'plo_005']
 // Fictional assumptions typed into the report form.
 const SCENARIO = { thermal_power_mw: 2.5, hours_per_year: 4000, delivered_fraction: 0.8, price_eur_per_mwh: 50 }
-// Served instead of OpenStreetMap tiles, so tests neither need the network nor load the tile servers.
-const EMPTY_TILE = Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=', 'base64',
-)
 
 type Facility = {
     facility_id: string
@@ -58,9 +54,7 @@ test.beforeEach(async ({ page }) => {
     page.on('console', (message) => {
         if (message.type() === 'error') browserErrors.push(message.text())
     })
-    await page.route('https://*.tile.openstreetmap.org/**', (route) => route.fulfill({
-        contentType: 'image/png', body: EMPTY_TILE,
-    }))
+    await mockBasemapTiles(page)
 })
 
 test.afterEach(() => {

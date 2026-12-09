@@ -1,13 +1,9 @@
 import { screeningNote } from '../src/screeningCopy'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { APP_API_URL, TEST_API_URL as API, selectedMarker, useTestBackend, omitIllustration } from './testBackend'
+import { APP_API_URL, TEST_API_URL as API, selectedMarker, useTestBackend, omitIllustration, mockBasemapTiles } from './testBackend'
 
 // RH-46: every value on the page must come from the running backend (GET /comparison and the existing endpoints).
-const EMPTY_TILE = Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aH0QAAAAASUVORK5CYII=', 'base64',
-)
-
 type Row = {
     facility_id: string
     name: string
@@ -39,7 +35,7 @@ test.beforeEach(async ({ page, request }) => {
         if (message.type() === 'error') browserErrors.push(message.text())
     })
     await useTestBackend(page)
-    await page.route('https://*.tile.openstreetmap.org/**', (route) => route.fulfill({ contentType: 'image/png', body: EMPTY_TILE }))
+    await mockBasemapTiles(page)
     const response = await request.get(`${API}/comparison`)
     expect(response.ok()).toBe(true)
     comparison = await response.json() as Comparison

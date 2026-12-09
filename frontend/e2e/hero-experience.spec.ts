@@ -1,16 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { TEST_API_URL, selectedMarker, useTestBackend } from './testBackend'
+import { TEST_API_URL, selectedMarker, useTestBackend, mockBasemapTiles } from './testBackend'
 
 const frameSelector = 'iframe[title="HeatHarvest interactive 3D visualization"]'
 const mapSelector = '#explore-map'
-const emptyTile = Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aH0QAAAAASUVORK5CYII=', 'base64',
-)
 
 test.beforeEach(async ({ page }) => {
     await useTestBackend(page)
-    await page.route('https://*.tile.openstreetmap.org/**', (route) =>
-        route.fulfill({ contentType: 'image/png', body: emptyTile }))
+    await mockBasemapTiles(page)
 })
 
 test('Explore embeds the prototype, suspends it and keeps map controls available', async ({ page, request }) => {

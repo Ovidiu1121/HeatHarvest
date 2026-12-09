@@ -44,6 +44,14 @@ cd frontend
 npm install
 ```
 
+**Aerial imagery (optional).** The Explore map shows Esri World Imagery when the frontend has an ArcGIS Location Platform API key. Without a key it falls back to OpenStreetMap street tiles.
+
+1. Create a free [ArcGIS Location Platform](https://location.arcgis.com/) account. ArcGIS Online accounts don't work for this.
+2. Create an API key with the privilege **Location services > Basemaps > Static basemap tiles**. Restrict it to the site's address, because the key ships in the browser bundle.
+3. Copy `frontend/.env.example` to `frontend/.env.local` and set `VITE_ARCGIS_API_KEY`. For a hosted build, set the same variable in the build environment.
+
+The free tier covers a limited number of tiles; see [pricing](https://location.arcgis.com/pricing/). The map shows the required "Powered by Esri" credit and data sources in its corner.
+
 ## Run the app
 
 Start the backend and the frontend in two terminals.
