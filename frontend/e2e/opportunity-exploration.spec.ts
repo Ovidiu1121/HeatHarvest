@@ -1,11 +1,7 @@
 import { consumerDisplayName } from '../src/consumerMatching'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { TEST_API_URL as API, facilityMarker, selectedMarker, consumerResult, useTestBackend, omitIllustration } from './testBackend'
-
-const EMPTY_TILE = Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aH0QAAAAASUVORK5CYII=', 'base64',
-)
+import { TEST_API_URL as API, facilityMarker, selectedMarker, consumerResult, useTestBackend, omitIllustration, mockBasemapTiles } from './testBackend'
 
 const mode = (page: Page, name: string) => page.getByRole('group', { name: 'Opportunity layers' }).getByRole('button', { name, exact: true })
 const markers = (page: Page) => page.locator('.facility-map-marker')
@@ -58,7 +54,7 @@ async function expectSameView(page: Page, original: number[][]) {
 test.beforeEach(async ({ page }) => {
     await omitIllustration(page)
     await useTestBackend(page)
-    await page.route('https://*.tile.openstreetmap.org/**', (route) => route.fulfill({ contentType: 'image/png', body: EMPTY_TILE }))
+    await mockBasemapTiles(page)
 })
 
 test('starts with all pilot priority sites and switches layers on a single map without moving it', async ({ page, request }) => {
@@ -498,7 +494,8 @@ test('offers keyboard site selection and keeps source attributions and methodolo
     const sources = page.getByText('Sources and screening limits', { exact: true })
     const details = page.locator('details').filter({ has: sources })
     await expect(details).not.toHaveAttribute('open', '')
-    await expect(page.locator('.leaflet-control-attribution').getByRole('link', { name: 'OpenStreetMap' })).toBeVisible()
+    // Esri imagery with VITE_ARCGIS_API_KEY, OpenStreetMap streets without it.
+    await expect(page.locator('.leaflet-control-attribution').getByRole('link', { name: /^(OpenStreetMap|Esri)$/ })).toBeVisible()
     await sources.press('Enter')
     await expect(details).toContainText('Parcel distances use the nearest facility footprint')
     await expect(details).toContainText('shaded search area is approximate')

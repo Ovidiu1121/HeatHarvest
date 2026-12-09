@@ -1,13 +1,10 @@
 import { consumerDisplayName } from '../src/consumerMatching'
 import { expect, test } from '@playwright/test'
 import type { APIRequestContext, Page } from '@playwright/test'
-import { TEST_API_URL as API, facilityMarker, selectedMarker, consumerResult, useTestBackend, omitIllustration } from './testBackend'
+import { TEST_API_URL as API, facilityMarker, selectedMarker, consumerResult, useTestBackend, omitIllustration, mockBasemapTiles } from './testBackend'
 
 // RH-51: the Explore workspace. Map and panel share one height, the map never moves on selection,
 // and the panel navigates between results and details with back buttons.
-const EMPTY_TILE = Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aH0QAAAAASUVORK5CYII=', 'base64',
-)
 const FACILITY = 'plo_002'
 
 let browserErrors: string[] = []
@@ -20,7 +17,7 @@ test.beforeEach(async ({ page }) => {
         if (message.type() === 'error') browserErrors.push(message.text())
     })
     await useTestBackend(page)
-    await page.route('https://*.tile.openstreetmap.org/**', (route) => route.fulfill({ contentType: 'image/png', body: EMPTY_TILE }))
+    await mockBasemapTiles(page)
     await page.setViewportSize({ width: 1440, height: 900 })
 })
 

@@ -812,7 +812,9 @@
 .filter-popover :is(.consumer-filters,.site-filters) { box-shadow: none; border: 0; padding: 0; }
 .filter-popover .site-filters > legend { padding: 0; margin-bottom: var(--space-2); color: var(--text-heading); font-weight: 600; }
 .facility-map { background-color: #202b35; border: 1px solid var(--border-subtle); }
-.facility-map .leaflet-tile-pane { filter: grayscale(.92) invert(.90) hue-rotate(170deg) brightness(1.16); }
+.facility-map .basemap-streets { filter: grayscale(.92) invert(.90) hue-rotate(170deg) brightness(1.16); }
+/* Aerial imagery stays natural-colour, slightly muted so markers and footprints keep the contrast. */
+.facility-map .basemap-imagery { filter: saturate(.8) brightness(.82); }
 .facility-map-marker { display: grid; place-items: center; }
 .facility-map-marker span { width: 13px; height: 13px; border: 2px solid #fff1de; border-radius: 50%; background: #f3a260; box-shadow: 0 0 0 4px #281c14a8; }
 .facility-marker-selected span,.facility-marker-selected-associated span,.facility-marker-associated span { outline: 3px solid #74dcb9; outline-offset: 2px; }

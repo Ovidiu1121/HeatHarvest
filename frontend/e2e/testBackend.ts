@@ -16,3 +16,15 @@ export async function useTestBackend(page: Page) {
     await page.route(`${APP_API_URL}/**`, (route) =>
         route.continue({ url: route.request().url().replace(APP_API_URL, TEST_API_URL) }))
 }
+
+// A blank tile served instead of the basemap (Esri World Imagery, or OpenStreetMap without an API key),
+// so tests neither need the network nor use the tile services.
+const EMPTY_TILE = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aH0QAAAAASUVORK5CYII=', 'base64',
+)
+
+export async function mockBasemapTiles(page: Page) {
+    for (const pattern of ['https://ibasemaps-api.arcgis.com/**', 'https://*.tile.openstreetmap.org/**']) {
+        await page.route(pattern, (route) => route.fulfill({ contentType: 'image/png', body: EMPTY_TILE }))
+    }
+}

@@ -1,10 +1,7 @@
 import { expect, test } from '@playwright/test'
-import { TEST_API_URL as API, facilityMarker, omitIllustration, useTestBackend } from './testBackend'
+import { TEST_API_URL as API, facilityMarker, omitIllustration, useTestBackend, mockBasemapTiles } from './testBackend'
 
 // The address keeps the page and the selected facility, so a refresh or a sent link opens the same view.
-const EMPTY_TILE = Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aH0QAAAAASUVORK5CYII=', 'base64',
-)
 type Facility = { facility_id: string, name: string }
 let facilities: Facility[] = []
 
@@ -15,7 +12,7 @@ test.beforeAll(async ({ request }) => {
 test.beforeEach(async ({ page }) => {
     await omitIllustration(page)
     await useTestBackend(page)
-    await page.route('https://*.tile.openstreetmap.org/**', (route) => route.fulfill({ contentType: 'image/png', body: EMPTY_TILE }))
+    await mockBasemapTiles(page)
 })
 
 const nav = (page: import('@playwright/test').Page, name: string) =>

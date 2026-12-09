@@ -2,7 +2,7 @@ import { screeningNote } from '../src/screeningCopy'
 import { expect, test } from '@playwright/test'
 import { syntheticEcostress } from '../tests/fixtures/ecostress'
 import type { APIRequestContext, Page } from '@playwright/test'
-import { APP_API_URL, TEST_API_URL as API, useTestBackend, omitIllustration } from './testBackend'
+import { APP_API_URL, TEST_API_URL as API, useTestBackend, omitIllustration, mockBasemapTiles } from './testBackend'
 
 // RH-34: the evidence cards must show exactly what the backend publishes, one card per source.
 type EvidenceRecord = {
@@ -31,11 +31,6 @@ function formatValue(record: EvidenceRecord) {
     return record.unit === '°C' ? `${value > 0 ? '+' : ''}${number} °C` : `${number} ${record.unit}`
 }
 
-// Explore mounts the map before analysis opens. Keep these evidence tests offline.
-const EMPTY_TILE = Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aH0QAAAAASUVORK5CYII=', 'base64',
-)
-
 let browserErrors: string[] = []
 
 test.beforeEach(async ({ page }) => {
@@ -46,7 +41,7 @@ test.beforeEach(async ({ page }) => {
         if (message.type() === 'error') browserErrors.push(message.text())
     })
     await useTestBackend(page)
-    await page.route('https://*.tile.openstreetmap.org/**', (route) => route.fulfill({ contentType: 'image/png', body: EMPTY_TILE }))
+    await mockBasemapTiles(page)
 })
 
 test.afterEach(() => {

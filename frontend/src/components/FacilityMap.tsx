@@ -46,6 +46,7 @@ import type { HeatSourceState } from './HeatSourcePanel'
 import FacilityMarkers from './FacilityMarkers'
 import './FacilityMap.css'
 import { API_URL } from '../apiUrl'
+import { BASEMAP } from '../basemap'
 
 const leafletPrefix = Control.Attribution.prototype.options.prefix
 const externalLeafletPrefix = typeof leafletPrefix === 'string'
@@ -646,9 +647,9 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target }: Pr
                     <MapContainer ref={mapRef} attributionControl={false} center={DEFAULT_VIEW.center}
                         zoom={DEFAULT_VIEW.zoom} scrollWheelZoom className="facility-map">
                         <AttributionControl prefix={externalLeafletPrefix} />
-                        <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
+                        <TileLayer attribution={BASEMAP.attribution} className={BASEMAP.className}
                             eventHandlers={{ loading: () => setTileError(false), tileerror: () => setTileError(true) }}
-                            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                            url={BASEMAP.url} />
                         <MapInteractions initialFit={allowInitialFit} ready={facilityState !== null && siteState !== null}
                             facilities={facilities} sites={sites} target={target} onPick={pickingPoint ? pickPoint : null} />
                         {siteFootprint && (
