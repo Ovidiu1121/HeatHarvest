@@ -1,0 +1,16 @@
+[
+  {
+    "filename": "verified_emissions_2025_en.xlsx",
+    "sha256": "8f4e628d9d8d7decb0a9bae4cde067442dec9a25c12ec2a561f52687cfb6b99a",
+    "bytes": 8228376,
+    "bundled": false,
+    "source_url": "https://climate.ec.europa.eu/document/download/53018483-62b3-499e-9ab9-b4a831cc44f4_en?filename=verified_emissions_2025_en.xlsx"
+  },
+  {
+    "filename": "policy_ets_registry_operators_ets_en.xlsx",
+    "sha256": "fb28c0603e742791562fdb3cd422870f57bf80be53e212210cc9759bb1fd23cd",
+    "bytes": 1790735,
+    "bundled": false,
+    "source_url": "https://climate.ec.europa.eu/document/download/ab2c1214-decb-40bc-bb0d-d37f080bdebd_en?filename=policy_ets_registry_operators_ets_en.xlsx"
+  }
+]

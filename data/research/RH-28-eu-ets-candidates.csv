@@ -1,0 +1,10 @@
+facility_id,matched_term,ets_installation_id,installation_name,name_in_emissions_file,account_holder,activity_type,permit_id,permit_status,contact_city,latest_verified_year,latest_verified_emissions_t_co2e,decision
+plo_001,petrobrazi,26,PETROBRAZI,Petrobrazi,OMV PETROM SA,Combustion of fuels,2,ACTIVE,Bucuresti,2025,1008318,confirmed
+plo_002,brazi,26,PETROBRAZI,Petrobrazi,OMV PETROM SA,Combustion of fuels,2,ACTIVE,Bucuresti,2025,1008318,rejected
+plo_002,brazi,292,Centrala de Cogenerare cu Ciclu Combinat- Brazi,C.C.C.C. Brazi,OMV PETROM SA,Combustion of fuels,3,ACTIVE,Bucuresti,2025,1713237,confirmed
+plo_003,brazi,26,PETROBRAZI,Petrobrazi,OMV PETROM SA,Combustion of fuels,2,ACTIVE,Bucuresti,2025,1008318,rejected
+plo_003,termo ploiesti,90,TERMO PLOIESTI SRL,Operator Account,TERMO PLOIESTI SRL,Combustion of fuels,129,ACTIVE,Ploiesti,2025,225083,probable
+plo_003,brazi,292,Centrala de Cogenerare cu Ciclu Combinat- Brazi,C.C.C.C. Brazi,OMV PETROM SA,Combustion of fuels,3,ACTIVE,Bucuresti,2025,1713237,rejected
+plo_004,petrotel,165,SC PETROTEL - LUKOIL SA,PETROTEL-LUKOIL S.A.,PETROTEL-LUKOIL S.A.,Refining of mineral oil,17,ACTIVE,Ploiesti,2025,649170,confirmed
+plo_004,lukoil,283,SC LUKOIL ENERGY&GAS ROMANIA SRL,SC LUKOIL ENERGY&GAS ROMANIA SRL,SC LUKOIL ENERGY&GAS ROMANIA SRL,Combustion of fuels,RO-53-2013,REVOKED,PLOIESTI,2019,90556,related_not_summed
+plo_005,vega,179,Rompetrol Rafinare S.A. - punct de lucru Vega,S.C. Rompetrol Rafinare S.A. - punct de lucru Vega,S.C. ROMPETROL RAFINARE S.A.,Refining of mineral oil,139,ACTIVE,Navodari,2025,45732,confirmed

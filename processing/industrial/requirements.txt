@@ -1,0 +1,2 @@
+# RH-28 EU ETS matching. Only needed to read the Commission Excel files.
+openpyxl==3.1.5
