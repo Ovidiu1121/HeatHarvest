@@ -154,6 +154,7 @@ HeatHarvest can show an assistant that explains the page you are on. It is **off
    - A real model, with a pinned `ASSISTANT_MODEL`:
      - `ASSISTANT_PROVIDER=gemini` with `GEMINI_API_KEY` (from [Google AI Studio](https://aistudio.google.com/apikey)). Gemini has a free tier with daily limits; on it, Google may use what is sent to improve its products. Pick a model the [pricing page](https://ai.google.dev/gemini-api/docs/pricing) lists as free.
      - `ASSISTANT_PROVIDER=openai` with `OPENAI_API_KEY` (paid).
+   - Optional `ASSISTANT_FALLBACK_MODEL`: a second model from the same provider, used when the main one is refused for quota or rate limits (HTTP 429). Gemini's free tier has small daily limits per model.
    - Or `ASSISTANT_PROVIDER=fake` for an offline assistant that answers from the knowledge cards by keyword (development and demos, no key, no cost; it does not understand the question).
    - Optional limits: `ASSISTANT_PER_CLIENT_PER_MINUTE` (10), `ASSISTANT_PER_CLIENT_PER_DAY` (100), `ASSISTANT_DAILY_REQUEST_CAP` (300), `ASSISTANT_TIMEOUT_S` (40), `ASSISTANT_MAX_OUTPUT_TOKENS` (600).
 2. Start the backend with the file:

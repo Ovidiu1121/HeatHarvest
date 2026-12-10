@@ -29,6 +29,10 @@ class SettingsTests(unittest.TestCase):
         self.assertIsNone(load_settings(env).unavailable_reason)
         self.assertIsNone(load_settings({"ASSISTANT_ENABLED": "yes", "ASSISTANT_PROVIDER": "fake"}).unavailable_reason)
 
+    def test_fallback_model_is_optional(self):
+        self.assertIsNone(load_settings({}).fallback_model)
+        self.assertEqual(load_settings({"ASSISTANT_FALLBACK_MODEL": " lite-model "}).fallback_model, "lite-model")
+
     def test_gemini_reads_its_own_key(self):
         env = {"ASSISTANT_ENABLED": "1", "ASSISTANT_PROVIDER": "gemini", "ASSISTANT_MODEL": "gemini-x"}
         self.assertEqual(load_settings({**env, "OPENAI_API_KEY": "sk"}).unavailable_reason, "not_configured")

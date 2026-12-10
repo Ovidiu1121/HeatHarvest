@@ -315,6 +315,43 @@ class OpenAIProviderTests(unittest.TestCase):
         self.assertEqual(seen["body"]["response_format"]["type"], "json_schema")
         self.assertNotIn("store", seen["body"])
 
+    def test_quota_error_switches_to_the_fallback_model(self):
+        models = []
+
+        def handler(request):
+            models.append(json.loads(request.content)["model"])
+            if models[-1] == "test-model":
+                return httpx.Response(429, json={"error": {"message": "quota"}})
+            return self.ok({"answer": "From the backup", "citations": [], "facts_used": [], "scope": "heatharvest"})
+
+        settings = load_settings({**CONFIGURED_OPENAI, "ASSISTANT_FALLBACK_MODEL": "backup-model"})
+        provider = OpenAIProvider(settings, httpx.Client(transport=httpx.MockTransport(handler)))
+        self.assertEqual(provider.complete([]).answer, "From the backup")
+        self.assertEqual(models, ["test-model", "backup-model"])
+
+    def test_quota_error_without_fallback_is_not_retried(self):
+        calls = []
+
+        def handler(request):
+            calls.append(1)
+            return httpx.Response(429)
+
+        with self.assertRaises(ProviderError):
+            self.provider(handler).complete([])
+        self.assertEqual(len(calls), 1)
+
+    def test_other_rejections_do_not_use_the_fallback(self):
+        models = []
+
+        def handler(request):
+            models.append(json.loads(request.content)["model"])
+            return httpx.Response(401)
+
+        settings = load_settings({**CONFIGURED_OPENAI, "ASSISTANT_FALLBACK_MODEL": "backup-model"})
+        with self.assertRaises(ProviderError):
+            OpenAIProvider(settings, httpx.Client(transport=httpx.MockTransport(handler))).complete([])
+        self.assertEqual(models, ["test-model"])
+
     def test_server_error_is_retried_once(self):
         calls = []
 
