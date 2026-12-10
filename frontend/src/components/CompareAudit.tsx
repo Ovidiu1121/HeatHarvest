@@ -14,6 +14,8 @@ import type { Comparison, FacilityComparison } from '../comparison'
 import { formatSourceName, formatSourceStatus } from '../evidence'
 import { screeningNote } from '../screeningCopy'
 import './CompareAudit.css'
+import AskAboutButton from '../assistant/AskAboutButton'
+import { assistantAttributes } from '../assistant/selection'
 
 type Props = {
     apiUrl: string
@@ -61,7 +63,8 @@ export function ComparisonTable({ comparison, onOpenFacility }: { comparison: Co
                 </thead>
                 <tbody>
                     {comparison.facilities.map((facility) => (
-                        <tr key={facility.id} onClick={() => onOpenFacility(facility)}>
+                        <tr key={facility.id} onClick={() => onOpenFacility(facility)}
+                            {...assistantAttributes({ facility: facility.id, component: 'comparison-row' })}>
                             <th scope="row">
                                 <button
                                     type="button"
@@ -75,6 +78,12 @@ export function ComparisonTable({ comparison, onOpenFacility }: { comparison: Co
                                     {facility.name}
                                 </button>
                                 <small>{facility.sector ?? 'Sector not available'}</small>
+                                <AskAboutButton label={`${facility.name} in the comparison`} attachment={{
+                                    text: `${facility.name} (comparison row)`,
+                                    facility_id: facility.id,
+                                    source_component: 'comparison-row',
+                                    label: `Comparison row · ${facility.name}`,
+                                }} />
                             </th>
                             <td className={facility.opportunityScore === null ? 'missing' : undefined}>
                                 {formatPriority(facility.opportunityScore)}

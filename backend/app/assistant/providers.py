@@ -1,0 +1,140 @@
+"""Language-model providers. Only the backend talks to them; requests carry no user identifiers."""
+
+import json
+import logging
+import re
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Protocol
+
+import httpx
+
+from app.assistant.settings import AssistantSettings
+
+logger = logging.getLogger(__name__)
+
+OPENAI_CHAT_URL = "https://api.openai.com/v1/chat/completions"
+
+ANSWER_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "answer": {"type": "string"},
+        "citations": {"type": "array", "items": {"type": "string"}},
+        "facts_used": {"type": "array", "items": {"type": "string"}},
+        "scope": {"type": "string", "enum": ["heatharvest", "off_topic"]},
+    },
+    "required": ["answer", "citations", "facts_used", "scope"],
+    "additionalProperties": False,
+}
+
+
+class ProviderError(Exception):
+    """The provider failed or returned something unusable. The message is safe to log."""
+
+
+class ProviderTimeout(ProviderError):
+    pass
+
+
+class MalformedReply(ProviderError):
+    """The provider answered, but not with the JSON we asked for."""
+
+
+@dataclass
+class ModelReply:
+    answer: str
+    citations: list[str]
+    facts_used: list[str]
+    off_topic: bool = False
+
+
+class Provider(Protocol):
+    def complete(self, messages: list[dict[str, str]]) -> ModelReply: ...
+
+
+def parse_reply(text: str) -> ModelReply:
+    try:
+        data = json.loads(text)
+    except (TypeError, json.JSONDecodeError) as exc:
+        raise MalformedReply("reply was not JSON") from exc
+    if not isinstance(data, dict) or not isinstance(data.get("answer"), str) or not data["answer"].strip():
+        raise MalformedReply("reply had no answer")
+    citations = [item for item in data.get("citations", []) if isinstance(item, str)]
+    facts = [item for item in data.get("facts_used", []) if isinstance(item, str)]
+    return ModelReply(answer=data["answer"].strip(), citations=citations, facts_used=facts,
+                      off_topic=data.get("scope") == "off_topic")
+
+
+class OpenAIProvider:
+    def __init__(self, settings: AssistantSettings, client: httpx.Client | None = None) -> None:
+        self._settings = settings
+        self._client = client or httpx.Client(timeout=settings.timeout_s)
+
+    def complete(self, messages: list[dict[str, str]]) -> ModelReply:
+        body = {
+            "model": self._settings.model,
+            "messages": messages,
+            "max_completion_tokens": self._settings.max_output_tokens,
+            "temperature": 0.2,
+            "response_format": {
+                "type": "json_schema",
+                "json_schema": {"name": "heatharvest_answer", "strict": True, "schema": ANSWER_SCHEMA},
+            },
+            # Ask the provider not to keep the exchange for its own product features.
+            "store": False,
+        }
+        headers = {"Authorization": f"Bearer {self._settings.api_key}"}
+        last_error: ProviderError = ProviderError("no attempt")
+        for attempt in range(2):  # One retry for timeouts and server errors only.
+            try:
+                response = self._client.post(OPENAI_CHAT_URL, json=body, headers=headers)
+            except httpx.TimeoutException:
+                last_error = ProviderTimeout("provider timed out")
+                continue
+            except httpx.HTTPError as exc:
+                last_error = ProviderError(f"provider unreachable ({type(exc).__name__})")
+                continue
+            if response.status_code >= 500:
+                last_error = ProviderError(f"provider error {response.status_code}")
+                continue
+            if response.status_code != 200:
+                # Never echo provider bodies: they can contain account details.
+                raise ProviderError(f"provider rejected the request ({response.status_code})")
+            try:
+                payload = response.json()
+                usage = payload.get("usage") or {}
+                logger.info("assistant provider usage prompt=%s completion=%s",
+                            usage.get("prompt_tokens"), usage.get("completion_tokens"))
+                return parse_reply(payload["choices"][0]["message"]["content"])
+            except (KeyError, IndexError, TypeError, ValueError) as exc:
+                raise MalformedReply("provider reply had an unexpected shape") from exc
+        raise last_error
+
+
+class FakeProvider:
+    """Offline provider for development, tests and demos without a key (ASSISTANT_PROVIDER=fake).
+
+    It answers with the first paragraph of the best matching knowledge card in the prompt, so it never
+    invents numbers and never calls the network.
+    """
+
+    _CARD = re.compile(r"^\[(kb:[a-z0-9-]+)\] (.+)\n(.+)$", re.M)
+
+    def complete(self, messages: list[dict[str, str]]) -> ModelReply:
+        prompt = messages[1]["content"] if len(messages) > 1 else ""
+        cards = [match.groups() for match in self._CARD.finditer(prompt)]
+        topical = [card for card in cards if card[0] != "kb:house-rules"]
+        if not topical:
+            return ModelReply("I can only explain HeatHarvest data and how to use the platform.", [], [],
+                              off_topic=True)
+        card_id, title, first_paragraph = topical[0]
+        return ModelReply(f"{title}: {first_paragraph}", [card_id], [])
+
+
+ProviderFactory = Callable[[AssistantSettings], Provider]
+
+
+def default_provider_factory(settings: AssistantSettings) -> Provider:
+    if settings.provider == "fake":
+        return FakeProvider()
+    return OpenAIProvider(settings)

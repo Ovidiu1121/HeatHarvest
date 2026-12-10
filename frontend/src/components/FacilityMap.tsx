@@ -47,6 +47,7 @@ import FacilityMarkers from './FacilityMarkers'
 import './FacilityMap.css'
 import { API_URL } from '../apiUrl'
 import { BASEMAP } from '../basemap'
+import { useAssistantContext } from '../assistant/useAssistantContext'
 
 const leafletPrefix = Control.Attribution.prototype.options.prefix
 const externalLeafletPrefix = typeof leafletPrefix === 'string'
@@ -241,6 +242,19 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target }: Pr
     const panelView = resolvePanelView({
         point: !!point, consumer: !!selectedConsumer, site: !!selectedSite, plantSelected: !!selected, plantDetailsOpen,
     })
+    // The assistant sees ids only, and only while Explore is open (this map stays mounted on other pages).
+    useAssistantContext('explore-map', {
+        facility_id: selectedId || null,
+        consumer_id: selectedConsumer?.id ?? null,
+        site_id: selectedSite?.properties.candidate_id ?? null,
+        point: point ? [point[0], point[1]] : null,
+        filters: { layer, consumer_radius_km: consumerRadius, site_radius_km: siteRadius },
+        labels: {
+            facility: selected?.name,
+            consumer: selectedConsumer?.name,
+            site: selectedSite ? `${selectedSite.properties.land_use ?? 'land'}${selectedSite.properties.area_ha === null ? '' : ` · ${selectedSite.properties.area_ha.toFixed(1)} ha`}` : undefined,
+        },
+    }, { scope: 'explore' })
     const viewKey = `${panelView}:${point?.join(',') ?? selectedConsumer?.id ?? selectedSite?.properties.candidate_id ?? selectedId}`
     // Deeper views slide in from the right, going back slides in from the left.
     const [shownView, setShownView] = useState<{ key: string, kind: typeof panelView, direction: PanelDirection }>(

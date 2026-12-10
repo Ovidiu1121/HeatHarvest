@@ -8,6 +8,11 @@ import type { FacilityComparison } from './comparison'
 import { API_URL } from './apiUrl'
 import { readUrlState, writeUrlState } from './urlState'
 import type { Page } from './urlState'
+import AssistantProvider from './assistant/AssistantProvider'
+import AssistantBoundary from './assistant/AssistantBoundary'
+import AssistantPagePublisher from './assistant/AssistantPagePublisher'
+import AssistantUiLoader from './assistant/AssistantUiLoader'
+import './assistant/Assistant.css'
 
 const ThermalDashboard = lazy(() => import('./components/ThermalDashboard'))
 const CompareAudit = lazy(() => import('./components/CompareAudit'))
@@ -81,6 +86,7 @@ function App() {
 
   const icons = { Explore: 'map', 'Opportunity Analysis': 'chart', 'Compare & Audit': 'table' } as const
   return (
+    <AssistantProvider apiUrl={API_URL}>
     <div className="app">
       <a className="skip-link" href={activePage === 'Explore' ? '#explore-map' : '#main'}>Skip to workspace</a>
       <header className="header">
@@ -125,7 +131,14 @@ function App() {
           )}
         </Suspense>
       </main>
+
+      {/* The assistant sits outside <main>, so it survives page switches and never re-mounts page content. */}
+      <AssistantBoundary>
+        <AssistantPagePublisher page={activePage} facilityId={selectedFacilityId} />
+        <AssistantUiLoader />
+      </AssistantBoundary>
     </div>
+    </AssistantProvider>
   )
 }
 

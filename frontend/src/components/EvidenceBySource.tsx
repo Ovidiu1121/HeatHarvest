@@ -10,6 +10,7 @@ import {
     formatSourceName,
 } from '../evidence'
 import type { EvidenceCohort, FacilityEvidence, SourceEvidence, ValueClass } from '../evidence'
+import { assistantAttributes } from '../assistant/selection'
 import { screeningNote } from '../screeningCopy'
 import './EvidenceBySource.css'
 
@@ -111,7 +112,7 @@ export function SourceCard({ source }: { source: SourceEvidence }) {
     const hasValues = source.cohorts.some((cohort) => cohort.values.some((item) => item.value !== null))
     const empty = !source.invalid && source.availability === 'complete' && source.cohorts.length === 0
     return (
-        <article className="evidence-card" aria-label={`${name} evidence`}>
+        <article className="evidence-card" aria-label={`${name} evidence`} {...assistantAttributes({ source: source.id, component: 'evidence-card' })}>
             <header>
                 <h3>{name}</h3>
                 <StatusTag
@@ -145,7 +146,8 @@ export function ReportedCard({ reported }: { reported: ReportedEnergy | null }) 
     const hasValues = values.some((item) => item.value !== null)
 
     return (
-        <article className="evidence-card" aria-label="Reported energy data">
+        <article className="evidence-card" aria-label="Reported energy data"
+            {...assistantAttributes({ source: 'reported', metric: 'reported_energy', component: 'evidence-card' })}>
             <header>
                 <h3>Reported energy data</h3>
                 <StatusTag available={hasValues} label={hasValues ? 'Available' : 'Not reported'} />
