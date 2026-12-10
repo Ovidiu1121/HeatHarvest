@@ -151,7 +151,10 @@ HeatHarvest can show an assistant that explains the page you are on. It is **off
 
 1. Copy `backend/.env.example` to `backend/.env` (git ignores it) and set the values:
    - `ASSISTANT_ENABLED=true` turns it on. `false` is the kill switch: set it and restart the backend.
-   - `ASSISTANT_PROVIDER=openai` with `OPENAI_API_KEY` and a pinned `ASSISTANT_MODEL`, or `ASSISTANT_PROVIDER=fake` for an offline assistant that answers from the knowledge cards (development and demos, no key, no cost).
+   - A real model, with a pinned `ASSISTANT_MODEL`:
+     - `ASSISTANT_PROVIDER=gemini` with `GEMINI_API_KEY` (from [Google AI Studio](https://aistudio.google.com/apikey)). Gemini has a free tier with daily limits; on it, Google may use what is sent to improve its products. Pick a model the [pricing page](https://ai.google.dev/gemini-api/docs/pricing) lists as free.
+     - `ASSISTANT_PROVIDER=openai` with `OPENAI_API_KEY` (paid).
+   - Or `ASSISTANT_PROVIDER=fake` for an offline assistant that answers from the knowledge cards by keyword (development and demos, no key, no cost; it does not understand the question).
    - Optional limits: `ASSISTANT_PER_CLIENT_PER_MINUTE` (10), `ASSISTANT_PER_CLIENT_PER_DAY` (100), `ASSISTANT_DAILY_REQUEST_CAP` (300), `ASSISTANT_TIMEOUT_S` (20), `ASSISTANT_MAX_OUTPUT_TOKENS` (600).
 2. Start the backend with the file:
 
@@ -160,16 +163,16 @@ cd backend
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --env-file .env
 ```
 
-The key stays on the backend; never put it in a `VITE_*` variable. The account owner should also set a spending limit in the provider's dashboard. A question costs well under one US cent at "mini" model prices (see the cost section of the design document). The API contract has an "AI assistant" section, and `docs/future/AI-Assistant-Implementation-Prompt.md` has the design.
+The key stays on the backend; never put it in a `VITE_*` variable. On a paid account, the owner should also set a spending limit in the provider's dashboard; a question costs well under one US cent at "mini" or "flash" model prices (see the cost section of the design document). The API contract has an "AI assistant" section, and `docs/future/AI-Assistant-Implementation-Prompt.md` has the design.
 
-The assistant's backend tests use a fake provider. A test against the real provider is skipped unless you opt in, and it costs a few cents:
+The assistant's backend tests use a fake provider. A test against the real provider is skipped unless you opt in, and it uses the provider's quota (a few cents on a paid account):
 
 ```powershell
 cd backend
 $env:ASSISTANT_INTEGRATION = "1"; .\.venv\Scripts\python.exe -m unittest tests.test_assistant_api
 ```
 
-It also needs `OPENAI_API_KEY` and `ASSISTANT_MODEL` in the environment.
+It also needs `ASSISTANT_PROVIDER`, that provider's key and `ASSISTANT_MODEL` in the environment.
 
 ## Data and satellite pipeline
 

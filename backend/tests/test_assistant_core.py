@@ -29,6 +29,13 @@ class SettingsTests(unittest.TestCase):
         self.assertIsNone(load_settings(env).unavailable_reason)
         self.assertIsNone(load_settings({"ASSISTANT_ENABLED": "yes", "ASSISTANT_PROVIDER": "fake"}).unavailable_reason)
 
+    def test_gemini_reads_its_own_key(self):
+        env = {"ASSISTANT_ENABLED": "1", "ASSISTANT_PROVIDER": "gemini", "ASSISTANT_MODEL": "gemini-x"}
+        self.assertEqual(load_settings({**env, "OPENAI_API_KEY": "sk"}).unavailable_reason, "not_configured")
+        settings = load_settings({**env, "GEMINI_API_KEY": "gm-secret"})
+        self.assertIsNone(settings.unavailable_reason)
+        self.assertNotIn("gm-secret", repr(settings))
+
     def test_key_never_in_repr(self):
         settings = load_settings({"ASSISTANT_ENABLED": "true", "OPENAI_API_KEY": "sk-secret-123", "ASSISTANT_MODEL": "m"})
         self.assertNotIn("sk-secret-123", repr(settings))

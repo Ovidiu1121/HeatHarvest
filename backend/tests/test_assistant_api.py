@@ -295,6 +295,26 @@ class OpenAIProviderTests(unittest.TestCase):
         self.assertLessEqual(seen["body"]["temperature"], 0.3)
         self.assertEqual(seen["body"]["response_format"]["type"], "json_schema")
 
+    def test_gemini_uses_its_endpoint_and_key(self):
+        seen = {}
+
+        def handler(request):
+            seen["url"] = str(request.url)
+            seen["auth"] = request.headers["authorization"]
+            seen["body"] = json.loads(request.content)
+            return self.ok({"answer": "Hi", "citations": [], "facts_used": [], "scope": "heatharvest"})
+
+        settings = load_settings({"ASSISTANT_ENABLED": "true", "ASSISTANT_PROVIDER": "gemini",
+                                  "GEMINI_API_KEY": "gm-test-key", "OPENAI_API_KEY": "sk-other",
+                                  "ASSISTANT_MODEL": "gemini-test"})
+        provider = OpenAIProvider(settings, httpx.Client(transport=httpx.MockTransport(handler)))
+        self.assertEqual(provider.complete([{"role": "user", "content": "q"}]).answer, "Hi")
+        self.assertTrue(seen["url"].startswith("https://generativelanguage.googleapis.com/"))
+        self.assertEqual(seen["auth"], "Bearer gm-test-key")
+        self.assertEqual(seen["body"]["model"], "gemini-test")
+        self.assertEqual(seen["body"]["response_format"]["type"], "json_schema")
+        self.assertNotIn("store", seen["body"])
+
     def test_server_error_is_retried_once(self):
         calls = []
 
@@ -346,15 +366,17 @@ class OpenAIProviderTests(unittest.TestCase):
         self.assertTrue(reply.off_topic)
 
 
-@unittest.skipUnless(os.environ.get("ASSISTANT_INTEGRATION") == "1" and os.environ.get("OPENAI_API_KEY"),
-                     "Real-provider test: set ASSISTANT_INTEGRATION=1, OPENAI_API_KEY and ASSISTANT_MODEL to run it.")
+@unittest.skipUnless(os.environ.get("ASSISTANT_INTEGRATION") == "1"
+                     and (os.environ.get("OPENAI_API_KEY") or os.environ.get("GEMINI_API_KEY")),
+                     "Real-provider test: set ASSISTANT_INTEGRATION=1, ASSISTANT_PROVIDER, its key and ASSISTANT_MODEL.")
 class RealProviderIntegrationTests(unittest.TestCase):
     """Opt-in only. Costs a few cents; never runs in CI."""
 
     def test_golden_questions_pass_the_guard(self):
         original = (assistant.state.settings, assistant.state.provider_factory)
         self.addCleanup(assistant.configure, assistant.state.data, original[0], original[1])
-        settings = load_settings({**os.environ, "ASSISTANT_ENABLED": "true", "ASSISTANT_PROVIDER": "openai"})
+        provider = os.environ.get("ASSISTANT_PROVIDER") or ("gemini" if os.environ.get("GEMINI_API_KEY") else "openai")
+        settings = load_settings({**os.environ, "ASSISTANT_ENABLED": "true", "ASSISTANT_PROVIDER": provider})
         self.assertIsNone(settings.unavailable_reason, "ASSISTANT_MODEL is required too")
         assistant.configure(assistant.state.data, settings=settings, provider_factory=assistant.default_provider_factory)
         client = TestClient(app)
