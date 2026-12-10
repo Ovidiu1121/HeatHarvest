@@ -22,6 +22,14 @@ class OpportunityReportTests(unittest.TestCase):
     def setUp(self):
         self.client = self.enterContext(TestClient(app))
 
+    def test_lists_the_report_audit_firms_for_the_interface(self):
+        response = self.client.get("/energy-audit-firms")
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertRegex(body["checked"], r"^\d{4}-\d{2}-\d{2}$")
+        self.assertEqual([firm["name"] for firm in body["firms"]], ["TÜV SÜD România", "TESROM (Total Energy Solutions SRL)"])
+        self.assertTrue(all(firm["url"].startswith("https://") and firm["service"] for firm in body["firms"]))
+
     def _read_report(self, facility_id, body):
         response = self.client.post(REPORT_PATH.format(facility_id=facility_id), json=body)
         self.assertEqual(response.status_code, 200, response.text[:200])

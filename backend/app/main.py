@@ -31,7 +31,7 @@ from app.services.development_sites import (
 )
 from app.services.evidence import get_facility_evidence
 from app.services.heat_sources import find_heat_sources
-from app.services.opportunity_report import build_opportunity_report
+from app.services.opportunity_report import AUDIT_FIRMS, AUDIT_FIRMS_CHECKED, build_opportunity_report
 from app.services.ranking import RADIUS_KM, ConsumerInventory, match_consumers
 from app.services.scenario import simulate_energy_scenario
 
@@ -308,6 +308,26 @@ def _published_thermal_observations(facility: Facility) -> dict:
         "count": len(observations),
         "observations": observations
     }
+
+
+class AuditFirm(BaseModel):
+    name: str
+    service: str
+    url: str
+
+
+class AuditFirms(BaseModel):
+    checked: str
+    firms: list[AuditFirm]
+
+
+@app.get("/energy-audit-firms")
+def get_energy_audit_firms() -> AuditFirms:
+    """The example on-site energy audit firms named in the report's next-step section."""
+    return AuditFirms(
+        checked=AUDIT_FIRMS_CHECKED,
+        firms=[AuditFirm(name=name, service=service, url=url) for name, service, url in AUDIT_FIRMS],
+    )
 
 
 class OpportunityReportRequest(BaseModel):

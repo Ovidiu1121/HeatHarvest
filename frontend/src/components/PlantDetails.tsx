@@ -1,5 +1,6 @@
 import type { Facility } from '../consumerMatching'
 import type { PlantTab } from '../exploreList'
+import AuditFirms from './AuditFirms'
 import RankingSummary from './ConsumerMatchPanel'
 import { FacilityEvidenceSection, FacilityOverviewFields } from './FacilityProfile'
 import QuickReportButton from './QuickReportButton'
@@ -40,7 +41,14 @@ function PlantDetails({ facility, tab, onTab, onOpenThermalEvidence, apiUrl }: P
                     ),
                 },
                 { id: 'evidence', label: 'Evidence', content: <FacilityEvidenceSection facility={facility} /> },
-                { id: 'report', label: 'Report', content: <ReportDownload key={facility.id} facilityId={facility.id} apiUrl={apiUrl} /> },
+                {
+                    id: 'report', label: 'Report', content: (
+                        <>
+                            <ReportDownload key={facility.id} facilityId={facility.id} apiUrl={apiUrl} />
+                            <AuditFirms apiUrl={apiUrl} />
+                        </>
+                    ),
+                },
             ]}
         />
     )
