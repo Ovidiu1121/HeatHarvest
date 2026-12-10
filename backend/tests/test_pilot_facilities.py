@@ -22,7 +22,7 @@ SCENARIO = {"thermal_power_mw": 2.5, "hours_per_year": 4000,
 REPORT_SECTIONS = (
     "1. Facility profile", "2. Landsat surface temperature evidence",
     "3. Consumer matching and geographic ranking", "4. Energy scenario",
-    "5. Public sources and next steps",
+    "5. Public sources", "6. Next step: on-site energy audit",
 )
 OBSERVATIONS_APPENDIX = "Appendix · Published Landsat observations"
 

@@ -529,3 +529,33 @@ test.describe('consumer filters', () => {
         await expect(page.getByRole('button', { name: /^Consumer filters/ })).toContainText('3')
     })
 })
+
+test('the report is one click away on the facility overview and on Opportunity Analysis', async ({ page, request }) => {
+    const facilities = (await getJson<{ facilities: Facility[] }>(request, '/facilities')).facilities
+    const facility = facilities[0]
+    const filename = `heatharvest-${facility.facility_id}-opportunity-report.pdf`
+    const quickDownload = async (scope: ReturnType<Page['locator']>) => {
+        const [report, download] = await Promise.all([
+            page.waitForRequest((sent) => sent.method() === 'POST' && sent.url().endsWith('/opportunity-report')),
+            page.waitForEvent('download'),
+            scope.getByRole('button', { name: 'Download PDF report' }).click(),
+        ])
+        expect(report.postDataJSON()).toEqual({})
+        expect(download.suggestedFilename()).toBe(filename)
+        const pdf = await readFile(await download.path())
+        expect(pdf.subarray(0, 5).toString('latin1')).toBe('%PDF-')
+    }
+
+    await openExplore(page, facilities)
+    await facilityMarker(page, facility.facility_id).press('Enter')
+    await page.getByRole('region', { name: `Facility profile for ${facility.name}` }).getByRole('button', { name: 'Details' }).click()
+    const details = page.getByRole('region', { name: `Facility details for ${facility.name}` })
+    await expect(details.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true')
+    await expect(details.getByText('To include your own scenario, use the Report tab.')).toBeVisible()
+    await quickDownload(details)
+
+    await details.getByRole('button', { name: 'See Thermal Evidence' }).click()
+    const header = page.locator('.analysis-header')
+    await expect(header.getByLabel('Industrial facility')).toHaveValue(facility.facility_id)
+    await quickDownload(header)
+})

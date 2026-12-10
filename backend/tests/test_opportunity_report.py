@@ -85,6 +85,21 @@ class OpportunityReportTests(unittest.TestCase):
             self.assertIn(match["name"], consumer_text)
             self.assertIn(match["source_url"], public_urls)
 
+    def test_report_points_to_an_on_site_energy_audit(self):
+        from app.services.opportunity_report import AUDIT_FIRMS
+
+        document, text = self._read_report("plo_001", {})
+        self.assertIn("6. Next step: on-site energy audit", text)
+        self.assertIn("Law 121/2014", text)
+        self.assertIn("not HeatHarvest partners", text)
+        self.assertLess(text.index("6. Next step: on-site energy audit"),
+                        text.index("Appendix · Published Landsat observations"))
+        annotations = [ref.get_object() for page in document.pages for ref in page.get("/Annots", [])]
+        public_urls = [entry["/A"]["/URI"] for entry in annotations if "/URI" in entry.get("/A", {})]
+        for name, _, url in AUDIT_FIRMS:
+            self.assertIn(name, text)
+            self.assertIn(url, public_urls)
+
     def test_unpublished_observations_are_labeled_unavailable(self):
         # All pilot facilities are published since RH-41; simulate an unpublished one.
         facilities = [

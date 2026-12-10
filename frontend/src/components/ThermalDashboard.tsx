@@ -11,6 +11,7 @@ import { API_URL } from '../apiUrl'
 import AskAboutButton from '../assistant/AskAboutButton'
 import { useAssistantContext } from '../assistant/useAssistantContext'
 import { metricAttachment, metricAttributes } from '../assistant/selection'
+import QuickReportButton from './QuickReportButton'
 
 type Facility = {
     facility_id: string
@@ -183,6 +184,9 @@ function ThermalDashboard({ facilityId = '', onSelectFacility }: Props) {
                         ))}
                     </select>
                 </div>
+                {selectedId && (
+                    <QuickReportButton key={selectedId} facilityId={selectedId} apiUrl={API_URL} />
+                )}
             </header>
             {facilities === null && !error && <p role="status">Loading facilities…</p>}
             {facilities?.length === 0 && <p role="status">No pilot facilities are available.</p>}

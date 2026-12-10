@@ -35,6 +35,15 @@ FONT_DIR = Path(__file__).resolve().parents[1] / "assets" / "fonts"
 PILOT_DIR = Path(__file__).resolve().parents[3] / "data" / "pilot"
 FACILITY_SOURCES = PILOT_DIR / "facilities.csv"
 PDF_LOCK = Lock()
+# Examples for the "on-site energy audit" next step. Each firm's own page says it performs energy audits for
+# industrial operators in Romania (checked 2026-12-10). They are not partners and have not reviewed any report.
+AUDIT_FIRMS = (
+    ("TÜV SÜD România", "Electrical, thermal and complex energy audits and energy balances for industrial consumers",
+     "https://www.tuvsud.com/ro-ro/industrii/energie/eficienta-energetica/audituri-si-bilanturi-energetice"),
+    ("TESROM (Total Energy Solutions SRL)", "Complex energy audits for industrial operators of all categories",
+     "https://tesrom.ro/audit-energetic-industrial/"),
+)
+AUDIT_FIRMS_CHECKED = "2026-12-10"
 logger = logging.getLogger(__name__)
 
 
@@ -293,7 +302,7 @@ def _render(facility, sources, verified_perimeter_url, published, scenario):
         table(("Assumption or model output", "Value"), rows, (0.58, 0.42))
         text("Delivered energy = assumed thermal power × operating hours × delivered fraction. The scenario excludes investment and operating costs, net savings, and project feasibility.")
 
-    text("5. Public sources and next steps", heading)
+    text("5. Public sources", heading)
     aoi = metadata.get("aoi")
     perimeter_url = aoi.get("perimeter_source") if isinstance(aoi, dict) else None
     source_rows = [("Facility identification", sources.get("source_url"))]
@@ -313,8 +322,25 @@ def _render(facility, sources, verified_perimeter_url, published, scenario):
         text(f"The pilot team visually checked the coordinate point on {coordinate_check[1]}.")
     if analysis.valid_observations:
         text("Satellite data: USGS Landsat 8/9 Collection 2 Level 2. Built-up reference classification: ESA WorldCover 2021.")
-    text("Measure heat-stream temperatures and flow rates on site, and confirm operating hours and seasonal availability.")
-    text("Verify consumer heat demand, delivery temperature and seasonal load. Then assess the connection route, scale and costs.")
+
+    text("6. Next step: on-site energy audit", heading)
+    text("This report screens the site from public and satellite data. Whether heat can be recovered can only be "
+         "established on site. An industrial energy audit should:")
+    for step in (
+        "measure heat-stream temperatures and flow rates, and confirm operating hours and seasonal availability;",
+        "verify the heat demand, delivery temperature and seasonal load of nearby consumers;",
+        "then assess the connection route, scale and costs.",
+    ):
+        story.append(Paragraph(escape(step), body, bulletText="•"))
+    text("In Romania, Law 121/2014 on energy efficiency requires large energy consumers to have an energy audit "
+         "every four years, carried out by an auditor or energy services company authorised under the law. "
+         "An existing audit for this site may already contain some of these measurements.")
+    table(("Examples of firms offering industrial energy audits in Romania", "Service"), [
+        (Paragraph(_source_markup(url, name), cell), service) for name, service, url in AUDIT_FIRMS
+    ], (0.42, 0.58))
+    text(f"For information only, as listed on each firm's website on {AUDIT_FIRMS_CHECKED}. These firms are not "
+         "HeatHarvest partners and have not reviewed this report. Other authorised auditors exist; check the "
+         "auditor's authorisation before engaging.", small)
 
     if published:
         story.append(PageBreak())

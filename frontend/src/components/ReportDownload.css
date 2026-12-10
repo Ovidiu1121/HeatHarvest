@@ -108,3 +108,62 @@
     margin: 6px 0 0;
     padding-left: 18px;
 }
+
+/* Quick "Download PDF report" button: on the Explore facility overview and the Opportunity Analysis header. */
+.quick-report {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+}
+
+.quick-report-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 1px solid var(--border-eco);
+    border-radius: var(--radius-sm);
+    background: var(--bg-eco-action);
+    color: var(--text-primary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.quick-report-button .icon {
+    width: 16px;
+    height: 16px;
+}
+
+.quick-report-button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.quick-report-button:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+}
+
+.quick-report-hint {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.quick-report-error {
+    margin: 0;
+    color: var(--accent-error);
+    font-size: 0.85em;
+}
+
+.facility-profile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px 12px;
+    margin-top: 12px;
+}
+
+.facility-profile-actions .facility-profile-action {
+    margin-top: 0;
+}
