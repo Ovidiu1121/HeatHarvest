@@ -356,6 +356,17 @@ class OpenAIProviderTests(unittest.TestCase):
         with self.assertRaises(ProviderTimeout):
             self.provider(handler).complete([])
 
+    def test_timeout_is_not_retried(self):
+        calls = []
+
+        def handler(request):
+            calls.append(1)
+            raise httpx.ReadTimeout("slow", request=request)
+
+        with self.assertRaises(ProviderTimeout):
+            self.provider(handler).complete([])
+        self.assertEqual(len(calls), 1)
+
     def test_malformed_replies(self):
         for content in ("not json", json.dumps({"answer": ""}), json.dumps([1])):
             with self.subTest(content=content), self.assertRaises(MalformedReply):

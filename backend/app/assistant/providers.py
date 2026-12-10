@@ -99,12 +99,12 @@ class OpenAIProvider:
         body = self._body(messages)
         headers = {"Authorization": f"Bearer {self._settings.api_key}"}
         last_error: ProviderError = ProviderError("no attempt")
-        for attempt in range(2):  # One retry for timeouts and server errors only.
+        for attempt in range(2):  # One retry for server errors and dropped connections only.
             try:
                 response = self._client.post(self._url, json=body, headers=headers)
-            except httpx.TimeoutException:
-                last_error = ProviderTimeout("provider timed out")
-                continue
+            except httpx.TimeoutException as exc:
+                # A slow model is usually still slow a moment later; retrying would only double the wait.
+                raise ProviderTimeout("provider timed out") from exc
             except httpx.HTTPError as exc:
                 last_error = ProviderError(f"provider unreachable ({type(exc).__name__})")
                 continue

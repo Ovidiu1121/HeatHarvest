@@ -155,7 +155,7 @@ HeatHarvest can show an assistant that explains the page you are on. It is **off
      - `ASSISTANT_PROVIDER=gemini` with `GEMINI_API_KEY` (from [Google AI Studio](https://aistudio.google.com/apikey)). Gemini has a free tier with daily limits; on it, Google may use what is sent to improve its products. Pick a model the [pricing page](https://ai.google.dev/gemini-api/docs/pricing) lists as free.
      - `ASSISTANT_PROVIDER=openai` with `OPENAI_API_KEY` (paid).
    - Or `ASSISTANT_PROVIDER=fake` for an offline assistant that answers from the knowledge cards by keyword (development and demos, no key, no cost; it does not understand the question).
-   - Optional limits: `ASSISTANT_PER_CLIENT_PER_MINUTE` (10), `ASSISTANT_PER_CLIENT_PER_DAY` (100), `ASSISTANT_DAILY_REQUEST_CAP` (300), `ASSISTANT_TIMEOUT_S` (20), `ASSISTANT_MAX_OUTPUT_TOKENS` (600).
+   - Optional limits: `ASSISTANT_PER_CLIENT_PER_MINUTE` (10), `ASSISTANT_PER_CLIENT_PER_DAY` (100), `ASSISTANT_DAILY_REQUEST_CAP` (300), `ASSISTANT_TIMEOUT_S` (40), `ASSISTANT_MAX_OUTPUT_TOKENS` (600).
 2. Start the backend with the file:
 
 ```powershell

@@ -43,7 +43,7 @@ class SettingsTests(unittest.TestCase):
 
     def test_bad_numbers_fall_back_and_are_clamped(self):
         settings = load_settings({"ASSISTANT_TIMEOUT_S": "abc", "ASSISTANT_DAILY_REQUEST_CAP": "0"})
-        self.assertEqual(settings.timeout_s, 20)
+        self.assertEqual(settings.timeout_s, 40)
         self.assertEqual(settings.daily_request_cap, 1)
 
 
