@@ -114,21 +114,43 @@ class OpenAIProvider:
 class FakeProvider:
     """Offline provider for development, tests and demos without a key (ASSISTANT_PROVIDER=fake).
 
-    It answers with the first paragraph of the best matching knowledge card in the prompt, so it never
-    invents numbers and never calls the network.
+    It does not understand the question: it answers with the opening of the best matching knowledge
+    card in the prompt, so it never invents numbers and never calls the network.
     """
 
-    _CARD = re.compile(r"^\[(kb:[a-z0-9-]+)\] (.+)\n(.+)$", re.M)
+    _HEADER = re.compile(r"^\[(kb:[a-z0-9-]+)\] .+$", re.M)
+
+    @classmethod
+    def _cards(cls, prompt: str) -> list[tuple[str, str]]:
+        start = prompt.find("KNOWLEDGE:\n")
+        if start < 0:
+            return []
+        block = prompt[start + len("KNOWLEDGE:\n"):]
+        # The knowledge block ends where the next prompt section begins.
+        end = re.search(r"\n\n(?:CONTEXT PROBLEMS:|<untrusted_|LANGUAGE HINT:)", block)
+        block = block[:end.start()] if end else block
+        headers = list(cls._HEADER.finditer(block))
+        return [(header.group(1), block[header.end():headers[i + 1].start() if i + 1 < len(headers) else len(block)].strip())
+                for i, header in enumerate(headers)]
+
+    @staticmethod
+    def _opening(body: str) -> str:
+        """The first paragraph, plus the next one when the first introduces it (ends with a colon)."""
+        paragraphs = [part.strip() for part in re.split(r"\n\s*\n", body) if part.strip()]
+        if not paragraphs:
+            return ""
+        if paragraphs[0].endswith(":") and len(paragraphs) > 1:
+            return f"{paragraphs[0]}\n\n{paragraphs[1]}"
+        return paragraphs[0]
 
     def complete(self, messages: list[dict[str, str]]) -> ModelReply:
         prompt = messages[1]["content"] if len(messages) > 1 else ""
-        cards = [match.groups() for match in self._CARD.finditer(prompt)]
-        topical = [card for card in cards if card[0] != "kb:house-rules"]
+        topical = [card for card in self._cards(prompt) if card[0] != "kb:house-rules" and card[1]]
         if not topical:
             return ModelReply("I can only explain HeatHarvest data and how to use the platform.", [], [],
                               off_topic=True)
-        card_id, title, first_paragraph = topical[0]
-        return ModelReply(f"{title}: {first_paragraph}", [card_id], [])
+        card_id, body = topical[0]
+        return ModelReply(self._opening(body), [card_id], [])
 
 
 ProviderFactory = Callable[[AssistantSettings], Provider]

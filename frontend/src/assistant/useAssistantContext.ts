@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect } from 'react'
-import type { AssistantStatus, Citation, AssistantError } from './assistantApi'
+import type { AssistantStatus, AssistantError } from './assistantApi'
 import type { AssistantPage, Attachment, ContextSlice, MergedContext } from './assistantContext'
 
 export type ChatMessage = {
@@ -9,7 +9,6 @@ export type ChatMessage = {
     // The context the question was asked with; later context changes never rewrite it.
     contextLabel: string
     status?: 'ok' | 'fallback' | 'refused'
-    citations?: Citation[]
     error?: AssistantError
     // For a failed answer: the question to send again.
     retryOf?: string

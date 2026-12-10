@@ -76,24 +76,31 @@ def _words(text: str) -> set[str]:
     return set(re.findall(r"[a-z0-9]+", folded))
 
 
+def _topic_score(card: Card, words: set[str]) -> int:
+    score = 0
+    for topic in card.topics:
+        topic_words = _words(topic)
+        if len(topic_words) > 1 and topic_words <= words:
+            score += 2
+        elif len(topic_words) == 1:
+            (word,) = topic_words
+            # Prefix match for inflected forms (scor -> scorul, consumer -> consumers).
+            if word in words or (len(word) >= 4 and any(w.startswith(word) for w in words)):
+                score += 1
+    return score
+
+
 def route(question: str, hints: list[str], available: dict[str, Card] | None = None) -> list[Card]:
     """Pick the cards whose topics best match the question and context hints, house rules first."""
     available = available if available is not None else cards()
-    words = _words(question) | _words(" ".join(hints))
+    # The question counts twice as much as the context hints (selected text, metric), so a
+    # selection about one topic does not outweigh what was actually asked.
+    question_words, hint_words = _words(question), _words(" ".join(hints))
     scored = []
     for card in available.values():
         if card.id == ALWAYS_INCLUDED:
             continue
-        score = 0
-        for topic in card.topics:
-            topic_words = _words(topic)
-            if len(topic_words) > 1 and topic_words <= words:
-                score += 2
-            elif len(topic_words) == 1:
-                (word,) = topic_words
-                # Prefix match for inflected forms (scor -> scorul, consumer -> consumers).
-                if word in words or (len(word) >= 4 and any(w.startswith(word) for w in words)):
-                    score += 1
+        score = 2 * _topic_score(card, question_words) + _topic_score(card, hint_words)
         if score:
             scored.append((score, card.id, card))
     scored.sort(key=lambda item: (-item[0], item[1]))

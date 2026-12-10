@@ -126,7 +126,8 @@ def post_message(body: AssistantRequest, request: Request) -> AssistantResponse:
 
     resolved = resolve_context(body.context, state.data)
     selection = body.context.selection
-    hints = [body.context.page, body.context.metric_id or "", selection.text if selection else "",
+    # The page name is not a topic: counting it sent every question on a page to the navigation card.
+    hints = [body.context.metric_id or "", selection.text if selection else "",
              selection.metric_id or "" if selection else ""]
     cards = route(body.message, hints)
     user_texts = [body.message, *(turn.content for turn in body.history if turn.role == "user")]

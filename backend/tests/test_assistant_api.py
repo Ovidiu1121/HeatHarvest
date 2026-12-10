@@ -186,6 +186,20 @@ class AssistantApiTests(unittest.TestCase):
         self.assertEqual(data["status"], "ok")
         self.assertEqual(data["citations"][0]["id"], "kb:ecostress")
 
+    def test_fake_provider_follows_the_selection_not_the_page(self):
+        caption = ("Each point compares the facility’s high-end surface temperature with nearby built-up land "
+                   "on the same date.")
+        payload = body("what does this mean?", facility_id="plo_001",
+                       selection={"text": caption, "source_component": "text"})
+        data = self.post(payload).json()
+        self.assertEqual(data["citations"][0]["id"], "kb:p99")
+
+    def test_fake_provider_keeps_the_list_an_opening_line_introduces(self):
+        data = self.post(body("How do I navigate between pages?")).json()
+        self.assertEqual(data["citations"][0]["id"], "kb:platform")
+        self.assertTrue(data["answer"].startswith("HeatHarvest has three pages"))
+        self.assertIn("**Compare & Audit**", data["answer"])
+
     # --- prompt contents --------------------------------------------------------------------------------
 
     def test_untrusted_text_is_fenced_and_cannot_close_its_fence(self):
