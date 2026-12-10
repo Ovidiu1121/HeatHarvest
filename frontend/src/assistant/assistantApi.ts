@@ -1,7 +1,8 @@
 // Calls to /assistant. The browser never holds a provider key; it only sends ids and the user's text.
 import type { AssistantRequest } from './assistantContext'
 
-export const CLIENT_TIMEOUT_MS = 25_000
+// Covers two model calls (an answer and one corrected retry) at the backend's 40 s default each.
+export const CLIENT_TIMEOUT_MS = 90_000
 
 export type AssistantStatus = { enabled: boolean, reason: 'disabled' | 'not_configured' | null }
 export type Citation = { id: string, title: string, url: string | null }
