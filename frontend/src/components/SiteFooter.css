@@ -1,0 +1,53 @@
+/* Same width as the page content (App.css). */
+.site-footer {
+    width: min(1600px, calc(100% - clamp(32px, 6vw, 112px)));
+    margin-inline: auto;
+    padding: 16px 0 28px;
+    border-top: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    font-size: 12.5px;
+}
+
+.site-footer-details summary {
+    width: fit-content;
+    cursor: pointer;
+    color: var(--text-subtle, var(--text-muted));
+}
+
+.site-footer-details summary:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.site-footer-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+    gap: 8px 32px;
+    margin-top: 12px;
+}
+
+.site-footer h2 {
+    margin: 0 0 6px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.site-footer p {
+    max-width: 85ch;
+    margin: 0 0 8px;
+    line-height: 1.5;
+}
+
+.site-footer ul {
+    margin: 0 0 8px;
+    padding-left: 18px;
+}
+
+.site-footer a {
+    color: var(--accent-link);
+}
+
+@media (max-width: 480px) {
+    .site-footer { width: calc(100% - 24px); }
+}

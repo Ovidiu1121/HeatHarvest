@@ -163,30 +163,32 @@ function ThermalDashboard({ facilityId = '', onSelectFacility }: Props) {
                 <div><h1 className="page-heading">Opportunity Analysis</h1>
                     <p className="page-intro">Review the satellite evidence for an industrial facility.</p></div>
 
-                <div className="thermal-selector">
-                    <label htmlFor="facility-select">Industrial facility</label>
+                <div className="analysis-actions">
+                    <div className="thermal-selector">
+                        <label htmlFor="facility-select">Industrial facility</label>
 
-                    <select
-                        id="facility-select"
-                        value={selectedId}
-                        onChange={(event) => {
-                            setSelectedId(event.target.value)
-                            onSelectFacility?.(event.target.value)
-                        }}
-                    >
-                        {facilities?.map((facility) => (
-                            <option
-                                key={facility.facility_id}
-                                value={facility.facility_id}
-                            >
-                                {facility.name}
-                            </option>
-                        ))}
-                    </select>
+                        <select
+                            id="facility-select"
+                            value={selectedId}
+                            onChange={(event) => {
+                                setSelectedId(event.target.value)
+                                onSelectFacility?.(event.target.value)
+                            }}
+                        >
+                            {facilities?.map((facility) => (
+                                <option
+                                    key={facility.facility_id}
+                                    value={facility.facility_id}
+                                >
+                                    {facility.name}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    {selectedId && (
+                        <QuickReportButton key={selectedId} facilityId={selectedId} apiUrl={API_URL} />
+                    )}
                 </div>
-                {selectedId && (
-                    <QuickReportButton key={selectedId} facilityId={selectedId} apiUrl={API_URL} />
-                )}
             </header>
             {facilities === null && !error && <p role="status">Loading facilities…</p>}
             {facilities?.length === 0 && <p role="status">No pilot facilities are available.</p>}

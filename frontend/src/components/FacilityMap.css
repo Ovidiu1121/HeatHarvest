@@ -125,16 +125,6 @@
     margin: 2px 0 0;
 }
 
-.opportunity-sources {
-    margin: 12px 0;
-}
-
-.opportunity-sources summary {
-    width: fit-content;
-    cursor: pointer;
-}
-
-.opportunity-sources a,
 .heat-source-panel a {
     color: var(--accent-link);
 }
@@ -186,11 +176,6 @@
 
 .consumer-match-panel details {
     margin-bottom: 16px;
-}
-
-.opportunity-sources summary:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
 }
 
 .facility-profile {
@@ -825,9 +810,6 @@
 .facility-map .leaflet-control-attribution { background: #0d1420ec; color: #c6d1db; font-size: 10px; }
 .facility-map .leaflet-control-attribution a { color: #c6d1db; }
 .map-legend-overlay { bottom: 24px; }
-.opportunity-sources { color: var(--text-muted); font-size: 13px; }
-.opportunity-sources summary { padding: 7px 0; }
-.opportunity-sources p { max-width: 88ch; }
 .source-coordinates { font: 12px var(--font-mono); color: var(--text-muted); }
 .heat-source-panel { font-size: 14px; }
 .heat-source-consumer { font-weight: 600; color: var(--text-primary); }

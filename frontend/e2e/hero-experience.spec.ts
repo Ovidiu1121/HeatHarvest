@@ -92,21 +92,23 @@ test('Explore embeds the prototype, suspends it and keeps map controls available
     expect(errors).toEqual([])
 })
 
-test('the embedded controls and credits fit on mobile with reduced motion', async ({ page }) => {
+test('the embedded controls fit on mobile with reduced motion, and the imagery is credited in the page footer', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 740 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
     const frame = page.frameLocator(frameSelector)
     await expect(frame.getByRole('button', { name: 'Resume animation' })).toBeVisible()
     await frame.getByRole('button', { name: /Scale/ }).click()
-    const credits = frame.getByText('Imagery credits', { exact: true })
-    await credits.click()
-    // The globe texture is credited as "Blue Marble imagery" in the visualization's map sources.
-    const earthCredit = frame.getByRole('link', { name: 'Blue Marble imagery' })
-    await expect.poll(() => earthCredit.evaluate((link) => {
-        const root = link.ownerDocument.documentElement
-        return [root.scrollWidth - root.clientWidth, root.scrollHeight - root.clientHeight]
-    })).toEqual([0, 0])
+    // Inside the app the visualization hides its own credits; the page footer carries them.
+    await expect(frame.getByText('Imagery credits', { exact: true })).toBeHidden()
+    await expect.poll(() => frame.locator('html').evaluate((root) =>
+        [root.scrollWidth - root.clientWidth, root.scrollHeight - root.clientHeight])).toEqual([0, 0])
+    const footer = page.getByRole('contentinfo')
+    await footer.getByText('Data sources & credits', { exact: true }).click()
+    // The globe texture is credited as "Blue Marble imagery".
+    const earthCredit = footer.getByRole('link', { name: 'Blue Marble imagery' })
+    await expect(earthCredit).toHaveAttribute('href', 'https://svs.gsfc.nasa.gov/2915/')
+    await expect(footer).toContainText('Contains modified Copernicus Sentinel data 2024')
     await earthCredit.scrollIntoViewIfNeeded()
     await expect(earthCredit).toBeInViewport()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
@@ -115,4 +117,6 @@ test('the embedded controls and credits fit on mobile with reduced motion', asyn
     await expect(page.locator(mapSelector)).toBeFocused()
     await page.goto('/visualization/index.html')
     await expect(page.getByRole('banner')).toBeVisible()
+    // Opened on its own, the visualization keeps its credits.
+    await expect(page.getByText('Imagery credits', { exact: true })).toBeVisible()
 })
