@@ -2,6 +2,7 @@ import { formatConsumerDistance } from '../consumerMatching'
 import type { Facility } from '../consumerMatching'
 import type { DevelopmentSite } from '../developmentSites'
 import Collapsible from './Collapsible'
+import { assistantAttributes } from '../assistant/selection'
 
 type Props = {
     site: DevelopmentSite
@@ -41,7 +42,7 @@ export default function DevelopmentSitePanel({ site, facilities, onSelectFacilit
     ]
 
     return (
-        <div className="facility-profile development-site-panel">
+        <div className="facility-profile development-site-panel" {...assistantAttributes({ site: p.candidate_id, component: 'site' })}>
             <p className="site-tier">
                 <span className={`row-badge ${p.status === 'priority' ? 'priority' : 'review'}`}>{p.status === 'priority' ? 'Priority' : 'Review'}</span>
                 Preliminary screening

@@ -7,6 +7,7 @@ import {
     EMPTY_INPUTS, SCENARIO_DEBOUNCE_MS, SCENARIO_FIELDS, ScenarioApiError, fetchScenario, parseScenario, scenarioKey,
 } from '../scenario'
 import type { ScenarioField, ScenarioInputs, ScenarioResult } from '../scenario'
+import { useAssistantContext } from '../assistant/useAssistantContext'
 
 type Fetched = { key: string, result: ScenarioResult | null, error: string | null }
 
@@ -21,6 +22,10 @@ function ReportDownload({ facilityId, apiUrl }: { facilityId: string, apiUrl: st
 
     const parsed = useMemo(() => parseScenario(inputs), [inputs])
     const validKey = parsed.status === 'valid' ? scenarioKey(parsed.request) : null
+    // The assistant gets the inputs only; the backend recomputes the estimate itself.
+    useAssistantContext('scenario', includeScenario && parsed.status === 'valid'
+        ? { scenario_inputs: { ...parsed.request, price_eur_per_mwh: parsed.request.price_eur_per_mwh ?? null } }
+        : null, { scope: 'explore' })
 
     useEffect(() => () => activeRequest.current?.abort(), [])
 

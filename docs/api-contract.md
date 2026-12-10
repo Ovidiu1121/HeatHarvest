@@ -239,3 +239,55 @@ Send `{}` to export without a scenario. To include one, send the RH-16 inputs un
 The figures above are fictional assumptions. The energy price is optional. If provided, the report includes indicative gross energy value. An unknown facility returns `404`. Invalid scenario inputs and numerical overflow return `422`.
 
 ReportLab is a backend runtime dependency and uses the bundled Noto Sans fonts under the SIL Open Font License. Install `python -m pip install -r backend/requirements-dev.txt` from the repository root for the test suite, which uses `pypdf` to validate generated documents. [Noto Sans upstream source](https://github.com/notofonts/noto-fonts/tree/main/hinted/ttf/NotoSans)
+
+## AI assistant (optional)
+
+An optional assistant explains the platform and the data on screen. It is **off by default** and adds two routes; no existing route or response changes. Design and rationale: `docs/future/AI-Assistant-Implementation-Prompt.md`.
+
+`GET /assistant/status` returns `{ "enabled": true | false, "reason": null | "disabled" | "not_configured" }`. The frontend hides the assistant entirely when the reason is `disabled` (the kill switch) and shows a "not configured" panel when it is `not_configured`.
+
+`POST /assistant/messages` accepts **identifiers and the user's own text only**. The backend reads every value from the existing services; the browser never supplies a measured number.
+
+```json
+{
+  "request_id": "0f6b6f3a-9d1e-4c55-a7f2-2c1d8f0e9b11",
+  "message": "What does this value mean?",
+  "history": [{ "role": "user", "content": "…" }, { "role": "assistant", "content": "…" }],
+  "context": {
+    "page": "analysis",
+    "facility_id": "plo_001",
+    "consumer_id": null,
+    "site_id": null,
+    "metric_id": "mean_p99_lst_contrast",
+    "point": null,
+    "filters": null,
+    "compare_ids": [],
+    "scenario_inputs": null,
+    "selection": { "text": "+0.29°C", "metric_id": "mean_p99_lst_contrast", "facility_id": "plo_001", "source_id": null, "unit": "°C", "source_component": "thermal-card" }
+  },
+  "language_hint": "en"
+}
+```
+
+- `page` is `explore`, `analysis` or `compare`. Ids must match `^[A-Za-z0-9_-]{1,64}$`; an unknown id is dropped with a note to the model, not an error. `consumer_id`, `site_id`, `point` and `scenario_inputs` are used on Explore only. `scenario_inputs` uses the `ScenarioRequest` model, and the backend computes the result with the scenario service.
+- Limits: `message` ≤ 2,000 characters, `selection.text` ≤ 1,000, `history` ≤ 6 turns and 6,000 characters in total, body ≤ 16 KB. Unknown fields are rejected.
+- `metric_id` values are the RH-10 indicator ids (`mean_p99_lst_contrast`, `p99_lst_contrast_frequency`) plus `valid_observations`, `data_confidence`, `analysis_period`, `opportunity_score`, `confidence_score`, `median_of_scene_median_lst_contrasts`, `reported_energy`, `estimated_delivered_mwh_year`, `indicative_gross_energy_value_eur_year` and `chart_point`. The legacy names `mean_anomaly_c` and `anomaly_frequency` map to the first two.
+
+The response:
+
+```json
+{
+  "request_id": "0f6b6f3a-9d1e-4c55-a7f2-2c1d8f0e9b11",
+  "status": "ok",
+  "answer": "…",
+  "citations": [{ "id": "kb:p99", "title": "What the p99 temperature contrast means", "url": "https://github.com/…/docs/api-contract.md#thermal-indicators" }],
+  "facts_used": ["plo_001.mean_p99_lst_contrast"],
+  "context_echo": "Opportunity Analysis · Petrobrazi Refinery · mean p99 lst contrast"
+}
+```
+
+- `status` is `ok` for a checked model answer; `fallback` when the model's answer failed the checks twice (or was malformed) and a templated summary of the published values is returned instead; `refused` for questions unrelated to HeatHarvest.
+- Every answer is checked before it is returned. Each number must come from the facts sent to the model, the knowledge cards, or the user's own input. Claims HeatHarvest never makes are blocked in English and Romanian: recoverable heat or power derived from temperature, confidence percentages, ROI/profit/CO2, guarantees, feasibility or construction suitability, live data, and investment advice. Citations and `facts_used` are limited to ids the request actually supplied.
+- Errors: `422` for invalid input, `413` for a body over 16 KB, `429` (`rate_limited`) for per-client or daily limits, `503` (`assistant_unavailable`) when disabled, not configured or the provider fails, `504` (`assistant_timeout`) on a provider timeout. Provider error bodies are never passed on.
+- Only curated cards in `backend/app/assistant/knowledge/*.md` with `external_processing: allowed` may be sent to a provider. Nothing derived from the AIM Space package or the sEEnergies layer (RH-26) is included.
+- The server keeps no conversation and does not log messages, selections or answers; it logs the request id, status, latency, token counts and the check result.

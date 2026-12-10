@@ -15,6 +15,8 @@ const paths = {
     heat: 'M9 14V6a3 3 0 1 1 6 0v8a5 5 0 1 1-6 0z M12 8v9',
     clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z M12 6v6l4 2',
     shield: 'm12 3 8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6z M8 12l3 3 5-6',
+    assistant: 'M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z M18 15l.9 2.1 2.1.9-2.1.9L18 21l-.9-2.1-2.1-.9 2.1-.9z M5 16l.6 1.4L7 18l-1.4.6L5 20l-.6-1.4L3 18l1.4-.6z',
+    send: 'M4 12 20 4l-4 16-4-7z M12 13l8-9',
 } as const
 
 export default function Icon({ name }: { name: keyof typeof paths }) {

@@ -354,3 +354,21 @@ def download_opportunity_report(facility_id: str, request: OpportunityReportRequ
 app.include_router(report_router)
 
 
+
+
+# Optional AI assistant (docs/future/AI-Assistant-Implementation-Prompt.md). Disabled unless ASSISTANT_ENABLED=true;
+# it only reads the same services as the routes above and cannot change them.
+from app.assistant import router as assistant  # noqa: E402
+from app.assistant.context import AssistantData  # noqa: E402
+
+assistant.configure(AssistantData(
+    facility=lambda facility_id: _with_consumer_matching(_find_facility(facility_id), get_consumer_inventory()),
+    facility_ids=lambda: [facility.facility_id for facility in _load_facilities()],
+    evidence=lambda facility_id: get_facility_evidence(_find_facility(facility_id)),
+    comparison=lambda: compare_facilities(_load_facilities(), get_consumer_inventory()),
+    development_sites=lambda: search_development_sites(
+        facility_id=None, radius_km=None, statuses={"priority", "review"}, min_area_ha=None, max_area_ha=None),
+    consumers=lambda: search_consumers(get_consumer_inventory()).consumers,
+    heat_sources=lambda latitude, longitude: find_heat_sources(latitude, longitude, _load_facilities()),
+))
+app.include_router(assistant.router)

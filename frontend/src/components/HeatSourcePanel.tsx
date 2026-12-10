@@ -3,6 +3,7 @@ import type { Consumer } from '../consumerMatching'
 import { formatThermalStatus } from '../heatSources'
 import { screeningNote } from '../screeningCopy'
 import Collapsible from './Collapsible'
+import { assistantAttributes } from '../assistant/selection'
 import type { HeatSourceSearch } from '../heatSources'
 
 export type HeatSourceState =
@@ -24,7 +25,7 @@ function HeatSourcePanel({ consumer, point, state, onSelectFacility, radiusKm = 
     const sources = state.kind === 'result' ? state.search.sources : []
 
     return (
-        <div className="heat-source-panel">
+        <div className="heat-source-panel" {...assistantAttributes({ consumer: consumer?.id, component: consumer ? 'consumer' : undefined })}>
             {consumer && (
                 <>
                     <p className="heat-source-consumer">

@@ -1,5 +1,6 @@
 import { formatScenarioNumber } from '../scenario'
 import type { ScenarioResult } from '../scenario'
+import { assistantAttributes } from '../assistant/selection'
 
 export type ScenarioEstimateState =
     | { kind: 'incomplete' }
@@ -14,7 +15,8 @@ function ScenarioEstimate({ state }: { state: ScenarioEstimateState }) {
     const result = state.kind === 'result' ? state.result : state.kind === 'loading' ? state.previous : null
 
     return (
-        <section className="scenario-estimate" aria-label="Live scenario estimate" aria-busy={state.kind === 'loading'}>
+        <section className="scenario-estimate" aria-label="Live scenario estimate" aria-busy={state.kind === 'loading'}
+            {...assistantAttributes({ metric: 'estimated_delivered_mwh_year', unit: 'MWh/year', component: 'scenario' })}>
             <h4>Live scenario estimate</h4>
             {state.kind === 'incomplete' && (
                 <p className="scenario-hint">Enter thermal power, operating hours and delivered fraction to see the estimate.</p>

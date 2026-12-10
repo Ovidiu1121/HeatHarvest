@@ -8,6 +8,9 @@ import { screeningNote } from '../screeningCopy'
 import Collapsible from './Collapsible'
 import type { ReportedEnergy } from './EvidenceBySource'
 import { API_URL } from '../apiUrl'
+import AskAboutButton from '../assistant/AskAboutButton'
+import { useAssistantContext } from '../assistant/useAssistantContext'
+import { metricAttachment, metricAttributes } from '../assistant/selection'
 
 type Facility = {
     facility_id: string
@@ -65,6 +68,8 @@ function ThermalDashboard({ facilityId = '', onSelectFacility }: Props) {
     const [analysis, setAnalysis] = useState<ThermalAnalysis | null>(null)
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
+    const selectedName = facilities?.find((facility) => facility.facility_id === selectedId)?.name
+    useAssistantContext('analysis', { facility_id: selectedId || null, labels: { facility: selectedName } }, { scope: 'analysis' })
 
     useEffect(() => {
         const controller = new AbortController()
@@ -194,22 +199,26 @@ function ThermalDashboard({ facilityId = '', onSelectFacility }: Props) {
             {!error && analysis && hasPublishedData && (
                 <>
                     <div className="thermal-cards" aria-busy={loading}>
-                        <article className="thermal-card">
+                        <article className="thermal-card assistant-ask-host" {...metricAttributes('mean_p99_lst_contrast', selectedId, '°C')}>
                             <span><Icon name="heat" />Mean temperature contrast</span>
                             <strong>
                                 {analysis.mean_anomaly_c! > 0 ? '+' : ''}
                                 {analysis.mean_anomaly_c!.toFixed(2)}°C
                             </strong>
                             <small>High-end surface temperatures</small>
+                            <AskAboutButton label="Mean temperature contrast" attachment={metricAttachment('mean_p99_lst_contrast', selectedId,
+                                `Mean temperature contrast: ${analysis.mean_anomaly_c! > 0 ? '+' : ''}${analysis.mean_anomaly_c!.toFixed(2)}°C`, '°C')} />
                         </article>
 
-                        <article className="thermal-card">
+                        <article className="thermal-card assistant-ask-host" {...metricAttributes('valid_observations', selectedId)}>
                             <span><Icon name="satellite" />Valid observations</span>
                             <strong>{analysis.valid_observations}</strong>
                             <small>{analysis.sensor}</small>
+                            <AskAboutButton label="Valid observations" attachment={metricAttachment('valid_observations', selectedId,
+                                `Valid observations: ${analysis.valid_observations} (${analysis.sensor})`)} />
                         </article>
 
-                        <article className="thermal-card">
+                        <article className="thermal-card assistant-ask-host" {...metricAttributes('p99_lst_contrast_frequency', selectedId, '%')}>
                             <span><Icon name="chart" />Anomaly frequency</span>
                             <strong>
                                 {analysis.anomaly_frequency === null
@@ -217,12 +226,16 @@ function ThermalDashboard({ facilityId = '', onSelectFacility }: Props) {
                                     : `${(analysis.anomaly_frequency * 100).toFixed(1)}%`}
                             </strong>
                             <small>Share above the anomaly threshold</small>
+                            <AskAboutButton label="Anomaly frequency" attachment={metricAttachment('p99_lst_contrast_frequency', selectedId,
+                                `Anomaly frequency: ${analysis.anomaly_frequency === null ? 'N/A' : `${(analysis.anomaly_frequency * 100).toFixed(1)}%`}`, '%')} />
                         </article>
 
-                        <article className="thermal-card">
+                        <article className="thermal-card assistant-ask-host" {...metricAttributes('data_confidence', selectedId)}>
                             <span><Icon name="shield" />Data confidence</span>
                             <strong>{analysis.data_confidence}</strong>
                             <small>Landsat evidence quality</small>
+                            <AskAboutButton label="Data confidence" attachment={metricAttachment('data_confidence', selectedId,
+                                `Data confidence: ${analysis.data_confidence}`)} />
                         </article>
                     </div>
 
