@@ -65,7 +65,7 @@ export default function AssistantProvider({ apiUrl, children }: { apiUrl: string
             const { response } = result
             setMessages((current) => [...current, {
                 id, role: 'assistant', text: response.answer, contextLabel: response.context_echo || snapshot.label,
-                status: response.status, citations: response.citations,
+                status: response.status,
             }])
         } else {
             setMessages((current) => [...current, {

@@ -165,10 +165,6 @@
     color: var(--text-muted);
     font-size: 11px;
 }
-.assistant-sources { display: grid; gap: 4px; padding-top: var(--space-2); border-top: 1px solid var(--border-hairline); font-size: 12px; }
-.assistant-sources > span { color: var(--text-subtle); text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
-.assistant-sources ul { margin: 0; padding-left: 1.1em; color: var(--text-muted); }
-.assistant-sources a { color: var(--accent-link); }
 
 .assistant-welcome { display: grid; gap: var(--space-3); color: var(--text-muted); font-size: 14px; line-height: 1.5; }
 .assistant-welcome p { margin: 0; }

@@ -59,20 +59,6 @@ function Message({ message, onRetry, busy }: { message: ChatMessage, onRetry: (i
         <li className={`assistant-message assistant ${message.status ?? ''}`}>
             {message.status === 'fallback' && <span className="assistant-badge">Summary from published data</span>}
             <Answer text={message.text} />
-            {message.citations && message.citations.length > 0 && (
-                <div className="assistant-sources">
-                    <span>Sources</span>
-                    <ul>
-                        {message.citations.map((citation) => (
-                            <li key={citation.id}>
-                                {citation.url?.startsWith('https://')
-                                    ? <a href={citation.url} target="_blank" rel="noreferrer noopener">{citation.title}</a>
-                                    : citation.title}
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            )}
         </li>
     )
 }
