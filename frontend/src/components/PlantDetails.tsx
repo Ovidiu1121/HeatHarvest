@@ -2,6 +2,7 @@ import type { Facility } from '../consumerMatching'
 import type { PlantTab } from '../exploreList'
 import RankingSummary from './ConsumerMatchPanel'
 import { FacilityEvidenceSection, FacilityOverviewFields } from './FacilityProfile'
+import QuickReportButton from './QuickReportButton'
 import ReportDownload from './ReportDownload'
 import Tabs from './Tabs'
 
@@ -28,9 +29,13 @@ function PlantDetails({ facility, tab, onTab, onOpenThermalEvidence, apiUrl }: P
                         <>
                             <FacilityOverviewFields facility={facility} />
                             <RankingSummary facility={facility} />
-                            <button type="button" className="facility-profile-action" onClick={() => onOpenThermalEvidence(facility.id)}>
-                                See Thermal Evidence
-                            </button>
+                            <div className="facility-profile-actions">
+                                <button type="button" className="facility-profile-action" onClick={() => onOpenThermalEvidence(facility.id)}>
+                                    See Thermal Evidence
+                                </button>
+                                <QuickReportButton key={facility.id} facilityId={facility.id} apiUrl={apiUrl}
+                                    hint="To include your own scenario, use the Report tab." />
+                            </div>
                         </>
                     ),
                 },

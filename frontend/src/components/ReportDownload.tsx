@@ -8,6 +8,7 @@ import {
 } from '../scenario'
 import type { ScenarioField, ScenarioInputs, ScenarioResult } from '../scenario'
 import { useAssistantContext } from '../assistant/useAssistantContext'
+import { downloadOpportunityReport } from '../reportDownload'
 
 type Fetched = { key: string, result: ScenarioResult | null, error: string | null }
 
@@ -78,31 +79,7 @@ function ReportDownload({ facilityId, apiUrl }: { facilityId: string, apiUrl: st
         setError(null)
 
         try {
-            const response = await fetch(`${apiUrl}/facilities/${encodeURIComponent(facilityId)}/opportunity-report`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(includeScenario ? { scenario } : {}),
-                signal: controller.signal,
-            })
-            if (response.status === 422) throw new Error('Check the scenario assumptions and try again.')
-            if (response.status === 404) throw new Error('This facility is unavailable for report export.')
-            if (!response.ok || !response.headers.get('Content-Type')?.startsWith('application/pdf')) {
-                throw new Error('Could not generate the opportunity report.')
-            }
-
-            const pdf = await response.blob()
-            if (controller.signal.aborted) return
-            const disposition = response.headers.get('Content-Disposition') ?? ''
-            const filename = /filename="([A-Za-z0-9_-]+\.pdf)"/i.exec(disposition)?.[1]
-                ?? 'heatharvest-opportunity-report.pdf'
-            const objectUrl = URL.createObjectURL(pdf)
-            const link = document.createElement('a')
-            link.href = objectUrl
-            link.download = filename
-            document.body.append(link)
-            link.click()
-            link.remove()
-            window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
+            await downloadOpportunityReport(apiUrl, facilityId, includeScenario ? { scenario } : {}, controller.signal)
         } catch (cause) {
             if (!controller.signal.aborted) {
                 setError(cause instanceof Error ? cause.message : 'Could not download the opportunity report.')
