@@ -491,8 +491,9 @@ test('offers keyboard site selection and keeps source attributions and methodolo
     await expect(panel).toHaveCount(0)
     await expect(firstSite).toBeFocused()
 
-    const sources = page.getByText('Sources and screening limits', { exact: true })
-    const details = page.locator('details').filter({ has: sources })
+    // Screening limits and sources live in the page footer, closed by default.
+    const details = page.getByRole('contentinfo').locator('details')
+    const sources = details.getByText('Data sources & credits', { exact: true })
     await expect(details).not.toHaveAttribute('open', '')
     // Esri imagery with VITE_ARCGIS_API_KEY, OpenStreetMap streets without it.
     await expect(page.locator('.leaflet-control-attribution').getByRole('link', { name: /^(OpenStreetMap|Esri)$/ })).toBeVisible()

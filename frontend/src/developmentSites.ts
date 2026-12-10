@@ -28,7 +28,7 @@ export const DEFAULT_SITE_FILTERS: SiteFilters = {
 }
 
 type Association = { facility_id: string, distance_km: number }
-type Attribution = { name: string, url: string }
+export type Attribution = { name: string, url: string }
 type CurrentReview = ReturnType<typeof readCurrentReview>
 type HistoricalReview = ReturnType<typeof readHistoricalReview>
 

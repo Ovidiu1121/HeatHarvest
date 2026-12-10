@@ -23,7 +23,7 @@ import type { ConsumerFilters, ConsumerSearch } from '../consumerFilters'
 import {
     buildDevelopmentSiteQuery, DEFAULT_SITE_FILTERS, fetchDevelopmentSites, MAX_SITE_RADIUS_KM, siteAreaError,
 } from '../developmentSites'
-import type { DevelopmentSite, DevelopmentSites, SiteFilters } from '../developmentSites'
+import type { Attribution, DevelopmentSite, DevelopmentSites, SiteFilters } from '../developmentSites'
 import { developmentSiteFootprint } from '../developmentSiteFootprints'
 import {
     consumerGroupHeader, consumerInventoryNotes, resolvePanelView, siteFilterActiveCount, siteRowLabel, sortSitesForFacility, VIEW_DEPTH,
@@ -76,6 +76,8 @@ type Props = {
     onSelect: (facilityId: string) => void
     onOpenThermalEvidence: (facilityId: string) => void
     target: FacilityMapTarget | null
+    // The site screening's published sources, credited in the page footer.
+    onSiteSources?: (sources: Attribution[]) => void
 }
 
 function MapInteractions({ initialFit, ready, facilities, sites, target, onPick }: {
@@ -139,7 +141,7 @@ function MapInteractions({ initialFit, ready, facilities, sites, target, onPick 
     return null
 }
 
-function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target }: Props) {
+function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target, onSiteSources }: Props) {
     const mapRef = useRef<LeafletMap>(null)
     const pointSearchRef = useRef<HTMLButtonElement>(null)
     const findBoxRef = useRef<HTMLInputElement>(null)
@@ -182,6 +184,10 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target }: Pr
     const [siteRequest, setSiteRequest] = useState<RequestResult<DevelopmentSites> | null>(null)
     const [sitePublication, setSitePublication] = useState<SitePublication | null>(null)
     const publishedLimit = sitePublication?.max_association_radius_km ?? MAX_SITE_RADIUS_KM
+    const siteSources = sitePublication?.attribution
+    useEffect(() => {
+        if (siteSources) onSiteSources?.(siteSources)
+    }, [siteSources, onSiteSources])
     const siteLimit = Math.floor(publishedLimit * 100 + 1e-9) / 100 || publishedLimit
     const areaError = siteAreaError(siteFilters)
     const siteRadius = Math.min(siteFilters.radiusKm, siteLimit)
@@ -720,18 +726,6 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target }: Pr
                     {panelContent()}
                 </section>
             </div>
-            <details className="opportunity-sources">
-                <summary>Sources and screening limits</summary>
-                <p>Parcel distances use the nearest facility footprint. Consumer and map-point searches use straight-line distances. Pipeline routes, heat supply and demand require separate studies.</p>
-                <p>Screening does not establish land availability, road access, flood clearance or buildability. The shaded search area is approximate.</p>
-                {sitePublication && (
-                    <>
-                        <ul>{sitePublication.attribution.map((source) => (
-                            <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.name}</a></li>
-                        ))}</ul>
-                    </>
-                )}
-            </details>
         </div>
     )
 }

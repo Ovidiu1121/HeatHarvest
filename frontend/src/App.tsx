@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 're
 import './App.css'
 import Icon from './components/Icon'
 import FacilityMap from './components/FacilityMap'
+import SiteFooter from './components/SiteFooter'
+import type { Attribution } from './developmentSites'
 import type { FacilityMapTarget } from './components/FacilityMap'
 import HeroExperience from './components/HeroExperience'
 import type { FacilityComparison } from './comparison'
@@ -26,6 +28,7 @@ function App() {
   // Shared across pages (RH-47).
   const [selectedFacilityId, setSelectedFacilityId] = useState(() => readUrlState(window.location.search).facilityId)
   const [mapTarget, setMapTarget] = useState<FacilityMapTarget | null>(null)
+  const [siteSources, setSiteSources] = useState<Attribution[]>([])
   const mapSection = useRef<HTMLElement>(null)
   const pendingMapScroll = useRef(false)
   const mainRef = useRef<HTMLElement>(null)
@@ -118,6 +121,7 @@ function App() {
             onSelect={setSelectedFacilityId}
             onOpenThermalEvidence={openThermalEvidence}
             target={mapTarget}
+            onSiteSources={setSiteSources}
           />
         </section>
 
@@ -131,6 +135,8 @@ function App() {
           )}
         </Suspense>
       </main>
+
+      <SiteFooter siteSources={siteSources} />
 
       {/* The assistant sits outside <main>, so it survives page switches and never re-mounts page content. */}
       <AssistantBoundary>

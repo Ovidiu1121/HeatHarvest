@@ -54,6 +54,8 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .progress { position:absolute; inset:auto 0 0; height:2px; background:#5d6566; }
 .progress i { display:block; height:100%; background:#8edbc2; transform-origin:left; }
 footer { font-size:11px; color:#a6afbd; }
+/* Inside the app the credits live in the page footer ("Data sources & credits"). */
+.embedded footer { display:none; }
 .credits summary { width:fit-content; margin-left:auto; cursor:pointer; padding:5px 2px; }
 .credits p { max-width:85ch; margin:8px 0 8px auto; }
 .credits a { color:#9fd6c3; }

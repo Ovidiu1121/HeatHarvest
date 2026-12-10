@@ -1,5 +1,10 @@
 .thermal-dashboard { display: grid; gap: 18px; min-width: 0; }
 .analysis-header { display:flex; justify-content:space-between; align-items:end; flex-wrap:wrap; gap:18px; padding-block: 8px 5px; }
+/* The facility selector and the PDF button sit together on the right, bottom-aligned with the title. */
+.analysis-actions { display:flex; flex-shrink:0; align-items:end; gap:12px; }
+.analysis-actions .thermal-selector { flex:0 0 300px; }
+/* Long facility names stay on one line, so the header never changes height. */
+.thermal-selector select { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .thermal-selector { display:grid; gap:5px; min-width:min(250px,100%); max-width:100%; }
 .thermal-selector label { color:var(--text-muted); font-size:12px; font-weight:550; }
 .thermal-selector select { width:100%; }
@@ -27,7 +32,9 @@
 .thermal-details li { margin-block:5px; }
 @media(max-width:800px) { .thermal-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:500px) {
-  .thermal-selector { width:100%; }
+  .analysis-actions { flex-wrap:wrap; flex-shrink:1; }
+  .analysis-actions .thermal-selector { flex-basis:100%; }
+  .analysis-actions,.thermal-selector { width:100%; }
   .thermal-cards { gap:8px; }
   .thermal-card span { font-size:12px; }
   .thermal-card span .icon { display:none; }
