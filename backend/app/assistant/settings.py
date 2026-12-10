@@ -33,6 +33,8 @@ class AssistantSettings:
     per_client_per_minute: int
     per_client_per_day: int
     daily_request_cap: int
+    # Used when the provider refuses the main model for quota or rate limits (HTTP 429).
+    fallback_model: str | None = None
 
     @property
     def unavailable_reason(self) -> StatusReason | None:
@@ -64,4 +66,5 @@ def load_settings(env: Mapping[str, str] | None = None) -> AssistantSettings:
         per_client_per_minute=int(_number(env.get("ASSISTANT_PER_CLIENT_PER_MINUTE"), 10, 1, 120)),
         per_client_per_day=int(_number(env.get("ASSISTANT_PER_CLIENT_PER_DAY"), 100, 1, 10_000)),
         daily_request_cap=int(_number(env.get("ASSISTANT_DAILY_REQUEST_CAP"), 300, 1, 100_000)),
+        fallback_model=(env.get("ASSISTANT_FALLBACK_MODEL") or "").strip() or None,
     )

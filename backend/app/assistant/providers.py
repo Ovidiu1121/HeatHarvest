@@ -42,6 +42,10 @@ class MalformedReply(ProviderError):
     """The provider answered, but not with the JSON we asked for."""
 
 
+class QuotaExceeded(ProviderError):
+    """The provider refused the model for quota or rate limits (HTTP 429)."""
+
+
 @dataclass
 class ModelReply:
     answer: str
@@ -97,6 +101,17 @@ class OpenAIProvider:
 
     def complete(self, messages: list[dict[str, str]]) -> ModelReply:
         body = self._body(messages)
+        fallback = self._settings.fallback_model
+        try:
+            return self._send(body)
+        except QuotaExceeded:
+            # Free tiers have small daily limits per model; another model usually still has quota.
+            if not fallback or fallback == body["model"]:
+                raise
+            logger.info("assistant provider quota reached for the main model; using the fallback model")
+            return self._send({**body, "model": fallback})
+
+    def _send(self, body: dict) -> ModelReply:
         headers = {"Authorization": f"Bearer {self._settings.api_key}"}
         last_error: ProviderError = ProviderError("no attempt")
         for attempt in range(2):  # One retry for server errors and dropped connections only.
@@ -111,6 +126,8 @@ class OpenAIProvider:
             if response.status_code >= 500:
                 last_error = ProviderError(f"provider error {response.status_code}")
                 continue
+            if response.status_code == 429:
+                raise QuotaExceeded("provider rejected the request (429)")
             if response.status_code != 200:
                 # Never echo provider bodies: they can contain account details.
                 raise ProviderError(f"provider rejected the request ({response.status_code})")
