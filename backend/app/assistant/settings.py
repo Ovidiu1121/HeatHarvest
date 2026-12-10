@@ -40,7 +40,7 @@ class AssistantSettings:
             return "disabled"
         if self.provider == "fake":
             return None
-        if self.provider != "openai" or not self.api_key or not self.model:
+        if self.provider not in {"openai", "gemini"} or not self.api_key or not self.model:
             return "not_configured"
         return None
 
@@ -50,11 +50,13 @@ class AssistantSettings:
 
 def load_settings(env: Mapping[str, str] | None = None) -> AssistantSettings:
     env = os.environ if env is None else env
-    key = (env.get("OPENAI_API_KEY") or "").strip() or None
+    provider = (env.get("ASSISTANT_PROVIDER") or "openai").strip().lower()
+    key_name = "GEMINI_API_KEY" if provider == "gemini" else "OPENAI_API_KEY"
+    key = (env.get(key_name) or "").strip() or None
     model = (env.get("ASSISTANT_MODEL") or "").strip() or None
     return AssistantSettings(
         enabled=_flag(env.get("ASSISTANT_ENABLED"), False),
-        provider=(env.get("ASSISTANT_PROVIDER") or "openai").strip().lower(),
+        provider=provider,
         model=model,
         api_key=key,
         timeout_s=_number(env.get("ASSISTANT_TIMEOUT_S"), 20, 2, 60),

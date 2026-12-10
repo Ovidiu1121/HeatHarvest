@@ -14,6 +14,8 @@ from app.assistant.settings import AssistantSettings
 logger = logging.getLogger(__name__)
 
 OPENAI_CHAT_URL = "https://api.openai.com/v1/chat/completions"
+# Gemini's OpenAI-compatible endpoint (https://ai.google.dev/gemini-api/docs/openai); same request and reply shape.
+GEMINI_CHAT_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 
 ANSWER_SCHEMA = {
     "type": "object",
@@ -66,28 +68,40 @@ def parse_reply(text: str) -> ModelReply:
 
 
 class OpenAIProvider:
+    """OpenAI chat completions, and Gemini through its OpenAI-compatible endpoint (provider "gemini")."""
+
     def __init__(self, settings: AssistantSettings, client: httpx.Client | None = None) -> None:
         self._settings = settings
         self._client = client or httpx.Client(timeout=settings.timeout_s)
+        self._url = GEMINI_CHAT_URL if settings.provider == "gemini" else OPENAI_CHAT_URL
 
-    def complete(self, messages: list[dict[str, str]]) -> ModelReply:
+    def _body(self, messages: list[dict[str, str]]) -> dict:
         body = {
             "model": self._settings.model,
             "messages": messages,
-            "max_completion_tokens": self._settings.max_output_tokens,
             "temperature": 0.2,
             "response_format": {
                 "type": "json_schema",
                 "json_schema": {"name": "heatharvest_answer", "strict": True, "schema": ANSWER_SCHEMA},
             },
-            # Ask the provider not to keep the exchange for its own product features.
-            "store": False,
         }
+        if self._settings.provider == "gemini":
+            # Current Gemini models always "think" first, and thinking counts against an output cap, so a
+            # cap sized for the answer could cut the JSON off. Keep thinking low and leave the cap out.
+            body["reasoning_effort"] = "low"
+        else:
+            body["max_completion_tokens"] = self._settings.max_output_tokens
+            # Ask the provider not to keep the exchange for its own product features.
+            body["store"] = False
+        return body
+
+    def complete(self, messages: list[dict[str, str]]) -> ModelReply:
+        body = self._body(messages)
         headers = {"Authorization": f"Bearer {self._settings.api_key}"}
         last_error: ProviderError = ProviderError("no attempt")
         for attempt in range(2):  # One retry for timeouts and server errors only.
             try:
-                response = self._client.post(OPENAI_CHAT_URL, json=body, headers=headers)
+                response = self._client.post(self._url, json=body, headers=headers)
             except httpx.TimeoutException:
                 last_error = ProviderTimeout("provider timed out")
                 continue
