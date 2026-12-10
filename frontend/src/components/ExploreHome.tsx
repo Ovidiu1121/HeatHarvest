@@ -1,12 +1,15 @@
 import Icon from './Icon'
 import type { ReactNode, Ref } from 'react'
 import { formatConsumerCategory } from '../consumerMatching'
-import type { Consumer } from '../consumerMatching'
+import type { Consumer, Facility } from '../consumerMatching'
 import type { DevelopmentSite } from '../developmentSites'
 import { matchesName, siteDistanceKm, siteRowLabel } from '../exploreList'
 
 type Props = {
     plant: ReactNode | null
+    // The pilot's facilities, listed while none is selected; null hides the list.
+    facilities: Facility[] | null
+    onSelectFacility: (id: string) => void
     query: string
     onQuery: (query: string) => void
     findRef?: Ref<HTMLInputElement>
@@ -31,9 +34,13 @@ function km(distance: number | null): string | null {
 
 const NO_MATCHES = 'No matches for this name.'
 
+function priority(score: number | null): string | null {
+    return score === null ? null : `${score.toLocaleString('en', { maximumFractionDigits: 1 })} / 100`
+}
+
 // RH-51: the results view of the Explore panel: plant card, a find box and the visible layers as lists.
 function ExploreHome(props: Props) {
-    const { plant, query, onQuery, findRef, sites, consumers, facilityId, onHover } = props
+    const { plant, facilities, query, onQuery, findRef, sites, consumers, facilityId, onHover } = props
     const shownConsumers = consumers?.filter((consumer) => matchesName(consumer.name, query)) ?? null
     const hover = (id: string) => ({
         onMouseEnter: () => onHover(id),
@@ -45,6 +52,27 @@ function ExploreHome(props: Props) {
     return (
         <div className="explore-home">
             {plant}
+            {facilities && facilities.length > 0 && (
+                <section className="result-group">
+                    <h3>Industrial facilities ({facilities.length})</h3>
+                    <ul className="result-list" aria-label="Industrial facilities">
+                        {[...facilities]
+                            .sort((a, b) => (b.matching.opportunityScore ?? -Infinity) - (a.matching.opportunityScore ?? -Infinity))
+                            .map((facility) => {
+                                const score = priority(facility.matching.opportunityScore)
+                                return (
+                                    <li key={facility.id}>
+                                        <button type="button" className="result-row" data-result-id={facility.id}
+                                            onClick={() => props.onSelectFacility(facility.id)} {...hover(facility.id)}>
+                                            <Icon name="factory" /><span className="row-title">{facility.name}</span>
+                                            {score && <span className="row-meta"><span title="Preliminary geographic priority">{score}</span></span>}
+                                        </button>
+                                    </li>
+                                )
+                            })}
+                    </ul>
+                </section>
+            )}
             {consumers && <input ref={findRef} type="search" className="find-box" aria-label="Find by name" placeholder="Find a consumer by name"
                 value={query} onChange={(event) => onQuery(event.target.value)} />}
 

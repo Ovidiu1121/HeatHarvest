@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
+    byPriority,
     ComparisonApiError,
     fetchComparison,
     formatCategories,
@@ -8,6 +9,7 @@ import {
     formatPriority,
     formatSites,
     formatThermal,
+    sharedGapNote,
     sharedGaps,
 } from '../comparison'
 import type { Comparison, FacilityComparison } from '../comparison'
@@ -195,7 +197,8 @@ function CompareAudit({ apiUrl, onOpenFacility }: Props) {
         return () => controller.abort()
     }, [apiUrl])
 
-    const comparison = state.kind === 'result' ? state.comparison : null
+    // Ranked by geographic priority, so the strongest candidate comes first in the table and the audit.
+    const comparison = state.kind === 'result' ? { ...state.comparison, facilities: byPriority(state.comparison.facilities) } : null
     const shared = comparison ? sharedGaps(comparison.facilities) : []
 
     return (
@@ -227,7 +230,7 @@ function CompareAudit({ apiUrl, onOpenFacility }: Props) {
                     {shared.length > 0 && (
                         <div className="audit-shared" role="note" aria-label="Gaps for all facilities">
                             <h3>Applies to all facilities</h3>
-                            <ul>{shared.map((gap) => <li key={gap}>{screeningNote(gap)}</li>)}</ul>
+                            <ul>{shared.map((gap) => <li key={gap}>{sharedGapNote(screeningNote(gap))}</li>)}</ul>
                         </div>
                     )}
                     <div className="audit-grid">

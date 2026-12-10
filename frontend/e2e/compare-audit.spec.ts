@@ -1,4 +1,5 @@
 import { screeningNote } from '../src/screeningCopy'
+import { sharedGapNote } from '../src/comparison'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { APP_API_URL, TEST_API_URL as API, selectedMarker, useTestBackend, omitIllustration, mockBasemapTiles } from './testBackend'
@@ -64,7 +65,9 @@ test('compares every pilot facility with the values from the backend', async ({ 
         'Development sites', 'Satellite evidence', 'Reported energy', 'Data gaps',
     ])
     await expect(table.locator('tbody tr')).toHaveCount(comparison.facilities.length)
-    await expect(table.locator('tbody th button')).toHaveText(comparison.facilities.map((row) => row.name))
+    // Highest geographic priority first.
+    const ranked = [...comparison.facilities].sort((a, b) => (b.ranking.opportunity_score ?? -Infinity) - (a.ranking.opportunity_score ?? -Infinity))
+    await expect(table.locator('tbody th button')).toHaveText(ranked.map((row) => row.name))
 
     for (const row of comparison.facilities) {
         // The comparison repeats the published matching; it does not compute its own ranking.
@@ -105,8 +108,10 @@ test('lists the data gaps: shared ones once, the rest per facility', async ({ pa
     const [first, ...others] = comparison.facilities
     const shared = first.data_gaps.filter((gap) => others.every((row) => row.data_gaps.includes(gap)))
     const sharedBox = page.getByRole('note', { name: 'Gaps for all facilities' })
-    if (shared.length > 0) await expect(sharedBox.getByRole('listitem')).toHaveText(shared.map(screeningNote))
-    else await expect(sharedBox).toHaveCount(0)
+    if (shared.length > 0) {
+        await expect(sharedBox.getByRole('listitem')).toHaveText(shared.map((gap) => sharedGapNote(screeningNote(gap))))
+        await expect(sharedBox).not.toContainText('this facility')
+    } else await expect(sharedBox).toHaveCount(0)
 
     for (const row of comparison.facilities) {
         const card = page.getByRole('article', { name: `Sources and data gaps for ${row.name}` })

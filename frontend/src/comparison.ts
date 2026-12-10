@@ -209,6 +209,16 @@ export function sharedGaps(facilities: FacilityComparison[]): string[] {
     return first.dataGaps.filter((gap) => others.every((facility) => facility.dataGaps.includes(gap)))
 }
 
+// Highest geographic priority first; facilities without a score go last, in their published order.
+export function byPriority(facilities: FacilityComparison[]): FacilityComparison[] {
+    return [...facilities].sort((a, b) => (b.opportunityScore ?? -Infinity) - (a.opportunityScore ?? -Infinity))
+}
+
+// A gap shared by every facility is shown once, so per-facility wording ("for this facility") would mislead.
+export function sharedGapNote(note: string): string {
+    return note.replace(/\bfor this facility\b/gi, 'for any pilot facility')
+}
+
 export const NOT_AVAILABLE = 'Not available'
 
 export function formatPriority(score: number | null): string {

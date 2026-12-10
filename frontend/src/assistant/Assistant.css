@@ -291,5 +291,5 @@ td .assistant-ask, th .assistant-ask { position: static; display: inline-grid; w
 }
 .assistant-ask-host .assistant-ask svg.icon { width: 15px; color: var(--accent-active); }
 
-/* Room at the end of the page, so the last content can always scroll clear of the button. */
-.app:has(> .assistant-fab) > .content { padding-bottom: calc(var(--space-8) + 72px); }
+/* Room at the end of the page (the footer ends it), so the last line can always scroll clear of the button. */
+.app:has(> .assistant-fab) > .site-footer { padding-bottom: calc(28px + 72px); }
