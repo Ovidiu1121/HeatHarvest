@@ -554,6 +554,17 @@ test('the report is one click away on the facility overview and on Opportunity A
     await expect(details.getByText('To include your own scenario, use the Report tab.')).toBeVisible()
     await quickDownload(details)
 
+    // The Report tab names the next step and the same example audit firms as the PDF.
+    const { firms } = await getJson<{ firms: { name: string, url: string }[] }>(request, '/energy-audit-firms')
+    expect(firms.length).toBeGreaterThan(0)
+    await details.getByRole('tab', { name: 'Report' }).click()
+    const nextStep = details.getByRole('region', { name: 'Next step: on-site energy audit' })
+    for (const firm of firms) {
+        await expect(nextStep.getByRole('link', { name: firm.name, exact: true })).toHaveAttribute('href', firm.url)
+    }
+    await expect(nextStep).toContainText('not HeatHarvest partners')
+    await details.getByRole('tab', { name: 'Overview' }).click()
+
     await details.getByRole('button', { name: 'See Thermal Evidence' }).click()
     const header = page.locator('.analysis-header')
     await expect(header.getByLabel('Industrial facility')).toHaveValue(facility.facility_id)
