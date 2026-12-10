@@ -77,7 +77,7 @@ const opportunityLayer = (page: Page, name: string) =>
 
 // Same formatting as the frontend (ConsumerMatchPanel and consumerMatching.ts).
 function formatScore(score: number | null) {
-    return score === null ? 'Unavailable' : `${score.toLocaleString('en', { maximumSignificantDigits: 5 })} / 100`
+    return score === null ? 'Unavailable' : `${score.toLocaleString('en', { maximumFractionDigits: 1 })} / 100`
 }
 
 function formatDistance(distance: number) {

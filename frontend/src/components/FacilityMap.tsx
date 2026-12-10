@@ -569,6 +569,8 @@ function FacilityMap({ selectedId, onSelect, onOpenThermalEvidence, target, onSi
                         <PlantCard facility={selected} detailsRef={plantDetailsButtonRef}
                             onDetails={() => openPlantDetails()} onClear={closeDetails} />
                     )}
+                    facilities={selected ? null : facilities}
+                    onSelectFacility={(id) => selectFacility(id)}
                     query={query}
                     onQuery={setQuery}
                     findRef={findBoxRef}

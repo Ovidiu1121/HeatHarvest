@@ -3,6 +3,7 @@ import type { KeyboardEvent } from 'react'
 import Icon from '../components/Icon'
 import { parseAnswer } from './answerFormat'
 import type { Inline } from './answerFormat'
+import type { AssistantPage } from './assistantContext'
 import type { AssistantError } from './assistantApi'
 import { describeAttachment, describeContext, MAX_MESSAGE } from './assistantContext'
 import { assistantVisible, PANEL_ID, useAssistant } from './useAssistantContext'
@@ -16,11 +17,24 @@ const ERRORS: Record<AssistantError, string> = {
     invalid: 'This question could not be sent. Try a shorter question.',
 }
 
-const SUGGESTIONS = [
-    'What does this page show?',
-    'What does the mean temperature contrast mean?',
-    'Why is ECOSTRESS missing?',
-]
+// Starter questions for the page the person is on.
+const SUGGESTIONS: Record<AssistantPage, string[]> = {
+    explore: [
+        'What does this page show?',
+        'How are development sites screened?',
+        'What does geographic priority mean?',
+    ],
+    analysis: [
+        'What does the mean temperature contrast mean?',
+        'Why is data confidence low?',
+        'Why is ECOSTRESS missing?',
+    ],
+    compare: [
+        'Which facility ranks highest?',
+        'What data is missing across the pilot?',
+        'How is geographic priority calculated?',
+    ],
+}
 
 function InlineText({ parts }: { parts: Inline[] }) {
     return <>{parts.map((part, index) => part.bold ? <strong key={index}>{part.text}</strong> : <span key={index}>{part.text}</span>)}</>
@@ -143,7 +157,7 @@ export default function AssistantPanel() {
                             <li className="assistant-welcome">
                                 <p>Ask about the data on this page: what a value means, where it comes from, or what is missing.</p>
                                 <div className="assistant-suggestions">
-                                    {SUGGESTIONS.map((suggestion) => (
+                                    {SUGGESTIONS[assistant.context.page].map((suggestion) => (
                                         <button key={suggestion} type="button" onClick={() => assistant.send(suggestion)}>{suggestion}</button>
                                     ))}
                                 </div>

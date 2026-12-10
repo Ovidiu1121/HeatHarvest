@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { createServer } from 'vite'
 import {
     adaptComparisonResponse,
+    byPriority,
     ComparisonApiError,
     fetchComparison,
     formatCategories,
@@ -12,6 +13,7 @@ import {
     formatPriority,
     formatSites,
     formatThermal,
+    sharedGapNote,
     sharedGaps,
 } from '../src/comparison.ts'
 
@@ -112,6 +114,19 @@ test('finds the gaps every facility shares', () => {
     ])).facilities
     assert.deepEqual(sharedGaps(rows), ['Shared gap.'])
     assert.deepEqual(sharedGaps(rows.slice(0, 1)), [])
+    // Shown once for the whole pilot, a gap does not speak of "this facility".
+    assert.equal(sharedGapNote('ECOSTRESS observations are not yet available for this facility.'),
+        'ECOSTRESS observations are not yet available for any pilot facility.')
+})
+
+test('ranks facilities by geographic priority, unscored ones last', () => {
+    const rows = adaptComparisonResponse(fictionalResponse([
+        fictionalRow('low', { ranking: { opportunity_score: 40, confidence_score: null, reasons: [] } }),
+        fictionalRow('none', { ranking: { opportunity_score: null, confidence_score: null, reasons: [] } }),
+        fictionalRow('high', { ranking: { opportunity_score: 90, confidence_score: null, reasons: [] } }),
+    ])).facilities
+    assert.deepEqual(byPriority(rows).map((row) => row.id), ['high', 'low', 'none'])
+    assert.deepEqual(rows.map((row) => row.id), ['low', 'none', 'high'])
 })
 
 test('requests /comparison and reports API errors', async (t) => {
